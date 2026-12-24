@@ -29,9 +29,12 @@ works; progress just stays in the browser (localStorage).
 - **Page & surah navigation** — ‹ › arrows, and a "Go to" sheet with a page number and the
   full 114-surah index (search by name, number or page).
 - **Revision** — a pre-filled daily review form (from the last session's portion), the
-  **Focus** list of mistakes your teacher underlined, and the last 7 days.
+  **Focus** list of mistakes your teacher underlined, and the last 7 days. The From/To fields
+  show the surah name — tap it to pick from the surah index (or type a page number); every
+  logged entry can be edited or deleted (tap it).
 - **Progress** — pages memorised / 604, juz, day streak, this week, memorised ranges.
-- **Teacher** — weekly session: new-page quality (Good / Average / Needs work), a 7-day
+- **Teacher** — weekly session: **New page = the page the student has open in the Memorize
+  tab**, new-page quality (Good / Average / Needs work), a 7-day
   revision check and a revision grade. Save session advances the memorised range and the
   review portion. While listening to the revision, **✎ Underline mistakes** opens the
   revision pages: tap a word to draw a red line under it (tap again to remove, or ✕ in the
