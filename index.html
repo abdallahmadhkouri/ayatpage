@@ -125,6 +125,19 @@ main{flex:1;padding:26px 16px 110px}
 .dot.today span{color:var(--green)}
 .center{text-align:center}
 .credit{font-size:10.5px;color:#9aa6a0;text-align:center;margin-top:12px;line-height:1.5}
+/* ---- mistake underlines (teacher) ---- */
+.mini{font-size:12px;color:var(--muted);line-height:1.4}
+.mpage .w.marked::after{content:"";position:absolute;left:-.04em;right:-.04em;bottom:.01em;height:.12em;border-radius:99px;background:var(--danger);opacity:.85}
+.mpage .w.flash{animation:wflash 1.6s ease-out}
+@keyframes wflash{0%,25%{background:rgba(179,38,30,.22)}100%{background:transparent}}
+.mark-row{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer}
+.mark-row + .mark-row{border-top:1px dashed var(--line)}
+.mark-row .mw{font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif;font-size:20px;direction:rtl;text-align:right;flex:0 0 40%;max-width:40%;padding-right:.15em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.mark-row .mr{flex:1;display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.mark-row .mr b{font-size:13px}
+.mark-row .mr span{font-size:11.5px;color:var(--muted)}
+.mark-row .mx{width:36px;height:36px;border-radius:99px;color:var(--muted);font-size:14px;flex:none;display:flex;align-items:center;justify-content:center}
+.mark-row .mx:active{background:#f1eee6}
 /* ---- sheet ---- */
 #sheet{position:fixed;inset:0;z-index:50;display:none}
 #sheet.open{display:block}
@@ -233,6 +246,10 @@ function seed(){
   return {
     student:{name:'Ahmed',memorized:[[562,581]],portion:[574,581]},
     reviews,sessions,
+    marks:[
+      {l:'76:27:5',v:'76:27',p:580,w:'وَيَذَرُونَ',at:new Date(iso(lastThu,18,40)).getTime()},
+      {l:'77:15:3',v:'77:15',p:580,w:'لِّلْمُكَذِّبِينَ',at:new Date(iso(lastThu,18,40)).getTime()},
+    ],
     ui:{tab:'memorize',page:582,revealed:{},veil:'blur',rep:1,reciter:'Yasser_Ad-Dussary_128kbps'},
     savedAt:0
   };
@@ -240,10 +257,12 @@ function seed(){
 let state;
 try{state=JSON.parse(localStorage.getItem(LSKEY))||null}catch(e){state=null}
 if(!state||!state.student)state=seed();
-function freshUi(){const m=state.student.memorized;return {tab:'memorize',page:m.length?m[m.length-1][1]+1:1,revealed:{},veil:'blur',rep:1,reciter:'Yasser_Ad-Dussary_128kbps'}}
+function freshUi(){const m=state.student.memorized;return {tab:'memorize',page:m.length?m[m.length-1][1]+1:1,revealed:{},veil:'blur',rep:1,reciter:'Yasser_Ad-Dussary_128kbps',mark:false}}
 if(!state.ui)state.ui=freshUi();
 if(state.ui.veil==='solid')state.ui.veil='blur';
 if(state.savedAt===undefined)state.savedAt=0;
+if(!Array.isArray(state.marks))state.marks=[];
+if(state.ui.mark===undefined)state.ui.mark=false;
 let pushT=null;
 function save(){state.savedAt=Date.now();localStorage.setItem(LSKEY,JSON.stringify(state));clearTimeout(pushT);pushT=setTimeout(pushNow,300)}
 function pushNow(){pushT=null;try{fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)}).catch(()=>{})}catch(e){}}
@@ -273,6 +292,7 @@ function reviewsOn(d){return state.reviews.filter(r=>r.ymd===ymd(d)).sort((a,b)=
 function calcStreak(){let n=0,d=sod(new Date());if(!reviewsOn(d).length)d=addDays(d,-1);while(reviewsOn(d).length){n++;d=addDays(d,-1)}return n}
 function batchFlag(list){const a=[...list].sort((x,y)=>x.at.localeCompare(y.at));for(let i=1;i<a.length;i++)if(new Date(a[i].at)-new Date(a[i-1].at)<10*60*1000)return true;return false}
 const GRADES={good:'Good',average:'Average',needs:'Needs work',weak:'Weak'};
+const marksSet=()=>new Set(state.marks.map(m=>m.l));
 
 /* ---------- mushaf page data ---------- */
 const FETCHED={},FETCHING={},FERR={},fonts={};
@@ -321,7 +341,7 @@ function verseKeys(data){
 function verseLocs(data,v){
   return data.lines.filter(l=>l.type==='text').flatMap(l=>l.words).filter(w=>!isBareNum(w)&&w.l.split(':').slice(0,2).join(':')===v).map(w=>w.l);
 }
-function wordHtml(w,hid){
+function wordHtml(w,hid,mk){
   const v=w.l.split(':').slice(0,2).join(':');
   if(isBareNum(w))return `<span class="vn" data-act="ayah" data-v="${v}"><span class="g">${w.q}</span><span class="u">${esc(w.w)}</span></span>`;
   const toks=w.w.split(' ');
@@ -332,13 +352,13 @@ function wordHtml(w,hid){
     const gt=w.q.split(' ');
     if(gt.length>1){gNum=gt.pop();gText=gt.join(' ')}
   }
-  let html=`<span class="w${hid?' hid':''}" data-act="ayah" data-v="${v}"><span class="g">${gText}</span><span class="u">${esc(uText)}</span></span>`;
+  let html=`<span class="w${hid?' hid':''}${mk?' marked':''}" data-act="ayah" data-v="${v}" data-l="${w.l}"><span class="g">${gText}</span><span class="u">${esc(uText)}</span></span>`;
   if(isEnd&&uNum){
     html+=`<span class="vn" data-act="ayah" data-v="${v}">${gNum?`<span class="g">${gNum}</span>`:''}<span class="u">${esc(uNum)}</span></span>`;
   }
   return html;
 }
-function renderMushaf(data,p,revealed,veil){
+function renderMushaf(data,p,revealed,veil,mset){
   const q=fonts[p]==='ok';
   const rev=revealed||[];
   let html=`<div class="mpage veil-${veil}${q?' qpc':''}" id="mpage" data-page="${p}"${q?` style="font-family:'qpc2_${p}'"`:''}>`;
@@ -349,7 +369,7 @@ function renderMushaf(data,p,revealed,veil){
     html+=`<div class="ln${ln.words.length<=4?' short':''}">`;
     for(const w of ln.words){
       const v=w.l.split(':').slice(0,2).join(':');
-      html+=wordHtml(w,!rev.includes(v));
+      html+=wordHtml(w,!rev.includes(v),mset&&mset.has(w.l));
     }
     html+='</div>';
   }
@@ -383,6 +403,10 @@ function render(){
     <nav class="tabs"><div class="tabs-in">${nav()}</div></nav></div>`;
   syncAudio();
   if(state.ui.tab==='memorize'&&pageData(state.ui.page))ensureFont(state.ui.page);
+  if(state.ui.focus){
+    const el=document.querySelector(`.mpage .w[data-l="${state.ui.focus}"]`);
+    if(el){const f=state.ui.focus;state.ui.focus=null;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}
+  }
 }
 const TABS=[['memorize','Memorize','book'],['revision','Revision','refresh'],['progress','Progress','chart'],['teacher','Teacher','check']];
 const ICONS={
@@ -395,7 +419,7 @@ const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
 const nav=()=>TABS.map(([k,l,i])=>`<div class="tab ${state.ui.tab===k?'on':''}" data-act="tab" data-v="${k}">${ic(i)}<span>${l}</span></div>`).join('');
 function view(){
   switch(state.ui.tab){
-    case 'memorize':return viewMemorize();
+    case 'memorize':return state.ui.mark?viewMark():viewMemorize();
     case 'revision':return viewRevision();
     case 'progress':return viewProgress();
     case 'teacher':return viewTeacher();
@@ -403,15 +427,20 @@ function view(){
 }
 
 /* ================= MEMORIZE ================= */
-function viewMemorize(){
-  const s=state.student,p=state.ui.page;
-  const data=pageData(p);
+function pnavHtml(){
+  const p=state.ui.page,data=pageData(p);
   const label=data?pageLabel(data):'';
-  let html=`<div class="pnav">
+  return `<div class="pnav">
       <button class="navbtn" data-act="page" data-d="-1">‹</button>
       <button class="pnum" data-act="pickPage"><b>Page ${p}</b><span>${label?esc(label)+' · ':''}Juz ${juzOf(p)}</span></button>
       <button class="navbtn" data-act="page" data-d="1">›</button>
     </div>`;
+}
+function viewMemorize(){
+  const s=state.student,p=state.ui.page;
+  const data=pageData(p);
+  const mset=marksSet(),nm=state.marks.filter(m=>m.p===p).length;
+  let html=pnavHtml();
   if(!data){
     html+=`<div class="card"><div class="muted">${FERR[p]?'Could not load page '+p+' — '+esc(FERR[p])+'.':'Loading page '+p+'…'}</div>
       ${FERR[p]?'<button class="cta" data-act="retryPage">Retry</button>':''}</div>`;
@@ -438,9 +467,36 @@ function viewMemorize(){
       <button class="pill ghost" style="flex:1" data-act="hideAll"${rev.length?'':' disabled'}>Hide all</button>
     </div>
   </div>
-  <div class="pagewrap">${renderMushaf(data,p,rev,state.ui.veil)}</div>
+  <div class="pagewrap">${renderMushaf(data,p,rev,state.ui.veil,mset)}</div>
   <div class="hintline">Tap an ayah — or its number — to hide or show it · Listen plays the revealed ayahs only (${rev.length} of ${keys.length})</div>
+  ${nm?`<div class="hintline" style="color:var(--danger);margin-top:-8px">${nm} underlined word${nm>1?'s':''} — mistakes marked by your teacher · focus on them</div>`:''}
   <div class="credit">Mushaf: zonetecde/mushaf-layout (QPC2 · KFGQPC fonts) · Surah index: risan/quran-json · Audio: everyayah.com</div>`;
+  return html;
+}
+
+/* ================= MARKING (teacher underlines revision mistakes) ================= */
+function viewMark(){
+  const s=state.student,p=state.ui.page,data=pageData(p);
+  const [rf,rt]=s.portion;
+  const n=state.marks.filter(m=>m.p===p).length;
+  let html=pnavHtml();
+  if(!data){
+    html+=`<div class="card"><div class="muted">${FERR[p]?'Could not load page '+p+' — '+esc(FERR[p])+'.':'Loading page '+p+'…'}</div>
+      ${FERR[p]?'<button class="cta" data-act="retryPage">Retry</button>':''}</div>`;
+    return html;
+  }
+  const keys=verseKeys(data);
+  html+=`<div class="card ctl">
+    <div class="ctl-row">
+      <div style="flex:1">
+        <div class="h2" style="margin-bottom:3px">Marking mistakes</div>
+        <div class="mini">Tap a word to underline it · tap again to remove<br>Revision <b>${rf} → ${rt}</b> · ${n} marked on this page</div>
+      </div>
+      <button class="pill" data-act="endMark">Done</button>
+    </div>
+  </div>
+  <div class="pagewrap">${renderMushaf(data,p,keys,state.ui.veil,marksSet())}</div>
+  <div class="hintline">The underline stays on the page — the student sees it in Memorize and in the Revision focus list</div>`;
   return html;
 }
 
@@ -474,6 +530,7 @@ function viewRevision(){
       <button class="cta" data-act="logRevision">Log revision</button>
       <div class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">Pre-filled with the review range from your last session${lastS?' (n°'+lastS.no+')':''} — edit if needed</div>
     </div>
+    ${marksCard()}
     <div class="card">
       <div class="h2">Last 7 days</div>
       ${rows}
@@ -539,6 +596,8 @@ function viewTeacher(){
       <div class="seg3">
         ${[['good','Good'],['average','Average'],['weak','Weak']].map(([g,l])=>`<button class="${tform.revGrade===g?'on':''}" data-act="tgrade" data-k="revGrade" data-v="${g}">${l}</button>`).join('')}
       </div>
+      <button class="pill ghost" style="width:100%;margin-top:12px" data-act="startMark">✎ Underline mistakes · pages ${s.portion[0]} → ${s.portion[1]}</button>
+      ${state.marks.length?`<div class="note">${state.marks.length} word${state.marks.length>1?'s':''} underlined — the student sees them in Revision</div>`:''}
     </div>
     <button class="cta" data-act="saveSession">Save session</button>
     ${last&&!doneToday?`<div class="muted center" style="margin-top:12px">Last session · ${dateShort(fromYmd(last.date))} · page ${last.page} ${last.validated?'validated ✓':'not validated'} · revision ${GRADES[last.revGrade]}</div>`:''}`;
@@ -590,6 +649,44 @@ function toggleReveal(v){
   const i=arr.indexOf(v);
   if(i>=0)arr.splice(i,1);else arr.push(v);
   state.ui.revealed[p]=arr;save();render();
+}
+function toggleMark(l){
+  const i=state.marks.findIndex(m=>m.l===l);
+  if(i>=0){state.marks.splice(i,1);save();render();return}
+  const d=pageData(state.ui.page);let found=null;
+  if(d)for(const ln of d.lines){if(ln.type!=='text')continue;for(const w of ln.words)if(w.l===l){found=w;break}}
+  if(!found)return;
+  const toks=(found.w||'').split(' ');if(toks.length>1&&AYA_NUM.test(toks[toks.length-1]))toks.pop();
+  state.marks.push({l,v:l.split(':').slice(0,2).join(':'),p:state.ui.page,w:toks.join(' '),at:Date.now()});
+  save();render();
+}
+function marksCard(){
+  if(!state.marks.length)return '';
+  const cmp=(a,b)=>(a.p-b.p)||a.v.localeCompare(b.v,undefined,{numeric:true})||(a.l<b.l?-1:a.l>b.l?1:0);
+  const rows=state.marks.slice().sort(cmp).map(m=>{
+    const sn=SURAHS[+m.v.split(':')[0]-1];
+    return `<div class="mark-row" data-act="openMark" data-l="${esc(m.l)}">
+      <span class="mw">${esc(m.w||'')}</span>
+      <span class="mr"><b>${esc(sn?sn[1]:'Surah '+m.v.split(':')[0])} ${esc(m.v)}</b><span>Page ${m.p}</span></span>
+      <button class="mx" data-act="unmark" data-l="${esc(m.l)}" aria-label="Remove">✕</button>
+    </div>`;
+  }).join('');
+  return `<div class="card">
+    <div class="h2">Focus — mistakes from your teacher</div>
+    ${rows}
+    <div class="muted" style="font-size:11.5px;margin-top:8px">Tap a word to open its page in the mushaf.</div>
+  </div>`;
+}
+function startMark(){
+  state.ui.mark=true;state.ui.tab='memorize';state.ui.page=state.student.portion[0];
+  stopAudio();save();render();
+  if(!pageData(state.ui.page))ensurePage(state.ui.page);
+}
+function endMark(){state.ui.mark=false;state.ui.tab='teacher';save();render()}
+function openMark(l){
+  const m=state.marks.find(x=>x.l===l);if(!m)return;
+  state.ui.mark=false;state.ui.tab='memorize';state.ui.focus=l;
+  goPage(m.p);
 }
 function revealNext(){
   const p=state.ui.page;
@@ -643,17 +740,21 @@ document.addEventListener('input',e=>{
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,v=el.dataset.v;
-  if(a==='tab'){if(v!=='memorize')stopAudio();state.ui.tab=v;save();render()}
+  if(a==='tab'){if(v!=='memorize')stopAudio();state.ui.mark=false;state.ui.tab=v;save();render()}
   else if(a==='rep'){state.ui.rep=parseInt(v,10);save();render()}
   else if(a==='veil'){state.ui.veil=v;save();render()}
   else if(a==='listen'){if(P.playing)stopAudio();else{const rev=revealedKeys(state.ui.page);if(rev.length)playList(rev,state.ui.rep)}}
-  else if(a==='ayah'){toggleReveal(el.dataset.v)}
+  else if(a==='ayah'){if(state.ui.mark){if(el.dataset.l)toggleMark(el.dataset.l)}else toggleReveal(el.dataset.v)}
   else if(a==='revealNext'){revealNext()}
   else if(a==='revealAll'){const d=pageData(state.ui.page);if(d){state.ui.revealed[state.ui.page]=verseKeys(d);save();render()}}
   else if(a==='hideAll'){state.ui.revealed[state.ui.page]=[];save();render()}
-  else if(a==='page'){goPage(state.ui.page+parseInt(el.dataset.d,10))}
+  else if(a==='page'){state.ui.focus=null;goPage(state.ui.page+parseInt(el.dataset.d,10))}
   else if(a==='pickPage'){openPicker()}
-  else if(a==='goPage'){if(v==='mine')goPage(lastMem(state.student)+1);else if(v)goPage(v);else goPage(document.getElementById('pgval').value)}
+  else if(a==='goPage'){state.ui.focus=null;if(v==='mine')goPage(lastMem(state.student)+1);else if(v)goPage(v);else goPage(document.getElementById('pgval').value)}
+  else if(a==='startMark'){startMark()}
+  else if(a==='endMark'){endMark()}
+  else if(a==='openMark'){openMark(el.dataset.l)}
+  else if(a==='unmark'){state.marks=state.marks.filter(m=>m.l!==el.dataset.l);save();render();toast('Underline removed')}
   else if(a==='retryPage'){const p=state.ui.page;delete FERR[p];ensurePage(p)}
   else if(a==='closeSheet'){closeSheet()}
   else if(a==='logRevision'){logRevision()}
