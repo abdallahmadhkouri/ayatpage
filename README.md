@@ -1,6 +1,8 @@
-# HifzPad
+# AyatPage
 
 A mushaf-page hifz companion that runs in the browser — one HTML file, no build step.
+
+Live: **https://abdallahmadhkouri.github.io/ayatpage/** · Report a bug: **[open an issue](https://github.com/abdallahmadhkouri/ayatpage/issues/new/choose)**
 
 Open a page of the Madinah mushaf exactly as it looks in the book. Recite from memory:
 hide the ayahs, reveal what you need one at a time, listen to what you revealed, and keep
@@ -51,3 +53,8 @@ prototype and a study aid — it does not replace a teacher.
 
 Code: MIT (see `LICENSE`). Quranic text, page layout data and fonts remain with their
 sources and are not relicensed here.
+
+## Found a bug?
+
+Open an issue here: https://github.com/abdallahmadhkouri/ayatpage/issues/new — tell us what page
+of the mushaf you were on and what you expected.

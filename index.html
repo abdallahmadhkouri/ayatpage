@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F5F4EF">
-<title>HifzPad — Memorize</title>
+<title>AyatPage — Memorize</title>
 <style>
 :root{
   --bg:#F5F4EF; --card:#FFFFFF; --ink:#14231C; --muted:#74827A; --line:#EBE7DC;
@@ -156,7 +156,7 @@ main{flex:1;padding:26px 16px 110px}
 <div id="toast"></div>
 <script>
 /* ============================================================
-   HifzPad — a mushaf-page hifz companion (single-file web app)
+   AyatPage — a mushaf-page hifz companion (single-file web app)
    Hide the ayahs, recite from memory, reveal what you need,
    listen to what you revealed, log your revision.
 
@@ -165,13 +165,13 @@ main{flex:1;padding:26px 16px 110px}
    Surah index: github.com/risan/quran-json + github.com/Mushaf-Learning/quran-text
    Audio: everyayah.com per-ayah MP3 (default reciter: Yasser Ad-Dussary)
    ============================================================ */
-const KEY='hifzpad_v1';
+const KEY='ayatpage_v1';
 function deviceKey(){
   try{
     const u=new URLSearchParams(location.search).get('s');
-    if(u){const c=(u.replace(/[^a-zA-Z0-9_-]/g,'')||'default').slice(0,24);localStorage.setItem('hifzpad_code',c);return c}
-    let c=localStorage.getItem('hifzpad_code');
-    if(!c){c=Math.random().toString(36).slice(2,8);localStorage.setItem('hifzpad_code',c)}
+    if(u){const c=(u.replace(/[^a-zA-Z0-9_-]/g,'')||'default').slice(0,24);localStorage.setItem('ayatpage_code',c);return c}
+    let c=localStorage.getItem('ayatpage_code');
+    if(!c){c=Math.random().toString(36).slice(2,8);localStorage.setItem('ayatpage_code',c)}
     return c;
   }catch(e){return 'default'}
 }
