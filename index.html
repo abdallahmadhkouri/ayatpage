@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F4EF">
+<title>HifzPad — Memorize</title>
+<style>
+:root{
+  --bg:#F5F4EF; --card:#FFFFFF; --ink:#14231C; --muted:#74827A; --line:#EBE7DC;
+  --green:#16694A; --green-soft:#E7F0EB; --gold:#B98F35; --danger:#B3261E;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select{font:inherit;color:inherit}
+#app{display:flex;justify-content:center}
+.frame{width:100%;max-width:440px;min-height:100vh;display:flex;flex-direction:column;position:relative}
+main{flex:1;padding:26px 16px 110px}
+.title{font-size:28px;font-weight:750;letter-spacing:-.6px;margin:0}
+.sub{color:var(--muted);font-size:13.5px;margin:4px 0 16px}
+.h2{font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(20,35,29,.03)}
+.card .h2{margin-bottom:10px}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;padding:14px;border-radius:15px;background:var(--green);color:#fff;font-weight:700;font-size:15px;margin-top:12px}
+.cta:active{transform:translateY(1px)}
+.pill{padding:9px 14px;border-radius:999px;font-size:13px;font-weight:650;background:var(--green);color:#fff;white-space:nowrap}
+.pill.ghost{background:#fff;color:var(--green);border:1.5px solid #cfe2d5}
+.pill[disabled]{opacity:.35}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* ---- tabs ---- */
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.tabs-in{display:flex}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;font-size:10.5px;font-weight:650;color:#93a099}
+.tab.on{color:var(--green)}
+.tab .ic{width:23px;height:23px}
+/* ---- page nav ---- */
+.pnav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.navbtn{width:42px;height:42px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:22px;font-weight:600;color:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
+.pnum{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px 10px;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.pnum b{font-size:15px;font-weight:700}
+.pnum span{font-size:11px;color:var(--muted)}
+/* ---- controls ---- */
+.ctl{padding:12px 14px}
+.ctl-row{display:flex;align-items:center;gap:8px}
+.ctl-row + .ctl-row{margin-top:10px}
+.seg{display:flex;background:#EEF0EA;border-radius:999px;padding:3px;flex:none}
+.seg button{padding:6px 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--green);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sel{flex:1;min-width:0;border:1.5px solid var(--line);background:#FBFAF7;border-radius:999px;padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--ink);outline:0}
+/* ---- mushaf page ---- */
+.pagewrap{background:#fff;border:1px solid var(--line);border-radius:18px;padding:9px;margin-bottom:10px;box-shadow:0 1px 2px rgba(20,35,29,.04);container-type:inline-size}
+.mpage{background:#FFFDF6;border-radius:11px;padding:4.6cqw 4.2cqw;border:1px solid #ece4cf;box-shadow:inset 0 0 0 3px #FBF6E8,inset 0 0 0 4px #f0e8d2;direction:rtl;font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic","Scheherazade New",serif;color:#131a16}
+.ln{display:flex;justify-content:space-between;direction:rtl;font-size:4.95cqw;line-height:2.02;padding:0 .15cqw}
+.ln.short{justify-content:center;gap:.55cqw}
+.mpage .w{position:relative;display:inline-block;border-radius:.22em;cursor:pointer}
+.mpage .g{display:none}
+.mpage.qpc .g{display:inline}
+.mpage.qpc .u{display:none}
+.mpage .vn{display:inline-block;cursor:pointer;white-space:nowrap}
+.mpage.veil-blur .w.hid{filter:blur(.17em);opacity:.55}
+.mpage.veil-blank .w.hid{color:transparent!important}
+.mpage .w.playing{background:rgba(22,105,74,.14)}
+.mpage .vn.playing{color:var(--green)}
+.shead{text-align:center;padding:.35cqw 0 .9cqw}
+.shead span{display:inline-block;font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif;font-size:4.4cqw;padding:0 1.2em;border:1.5px solid #d9cfb4;border-radius:999px;background:#FBF6E8;line-height:1.7}
+.bln{text-align:center;font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif;font-size:4.7cqw;padding:.15cqw 0 .5cqw;line-height:1.7}
+.modesw{display:flex;background:#EAE6DA;border-radius:14px;padding:4px;margin-bottom:12px}
+.modesw button{flex:1;padding:10px;border-radius:11px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.modesw button.on{background:#fff;color:var(--green);box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.cnt{font-size:12.5px;color:var(--muted);font-weight:600}
+.cnt b{font-weight:800;color:var(--green);font-size:15px}
+.hintline{font-size:11.5px;color:var(--muted);text-align:center;margin:2px 6px 14px;line-height:1.5}
+/* ---- revision ---- */
+.portion{font-size:13px;color:var(--muted);margin-bottom:10px}
+.portion b{color:var(--ink);font-size:16px;font-weight:750;font-variant-numeric:tabular-nums;margin-left:4px}
+.logform{display:flex;align-items:flex-end;gap:8px;margin-top:4px}
+.lf{flex:1;min-width:0}
+.lf.narrow{flex:.62}
+.lf label{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px}
+.lf input{width:100%;padding:11px 8px;border:1.5px solid var(--line);border-radius:12px;background:#FBFAF7;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;outline:0}
+.lf input:focus{border-color:var(--green)}
+.arr{font-size:18px;color:var(--gold);padding-bottom:10px}
+.todaylist{margin:8px 0 10px;border-top:1px dashed var(--line);padding-top:8px}
+.rev-entry{display:flex;justify-content:space-between;align-items:baseline;padding:2px 0}
+.rev-entry b{font-size:14.5px;font-variant-numeric:tabular-nums}
+.rev-entry i{font-style:normal;color:var(--green);font-weight:700;font-size:13px}
+.rev-entry span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.day-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.day-row:last-child{border-bottom:0;padding-bottom:2px}
+.day-lbl{width:42px;text-align:center;flex:none}
+.day-lbl b{display:block;font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.day-lbl span{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.day-row.today .day-lbl span{color:var(--green)}
+.empty-lbl{color:#c8c2b3}
+/* ---- progress ---- */
+.hero-num{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums}
+.hero-num span{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:6px}
+.bar{height:9px;border-radius:99px;background:#E3DED1;margin:14px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2f8a63,#16694A)}
+.hero-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center}
+.tile b{display:block;font-size:22px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.tile span{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.range-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.range-row:last-child{border-bottom:0;padding-bottom:0}
+.range-row b{font-variant-numeric:tabular-nums}
+/* ---- teacher ---- */
+.np-row{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.np-row b{font-size:20px;font-weight:750}
+.np-row span{font-size:13px;color:var(--muted)}
+.lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:10px 0 6px}
+.seg3{display:flex;gap:6px}
+.seg3 button{flex:1;padding:11px 4px;border-radius:12px;border:1.5px solid var(--line);background:#FBFAF7;font-size:13px;font-weight:650;color:var(--muted)}
+.seg3 button.on{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.note{margin-top:9px;font-size:12px;color:var(--muted)}
+.dots{display:flex;gap:5px;margin:4px 0 10px}
+.dot{flex:1;text-align:center}
+.dot i{display:block;height:30px;border-radius:9px;background:#EFECE2;border:1px solid var(--line)}
+.dot.on i{background:var(--green);border-color:var(--green)}
+.dot span{display:block;font-size:10px;color:var(--muted);font-weight:700;margin-top:4px}
+.dot.today span{color:var(--green)}
+.center{text-align:center}
+.credit{font-size:10.5px;color:#9aa6a0;text-align:center;margin-top:12px;line-height:1.5}
+/* ---- sheet ---- */
+#sheet{position:fixed;inset:0;z-index:50;display:none}
+#sheet.open{display:block}
+.sheet-bg{position:absolute;inset:0;background:rgba(16,26,21,.42)}
+.sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;background:#fff;border-radius:24px 24px 0 0;padding:8px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(0,0,0,.22);max-height:88vh;display:flex;flex-direction:column}
+.grab{width:40px;height:4px;border-radius:99px;background:#DDD7C9;margin:6px auto 14px}
+.sheet h3{margin:0 0 2px;font-size:19px;letter-spacing:-.2px}
+.inp{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:13px;background:#FBFAF7;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;outline:0;text-align:center}
+.inp:focus{border-color:var(--green)}
+.gorow{display:flex;gap:8px;align-items:center}
+.gorow .inp{flex:1}
+.searchbox{margin-top:14px}
+.searchbox input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#FBFAF7;font-size:14px;outline:0}
+.searchbox input:focus{border-color:var(--green)}
+.slist{margin-top:8px;border-top:1px solid var(--line);overflow-y:auto;flex:1;min-height:0;padding:0 6px 14px 0;scrollbar-gutter:stable}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.snum{width:26px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.sname{flex:1;font-weight:650;font-size:14px}
+.sname .ar{color:var(--muted);font-weight:500;font-size:15px;margin-left:7px;font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif}
+.smeta{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* ---- toast ---- */
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(16px);background:#14231C;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:650;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet"></div>
+<div id="toast"></div>
+<script>
+/* ============================================================
+   HifzPad — a mushaf-page hifz companion (single-file web app)
+   Hide the ayahs, recite from memory, reveal what you need,
+   listen to what you revealed, log your revision.
+
+   Mushaf layout + QPC glyphs: github.com/zonetecde/mushaf-layout (v2, QPC2)
+     page JSON: mushaf/QPC2/page-NNN.json · fonts: fonts/QPC2/pNNN.woff2 (KFGQPC)
+   Surah index: github.com/risan/quran-json + github.com/Mushaf-Learning/quran-text
+   Audio: everyayah.com per-ayah MP3 (default reciter: Yasser Ad-Dussary)
+   ============================================================ */
+const KEY='hifzpad_v1';
+function deviceKey(){
+  try{
+    const u=new URLSearchParams(location.search).get('s');
+    if(u){const c=(u.replace(/[^a-zA-Z0-9_-]/g,'')||'default').slice(0,24);localStorage.setItem('hifzpad_code',c);return c}
+    let c=localStorage.getItem('hifzpad_code');
+    if(!c){c=Math.random().toString(36).slice(2,8);localStorage.setItem('hifzpad_code',c)}
+    return c;
+  }catch(e){return 'default'}
+}
+const SKEY=deviceKey();
+const API='/api/state?d='+encodeURIComponent(SKEY);
+const LSKEY=KEY+':'+SKEY;
+const PAGES={"582":{"page":582,"lines":[{"line":1,"type":"hdr","text":"سورة النبإ","surah":"078"},{"line":2,"type":"bsm"},{"line":3,"type":"text","vr":"78:1-78:3","words":[{"l":"78:1:1","w":"عَمَّ","q":"ﱁ"},{"l":"78:1:2","w":"يَتَسَآءَلُونَ ١","q":"ﱂ ﱃ"},{"l":"78:2:1","w":"عَنِ","q":"ﱄ"},{"l":"78:2:2","w":"ٱلنَّبَإِ","q":"ﱅ"},{"l":"78:2:3","w":"ٱلْعَظِيمِ ٢","q":"ﱆ ﱇ"},{"l":"78:3:1","w":"ٱلَّذِى","q":"ﱈ"},{"l":"78:3:2","w":"هُمْ","q":"ﱉ"},{"l":"78:3:3","w":"فِيهِ","q":"ﱊ"},{"l":"78:3:4","w":"مُخْتَلِفُونَ ٣","q":"ﱋ ﱌ"}]},{"line":4,"type":"text","vr":"78:4-78:6","words":[{"l":"78:4:1","w":"كَلَّا","q":"ﱍ"},{"l":"78:4:2","w":"سَيَعْلَمُونَ ٤","q":"ﱎ ﱏ"},{"l":"78:5:1","w":"ثُمَّ","q":"ﱐ"},{"l":"78:5:2","w":"كَلَّا","q":"ﱑ"},{"l":"78:5:3","w":"سَيَعْلَمُونَ ٥","q":"ﱒ ﱓ"},{"l":"78:6:1","w":"أَلَمْ","q":"ﱔ"},{"l":"78:6:2","w":"نَجْعَلِ","q":"ﱕ"},{"l":"78:6:3","w":"ٱلْأَرْضَ","q":"ﱖ"},{"l":"78:6:4","w":"مِهَـٰدًۭا ٦","q":"ﱗ ﱘ"}]},{"line":5,"type":"text","vr":"78:7-78:9","words":[{"l":"78:7:1","w":"وَٱلْجِبَالَ","q":"ﱙ"},{"l":"78:7:2","w":"أَوْتَادًۭا ٧","q":"ﱚ ﱛ"},{"l":"78:8:1","w":"وَخَلَقْنَـٰكُمْ","q":"ﱜ"},{"l":"78:8:2","w":"أَزْوَٰجًۭا ٨","q":"ﱝ ﱞ"},{"l":"78:9:1","w":"وَجَعَلْنَا","q":"ﱟ"},{"l":"78:9:2","w":"نَوْمَكُمْ","q":"ﱠ"},{"l":"78:9:3","w":"سُبَاتًۭا","q":"ﱡ"}]},{"line":6,"type":"text","vr":"78:9-78:12","words":[{"l":"78:9:4","w":"٩","q":"ﱢ"},{"l":"78:10:1","w":"وَجَعَلْنَا","q":"ﱣ"},{"l":"78:10:2","w":"ٱلَّيْلَ","q":"ﱤ"},{"l":"78:10:3","w":"لِبَاسًۭا ١٠","q":"ﱥ ﱦ"},{"l":"78:11:1","w":"وَجَعَلْنَا","q":"ﱧ"},{"l":"78:11:2","w":"ٱلنَّهَارَ","q":"ﱨ"},{"l":"78:11:3","w":"مَعَاشًۭا ١١","q":"ﱩ ﱪ"},{"l":"78:12:1","w":"وَبَنَيْنَا","q":"ﱫ"}]},{"line":7,"type":"text","vr":"78:12-78:14","words":[{"l":"78:12:2","w":"فَوْقَكُمْ","q":"ﱬ"},{"l":"78:12:3","w":"سَبْعًۭا","q":"ﱭ"},{"l":"78:12:4","w":"شِدَادًۭا ١٢","q":"ﱮ ﱯ"},{"l":"78:13:1","w":"وَجَعَلْنَا","q":"ﱰ"},{"l":"78:13:2","w":"سِرَاجًۭا","q":"ﱱ"},{"l":"78:13:3","w":"وَهَّاجًۭا ١٣","q":"ﱲ ﱳ"},{"l":"78:14:1","w":"وَأَنزَلْنَا","q":"ﱴ"},{"l":"78:14:2","w":"مِنَ","q":"ﱵ"}]},{"line":8,"type":"text","vr":"78:14-78:16","words":[{"l":"78:14:3","w":"ٱلْمُعْصِرَٰتِ","q":"ﱶ"},{"l":"78:14:4","w":"مَآءًۭ","q":"ﱷ"},{"l":"78:14:5","w":"ثَجَّاجًۭا ١٤","q":"ﱸ ﱹ"},{"l":"78:15:1","w":"لِّنُخْرِجَ","q":"ﱺ"},{"l":"78:15:2","w":"بِهِۦ","q":"ﱻ"},{"l":"78:15:3","w":"حَبًّۭا","q":"ﱼ"},{"l":"78:15:4","w":"وَنَبَاتًۭا ١٥","q":"ﱽ ﱾ"},{"l":"78:16:1","w":"وَجَنَّـٰتٍ","q":"ﱿ"}]},{"line":9,"type":"text","vr":"78:16-78:18","words":[{"l":"78:16:2","w":"أَلْفَافًا ١٦","q":"ﲀ ﲁ"},{"l":"78:17:1","w":"إِنَّ","q":"ﲂ"},{"l":"78:17:2","w":"يَوْمَ","q":"ﲃ"},{"l":"78:17:3","w":"ٱلْفَصْلِ","q":"ﲄ"},{"l":"78:17:4","w":"كَانَ","q":"ﲅ"},{"l":"78:17:5","w":"مِيقَـٰتًۭا ١٧","q":"ﲆ ﲇ"},{"l":"78:18:1","w":"يَوْمَ","q":"ﲈ"},{"l":"78:18:2","w":"يُنفَخُ","q":"ﲉ"},{"l":"78:18:3","w":"فِى","q":"ﲊ"},{"l":"78:18:4","w":"ٱلصُّورِ","q":"ﲋ"}]},{"line":10,"type":"text","vr":"78:18-78:20","words":[{"l":"78:18:5","w":"فَتَأْتُونَ","q":"ﲌ"},{"l":"78:18:6","w":"أَفْوَاجًۭا ١٨","q":"ﲍ ﲎ"},{"l":"78:19:1","w":"وَفُتِحَتِ","q":"ﲏ"},{"l":"78:19:2","w":"ٱلسَّمَآءُ","q":"ﲐ"},{"l":"78:19:3","w":"فَكَانَتْ","q":"ﲑ"},{"l":"78:19:4","w":"أَبْوَٰبًۭا ١٩","q":"ﲒ ﲓ"},{"l":"78:20:1","w":"وَسُيِّرَتِ","q":"ﲔ"}]},{"line":11,"type":"text","vr":"78:20-78:22","words":[{"l":"78:20:2","w":"ٱلْجِبَالُ","q":"ﲕ"},{"l":"78:20:3","w":"فَكَانَتْ","q":"ﲖ"},{"l":"78:20:4","w":"سَرَابًا ٢٠","q":"ﲗ ﲘ"},{"l":"78:21:1","w":"إِنَّ","q":"ﲙ"},{"l":"78:21:2","w":"جَهَنَّمَ","q":"ﲚ"},{"l":"78:21:3","w":"كَانَتْ","q":"ﲛ"},{"l":"78:21:4","w":"مِرْصَادًۭا ٢١","q":"ﲜ ﲝ"},{"l":"78:22:1","w":"لِّلطَّـٰغِينَ","q":"ﲞ"}]},{"line":12,"type":"text","vr":"78:22-78:24","words":[{"l":"78:22:2","w":"مَـَٔابًۭا ٢٢","q":"ﲟ ﲠ"},{"l":"78:23:1","w":"لَّـٰبِثِينَ","q":"ﲡ"},{"l":"78:23:2","w":"فِيهَآ","q":"ﲢ"},{"l":"78:23:3","w":"أَحْقَابًۭا ٢٣","q":"ﲣ ﲤ"},{"l":"78:24:1","w":"لَّا","q":"ﲥ"},{"l":"78:24:2","w":"يَذُوقُونَ","q":"ﲦ"},{"l":"78:24:3","w":"فِيهَا","q":"ﲧ"},{"l":"78:24:4","w":"بَرْدًۭا","q":"ﲨ"},{"l":"78:24:5","w":"وَلَا","q":"ﲩ"},{"l":"78:24:6","w":"شَرَابًا","q":"ﲪ"}]},{"line":13,"type":"text","vr":"78:24-78:27","words":[{"l":"78:24:7","w":"٢٤","q":"ﲫ"},{"l":"78:25:1","w":"إِلَّا","q":"ﲬ"},{"l":"78:25:2","w":"حَمِيمًۭا","q":"ﲭ"},{"l":"78:25:3","w":"وَغَسَّاقًۭا ٢٥","q":"ﲮ ﲯ"},{"l":"78:26:1","w":"جَزَآءًۭ","q":"ﲰ"},{"l":"78:26:2","w":"وِفَاقًا ٢٦","q":"ﲱ ﲲ"},{"l":"78:27:1","w":"إِنَّهُمْ","q":"ﲳ"},{"l":"78:27:2","w":"كَانُوا۟","q":"ﲴ"}]},{"line":14,"type":"text","vr":"78:27-78:29","words":[{"l":"78:27:3","w":"لَا","q":"ﲵ"},{"l":"78:27:4","w":"يَرْجُونَ","q":"ﲶ"},{"l":"78:27:5","w":"حِسَابًۭا ٢٧","q":"ﲷ ﲸ"},{"l":"78:28:1","w":"وَكَذَّبُوا۟","q":"ﲹ"},{"l":"78:28:2","w":"بِـَٔايَـٰتِنَا","q":"ﲺ"},{"l":"78:28:3","w":"كِذَّابًۭا ٢٨","q":"ﲻ ﲼ"},{"l":"78:29:1","w":"وَكُلَّ","q":"ﲽ"},{"l":"78:29:2","w":"شَىْءٍ","q":"ﲾ"}]},{"line":15,"type":"text","vr":"78:29-78:30","words":[{"l":"78:29:3","w":"أَحْصَيْنَـٰهُ","q":"ﲿ"},{"l":"78:29:4","w":"كِتَـٰبًۭا ٢٩","q":"ﳀ ﳁ"},{"l":"78:30:1","w":"فَذُوقُوا۟","q":"ﳂ"},{"l":"78:30:2","w":"فَلَن","q":"ﳃ"},{"l":"78:30:3","w":"نَّزِيدَكُمْ","q":"ﳄ"},{"l":"78:30:4","w":"إِلَّا","q":"ﳅ"},{"l":"78:30:5","w":"عَذَابًا ٣٠","q":"ﳆ ﳇ"}]}]},"583":{"page":583,"lines":[{"line":1,"type":"text","vr":"78:31-78:34","words":[{"l":"78:31:1","w":"إِنَّ","q":"ﱁ"},{"l":"78:31:2","w":"لِلْمُتَّقِينَ","q":"ﱂ"},{"l":"78:31:3","w":"مَفَازًا ٣١","q":"ﱃ ﱄ"},{"l":"78:32:1","w":"حَدَآئِقَ","q":"ﱅ"},{"l":"78:32:2","w":"وَأَعْنَـٰبًۭا ٣٢","q":"ﱆ ﱇ"},{"l":"78:33:1","w":"وَكَوَاعِبَ","q":"ﱈ"},{"l":"78:33:2","w":"أَتْرَابًۭا ٣٣","q":"ﱉ ﱊ"},{"l":"78:34:1","w":"وَكَأْسًۭا","q":"ﱋ"}]},{"line":2,"type":"text","vr":"78:34-78:36","words":[{"l":"78:34:2","w":"دِهَاقًۭا ٣٤","q":"ﱌ ﱍ"},{"l":"78:35:1","w":"لَّا","q":"ﱎ"},{"l":"78:35:2","w":"يَسْمَعُونَ","q":"ﱏ"},{"l":"78:35:3","w":"فِيهَا","q":"ﱐ"},{"l":"78:35:4","w":"لَغْوًۭا","q":"ﱑ"},{"l":"78:35:5","w":"وَلَا","q":"ﱒ"},{"l":"78:35:6","w":"كِذَّٰبًۭا ٣٥","q":"ﱓ ﱔ"},{"l":"78:36:1","w":"جَزَآءًۭ","q":"ﱕ"},{"l":"78:36:2","w":"مِّن","q":"ﱖ"},{"l":"78:36:3","w":"رَّبِّكَ","q":"ﱗ"},{"l":"78:36:4","w":"عَطَآءً","q":"ﱘ"}]},{"line":3,"type":"text","vr":"78:36-78:37","words":[{"l":"78:36:5","w":"حِسَابًۭا ٣٦","q":"ﱙ ﱚ"},{"l":"78:37:1","w":"رَّبِّ","q":"ﱛ"},{"l":"78:37:2","w":"ٱلسَّمَـٰوَٰتِ","q":"ﱜ"},{"l":"78:37:3","w":"وَٱلْأَرْضِ","q":"ﱝ"},{"l":"78:37:4","w":"وَمَا","q":"ﱞ"},{"l":"78:37:5","w":"بَيْنَهُمَا","q":"ﱟ"},{"l":"78:37:6","w":"ٱلرَّحْمَـٰنِ ۖ","q":"ﱠﱡ"},{"l":"78:37:7","w":"لَا","q":"ﱢ"},{"l":"78:37:8","w":"يَمْلِكُونَ","q":"ﱣ"}]},{"line":4,"type":"text","vr":"78:37-78:38","words":[{"l":"78:37:9","w":"مِنْهُ","q":"ﱤ"},{"l":"78:37:10","w":"خِطَابًۭا ٣٧","q":"ﱥ ﱦ"},{"l":"78:38:1","w":"يَوْمَ","q":"ﱧ"},{"l":"78:38:2","w":"يَقُومُ","q":"ﱨ"},{"l":"78:38:3","w":"ٱلرُّوحُ","q":"ﱩ"},{"l":"78:38:4","w":"وَٱلْمَلَـٰٓئِكَةُ","q":"ﱪ"},{"l":"78:38:5","w":"صَفًّۭا ۖ","q":"ﱫﱬ"},{"l":"78:38:6","w":"لَّا","q":"ﱭ"},{"l":"78:38:7","w":"يَتَكَلَّمُونَ","q":"ﱮ"}]},{"line":5,"type":"text","vr":"78:38-78:39","words":[{"l":"78:38:8","w":"إِلَّا","q":"ﱯ"},{"l":"78:38:9","w":"مَنْ","q":"ﱰ"},{"l":"78:38:10","w":"أَذِنَ","q":"ﱱ"},{"l":"78:38:11","w":"لَهُ","q":"ﱲ"},{"l":"78:38:12","w":"ٱلرَّحْمَـٰنُ","q":"ﱳ"},{"l":"78:38:13","w":"وَقَالَ","q":"ﱴ"},{"l":"78:38:14","w":"صَوَابًۭا ٣٨","q":"ﱵ ﱶ"},{"l":"78:39:1","w":"ذَٰلِكَ","q":"ﱷ"},{"l":"78:39:2","w":"ٱلْيَوْمُ","q":"ﱸ"},{"l":"78:39:3","w":"ٱلْحَقُّ ۖ","q":"ﱹﱺ"},{"l":"78:39:4","w":"فَمَن","q":"ﱻ"}]},{"line":6,"type":"text","vr":"78:39-78:40","words":[{"l":"78:39:5","w":"شَآءَ","q":"ﱼ"},{"l":"78:39:6","w":"ٱتَّخَذَ","q":"ﱽ"},{"l":"78:39:7","w":"إِلَىٰ","q":"ﱾ"},{"l":"78:39:8","w":"رَبِّهِۦ","q":"ﱿ"},{"l":"78:39:9","w":"مَـَٔابًا ٣٩","q":"ﲀ ﲁ"},{"l":"78:40:1","w":"إِنَّآ","q":"ﲂ"},{"l":"78:40:2","w":"أَنذَرْنَـٰكُمْ","q":"ﲃ"},{"l":"78:40:3","w":"عَذَابًۭا","q":"ﲄ"},{"l":"78:40:4","w":"قَرِيبًۭا","q":"ﲅ"},{"l":"78:40:5","w":"يَوْمَ","q":"ﲆ"},{"l":"78:40:6","w":"يَنظُرُ","q":"ﲇ"}]},{"line":7,"type":"text","vr":"78:40-78:40","words":[{"l":"78:40:7","w":"ٱلْمَرْءُ","q":"ﲈ"},{"l":"78:40:8","w":"مَا","q":"ﲉ"},{"l":"78:40:9","w":"قَدَّمَتْ","q":"ﲊ"},{"l":"78:40:10","w":"يَدَاهُ","q":"ﲋ"},{"l":"78:40:11","w":"وَيَقُولُ","q":"ﲌ"},{"l":"78:40:12","w":"ٱلْكَافِرُ","q":"ﲍ"},{"l":"78:40:13","w":"يَـٰلَيْتَنِى","q":"ﲎ"},{"l":"78:40:14","w":"كُنتُ","q":"ﲏ"},{"l":"78:40:15","w":"تُرَٰبًۢا ٤٠","q":"ﲐ ﲑ"}]},{"line":8,"type":"hdr","text":"سورة النازعات","surah":"079"},{"line":9,"type":"bsm"},{"line":10,"type":"text","vr":"79:1-79:3","words":[{"l":"79:1:1","w":"وَٱلنَّـٰزِعَـٰتِ","q":"ﲒ"},{"l":"79:1:2","w":"غَرْقًۭا ١","q":"ﲓ ﲔ"},{"l":"79:2:1","w":"وَٱلنَّـٰشِطَـٰتِ","q":"ﲕ"},{"l":"79:2:2","w":"نَشْطًۭا ٢","q":"ﲖ ﲗ"},{"l":"79:3:1","w":"وَٱلسَّـٰبِحَـٰتِ","q":"ﲘ"},{"l":"79:3:2","w":"سَبْحًۭا ٣","q":"ﲙ ﲚ"}]},{"line":11,"type":"text","vr":"79:4-79:6","words":[{"l":"79:4:1","w":"فَٱلسَّـٰبِقَـٰتِ","q":"ﲛ"},{"l":"79:4:2","w":"سَبْقًۭا ٤","q":"ﲜ ﲝ"},{"l":"79:5:1","w":"فَٱلْمُدَبِّرَٰتِ","q":"ﲞ"},{"l":"79:5:2","w":"أَمْرًۭا ٥","q":"ﲟ ﲠ"},{"l":"79:6:1","w":"يَوْمَ","q":"ﲡ"},{"l":"79:6:2","w":"تَرْجُفُ","q":"ﲢ"},{"l":"79:6:3","w":"ٱلرَّاجِفَةُ ٦","q":"ﲣ ﲤ"}]},{"line":12,"type":"text","vr":"79:7-79:9","words":[{"l":"79:7:1","w":"تَتْبَعُهَا","q":"ﲥ"},{"l":"79:7:2","w":"ٱلرَّادِفَةُ ٧","q":"ﲦ ﲧ"},{"l":"79:8:1","w":"قُلُوبٌۭ","q":"ﲨ"},{"l":"79:8:2","w":"يَوْمَئِذٍۢ","q":"ﲩ"},{"l":"79:8:3","w":"وَاجِفَةٌ ٨","q":"ﲪ ﲫ"},{"l":"79:9:1","w":"أَبْصَـٰرُهَا","q":"ﲬ"},{"l":"79:9:2","w":"خَـٰشِعَةٌۭ ٩","q":"ﲭ ﲮ"}]},{"line":13,"type":"text","vr":"79:10-79:12","words":[{"l":"79:10:1","w":"يَقُولُونَ","q":"ﲯ"},{"l":"79:10:2","w":"أَءِنَّا","q":"ﲰ"},{"l":"79:10:3","w":"لَمَرْدُودُونَ","q":"ﲱ"},{"l":"79:10:4","w":"فِى","q":"ﲲ"},{"l":"79:10:5","w":"ٱلْحَافِرَةِ ١٠","q":"ﲳ ﲴ"},{"l":"79:11:1","w":"أَءِذَا","q":"ﲵ"},{"l":"79:11:2","w":"كُنَّا","q":"ﲶ"},{"l":"79:11:3","w":"عِظَـٰمًۭا","q":"ﲷ"},{"l":"79:11:4","w":"نَّخِرَةًۭ ١١","q":"ﲸ ﲹ"},{"l":"79:12:1","w":"قَالُوا۟","q":"ﲺ"}]},{"line":14,"type":"text","vr":"79:12-79:14","words":[{"l":"79:12:2","w":"تِلْكَ","q":"ﲻ"},{"l":"79:12:3","w":"إِذًۭا","q":"ﲼ"},{"l":"79:12:4","w":"كَرَّةٌ","q":"ﲽ"},{"l":"79:12:5","w":"خَاسِرَةٌۭ ١٢","q":"ﲾ ﲿ"},{"l":"79:13:1","w":"فَإِنَّمَا","q":"ﳀ"},{"l":"79:13:2","w":"هِىَ","q":"ﳁ"},{"l":"79:13:3","w":"زَجْرَةٌۭ","q":"ﳂ"},{"l":"79:13:4","w":"وَٰحِدَةٌۭ ١٣","q":"ﳃ ﳄ"},{"l":"79:14:1","w":"فَإِذَا","q":"ﳅ"},{"l":"79:14:2","w":"هُم","q":"ﳆ"},{"l":"79:14:3","w":"بِٱلسَّاهِرَةِ","q":"ﳇ"}]},{"line":15,"type":"text","vr":"79:14-79:16","words":[{"l":"79:14:4","w":"١٤","q":"ﳈ"},{"l":"79:15:1","w":"هَلْ","q":"ﳉ"},{"l":"79:15:2","w":"أَتَىٰكَ","q":"ﳊ"},{"l":"79:15:3","w":"حَدِيثُ","q":"ﳋ"},{"l":"79:15:4","w":"مُوسَىٰٓ ١٥","q":"ﳌ ﳍ"},{"l":"79:16:1","w":"إِذْ","q":"ﳎ"},{"l":"79:16:2","w":"نَادَىٰهُ","q":"ﳏ"},{"l":"79:16:3","w":"رَبُّهُۥ","q":"ﳐ"},{"l":"79:16:4","w":"بِٱلْوَادِ","q":"ﳑ"},{"l":"79:16:5","w":"ٱلْمُقَدَّسِ","q":"ﳒ"},{"l":"79:16:6","w":"طُوًى ١٦","q":"ﳓ ﳔ"}]}]},"584":{"page":584,"lines":[{"line":1,"type":"text","vr":"79:17-79:19","words":[{"l":"79:17:1","w":"ٱذْهَبْ","q":"ﱁ"},{"l":"79:17:2","w":"إِلَىٰ","q":"ﱂ"},{"l":"79:17:3","w":"فِرْعَوْنَ","q":"ﱃ"},{"l":"79:17:4","w":"إِنَّهُۥ","q":"ﱄ"},{"l":"79:17:5","w":"طَغَىٰ ١٧","q":"ﱅ ﱆ"},{"l":"79:18:1","w":"فَقُلْ","q":"ﱇ"},{"l":"79:18:2","w":"هَل","q":"ﱈ"},{"l":"79:18:3","w":"لَّكَ","q":"ﱉ"},{"l":"79:18:4","w":"إِلَىٰٓ","q":"ﱊ"},{"l":"79:18:5","w":"أَن","q":"ﱋ"},{"l":"79:18:6","w":"تَزَكَّىٰ ١٨","q":"ﱌ ﱍ"},{"l":"79:19:1","w":"وَأَهْدِيَكَ","q":"ﱎ"}]},{"line":2,"type":"text","vr":"79:19-79:22","words":[{"l":"79:19:2","w":"إِلَىٰ","q":"ﱏ"},{"l":"79:19:3","w":"رَبِّكَ","q":"ﱐ"},{"l":"79:19:4","w":"فَتَخْشَىٰ ١٩","q":"ﱑ ﱒ"},{"l":"79:20:1","w":"فَأَرَىٰهُ","q":"ﱓ"},{"l":"79:20:2","w":"ٱلْـَٔايَةَ","q":"ﱔ"},{"l":"79:20:3","w":"ٱلْكُبْرَىٰ ٢٠","q":"ﱕ ﱖ"},{"l":"79:21:1","w":"فَكَذَّبَ","q":"ﱗ"},{"l":"79:21:2","w":"وَعَصَىٰ ٢١","q":"ﱘ ﱙ"},{"l":"79:22:1","w":"ثُمَّ","q":"ﱚ"}]},{"line":3,"type":"text","vr":"79:22-79:25","words":[{"l":"79:22:2","w":"أَدْبَرَ","q":"ﱛ"},{"l":"79:22:3","w":"يَسْعَىٰ ٢٢","q":"ﱜ ﱝ"},{"l":"79:23:1","w":"فَحَشَرَ","q":"ﱞ"},{"l":"79:23:2","w":"فَنَادَىٰ ٢٣","q":"ﱟ ﱠ"},{"l":"79:24:1","w":"فَقَالَ","q":"ﱡ"},{"l":"79:24:2","w":"أَنَا۠","q":"ﱢ"},{"l":"79:24:3","w":"رَبُّكُمُ","q":"ﱣ"},{"l":"79:24:4","w":"ٱلْأَعْلَىٰ ٢٤","q":"ﱤ ﱥ"},{"l":"79:25:1","w":"فَأَخَذَهُ","q":"ﱦ"}]},{"line":4,"type":"text","vr":"79:25-79:26","words":[{"l":"79:25:2","w":"ٱللَّهُ","q":"ﱧ"},{"l":"79:25:3","w":"نَكَالَ","q":"ﱨ"},{"l":"79:25:4","w":"ٱلْـَٔاخِرَةِ","q":"ﱩ"},{"l":"79:25:5","w":"وَٱلْأُولَىٰٓ ٢٥","q":"ﱪ ﱫ"},{"l":"79:26:1","w":"إِنَّ","q":"ﱬ"},{"l":"79:26:2","w":"فِى","q":"ﱭ"},{"l":"79:26:3","w":"ذَٰلِكَ","q":"ﱮ"},{"l":"79:26:4","w":"لَعِبْرَةًۭ","q":"ﱯ"},{"l":"79:26:5","w":"لِّمَن","q":"ﱰ"},{"l":"79:26:6","w":"يَخْشَىٰٓ ٢٦","q":"ﱱ ﱲ"}]},{"line":5,"type":"text","vr":"79:27-79:28","words":[{"l":"79:27:1","w":"ءَأَنتُمْ","q":"ﱳ"},{"l":"79:27:2","w":"أَشَدُّ","q":"ﱴ"},{"l":"79:27:3","w":"خَلْقًا","q":"ﱵ"},{"l":"79:27:4","w":"أَمِ","q":"ﱶ"},{"l":"79:27:5","w":"ٱلسَّمَآءُ ۚ","q":"ﱷﱸ"},{"l":"79:27:6","w":"بَنَىٰهَا ٢٧","q":"ﱹ ﱺ"},{"l":"79:28:1","w":"رَفَعَ","q":"ﱻ"},{"l":"79:28:2","w":"سَمْكَهَا","q":"ﱼ"},{"l":"79:28:3","w":"فَسَوَّىٰهَا ٢٨","q":"ﱽ ﱾ"}]},{"line":6,"type":"text","vr":"79:29-79:30","words":[{"l":"79:29:1","w":"وَأَغْطَشَ","q":"ﱿ"},{"l":"79:29:2","w":"لَيْلَهَا","q":"ﲀ"},{"l":"79:29:3","w":"وَأَخْرَجَ","q":"ﲁ"},{"l":"79:29:4","w":"ضُحَىٰهَا ٢٩","q":"ﲂ ﲃ"},{"l":"79:30:1","w":"وَٱلْأَرْضَ","q":"ﲄ"},{"l":"79:30:2","w":"بَعْدَ","q":"ﲅ"},{"l":"79:30:3","w":"ذَٰلِكَ","q":"ﲆ"},{"l":"79:30:4","w":"دَحَىٰهَآ ٣٠","q":"ﲇ ﲈ"}]},{"line":7,"type":"text","vr":"79:31-79:33","words":[{"l":"79:31:1","w":"أَخْرَجَ","q":"ﲉ"},{"l":"79:31:2","w":"مِنْهَا","q":"ﲊ"},{"l":"79:31:3","w":"مَآءَهَا","q":"ﲋ"},{"l":"79:31:4","w":"وَمَرْعَىٰهَا ٣١","q":"ﲌ ﲍ"},{"l":"79:32:1","w":"وَٱلْجِبَالَ","q":"ﲎ"},{"l":"79:32:2","w":"أَرْسَىٰهَا ٣٢","q":"ﲏ ﲐ"},{"l":"79:33:1","w":"مَتَـٰعًۭا","q":"ﲑ"},{"l":"79:33:2","w":"لَّكُمْ","q":"ﲒ"}]},{"line":8,"type":"text","vr":"79:33-79:35","words":[{"l":"79:33:3","w":"وَلِأَنْعَـٰمِكُمْ ٣٣","q":"ﲓ ﲔ"},{"l":"79:34:1","w":"فَإِذَا","q":"ﲕ"},{"l":"79:34:2","w":"جَآءَتِ","q":"ﲖ"},{"l":"79:34:3","w":"ٱلطَّآمَّةُ","q":"ﲗ"},{"l":"79:34:4","w":"ٱلْكُبْرَىٰ ٣٤","q":"ﲘ ﲙ"},{"l":"79:35:1","w":"يَوْمَ","q":"ﲚ"},{"l":"79:35:2","w":"يَتَذَكَّرُ","q":"ﲛ"},{"l":"79:35:3","w":"ٱلْإِنسَـٰنُ","q":"ﲜ"}]},{"line":9,"type":"text","vr":"79:35-79:38","words":[{"l":"79:35:4","w":"مَا","q":"ﲝ"},{"l":"79:35:5","w":"سَعَىٰ ٣٥","q":"ﲞ ﲟ"},{"l":"79:36:1","w":"وَبُرِّزَتِ","q":"ﲠ"},{"l":"79:36:2","w":"ٱلْجَحِيمُ","q":"ﲡ"},{"l":"79:36:3","w":"لِمَن","q":"ﲢ"},{"l":"79:36:4","w":"يَرَىٰ ٣٦","q":"ﲣ ﲤ"},{"l":"79:37:1","w":"فَأَمَّا","q":"ﲥ"},{"l":"79:37:2","w":"مَن","q":"ﲦ"},{"l":"79:37:3","w":"طَغَىٰ ٣٧","q":"ﲧ ﲨ"},{"l":"79:38:1","w":"وَءَاثَرَ","q":"ﲩ"}]},{"line":10,"type":"text","vr":"79:38-79:40","words":[{"l":"79:38:2","w":"ٱلْحَيَوٰةَ","q":"ﲪ"},{"l":"79:38:3","w":"ٱلدُّنْيَا ٣٨","q":"ﲫ ﲬ"},{"l":"79:39:1","w":"فَإِنَّ","q":"ﲭ"},{"l":"79:39:2","w":"ٱلْجَحِيمَ","q":"ﲮ"},{"l":"79:39:3","w":"هِىَ","q":"ﲯ"},{"l":"79:39:4","w":"ٱلْمَأْوَىٰ ٣٩","q":"ﲰ ﲱ"},{"l":"79:40:1","w":"وَأَمَّا","q":"ﲲ"},{"l":"79:40:2","w":"مَنْ","q":"ﲳ"},{"l":"79:40:3","w":"خَافَ","q":"ﲴ"}]},{"line":11,"type":"text","vr":"79:40-79:41","words":[{"l":"79:40:4","w":"مَقَامَ","q":"ﲵ"},{"l":"79:40:5","w":"رَبِّهِۦ","q":"ﲶ"},{"l":"79:40:6","w":"وَنَهَى","q":"ﲷ"},{"l":"79:40:7","w":"ٱلنَّفْسَ","q":"ﲸ"},{"l":"79:40:8","w":"عَنِ","q":"ﲹ"},{"l":"79:40:9","w":"ٱلْهَوَىٰ ٤٠","q":"ﲺ ﲻ"},{"l":"79:41:1","w":"فَإِنَّ","q":"ﲼ"},{"l":"79:41:2","w":"ٱلْجَنَّةَ","q":"ﲽ"},{"l":"79:41:3","w":"هِىَ","q":"ﲾ"},{"l":"79:41:4","w":"ٱلْمَأْوَىٰ","q":"ﲿ"}]},{"line":12,"type":"text","vr":"79:41-79:43","words":[{"l":"79:41:5","w":"٤١","q":"ﳀ"},{"l":"79:42:1","w":"يَسْـَٔلُونَكَ","q":"ﳁ"},{"l":"79:42:2","w":"عَنِ","q":"ﳂ"},{"l":"79:42:3","w":"ٱلسَّاعَةِ","q":"ﳃ"},{"l":"79:42:4","w":"أَيَّانَ","q":"ﳄ"},{"l":"79:42:5","w":"مُرْسَىٰهَا ٤٢","q":"ﳅ ﳆ"},{"l":"79:43:1","w":"فِيمَ","q":"ﳇ"},{"l":"79:43:2","w":"أَنتَ","q":"ﳈ"},{"l":"79:43:3","w":"مِن","q":"ﳉ"}]},{"line":13,"type":"text","vr":"79:43-79:45","words":[{"l":"79:43:4","w":"ذِكْرَىٰهَآ ٤٣","q":"ﳊ ﳋ"},{"l":"79:44:1","w":"إِلَىٰ","q":"ﳌ"},{"l":"79:44:2","w":"رَبِّكَ","q":"ﳍ"},{"l":"79:44:3","w":"مُنتَهَىٰهَآ ٤٤","q":"ﳎ ﳏ"},{"l":"79:45:1","w":"إِنَّمَآ","q":"ﳐ"},{"l":"79:45:2","w":"أَنتَ","q":"ﳑ"},{"l":"79:45:3","w":"مُنذِرُ","q":"ﳒ"},{"l":"79:45:4","w":"مَن","q":"ﳓ"},{"l":"79:45:5","w":"يَخْشَىٰهَا","q":"ﳔ"}]},{"line":14,"type":"text","vr":"79:45-79:46","words":[{"l":"79:45:6","w":"٤٥","q":"ﳕ"},{"l":"79:46:1","w":"كَأَنَّهُمْ","q":"ﳖ"},{"l":"79:46:2","w":"يَوْمَ","q":"ﳗ"},{"l":"79:46:3","w":"يَرَوْنَهَا","q":"ﳘ"},{"l":"79:46:4","w":"لَمْ","q":"ﳙ"},{"l":"79:46:5","w":"يَلْبَثُوٓا۟","q":"ﳚ"},{"l":"79:46:6","w":"إِلَّا","q":"ﳛ"},{"l":"79:46:7","w":"عَشِيَّةً","q":"ﳜ"},{"l":"79:46:8","w":"أَوْ","q":"ﳝ"},{"l":"79:46:9","w":"ضُحَىٰهَا ٤٦","q":"ﳞ ﳟ"}]},{"line":15,"type":"hdr","text":"سورة عبس","surah":"080"}]}};
+const SURAHS=[[1,"Al-Faatiha","الفاتحة",7,1],[2,"Al-Baqara","البقرة",286,2],[3,"Aal-i-Imraan","آل عمران",200,50],[4,"An-Nisaa","النساء",176,77],[5,"Al-Maaida","المائدة",120,106],[6,"Al-An'aam","الأنعام",165,128],[7,"Al-A'raaf","الأعراف",206,151],[8,"Al-Anfaal","الأنفال",75,177],[9,"At-Tawba","التوبة",129,187],[10,"Yunus","يونس",109,208],[11,"Hud","هود",123,221],[12,"Yusuf","يوسف",111,235],[13,"Ar-Ra'd","الرعد",43,249],[14,"Ibrahim","ابراهيم",52,255],[15,"Al-Hijr","الحجر",99,262],[16,"An-Nahl","النحل",128,267],[17,"Al-Israa","الإسراء",111,282],[18,"Al-Kahf","الكهف",110,293],[19,"Maryam","مريم",98,305],[20,"Taa-Haa","طه",135,312],[21,"Al-Anbiyaa","الأنبياء",112,322],[22,"Al-Hajj","الحج",78,332],[23,"Al-Muminoon","المؤمنون",118,342],[24,"An-Noor","النور",64,350],[25,"Al-Furqaan","الفرقان",77,359],[26,"Ash-Shu'araa","الشعراء",227,367],[27,"An-Naml","النمل",93,377],[28,"Al-Qasas","القصص",88,385],[29,"Al-Ankaboot","العنكبوت",69,396],[30,"Ar-Room","الروم",60,404],[31,"Luqman","لقمان",34,411],[32,"As-Sajda","السجدة",30,415],[33,"Al-Ahzaab","الأحزاب",73,418],[34,"Saba","سبإ",54,428],[35,"Faatir","فاطر",45,434],[36,"Yaseen","يس",83,440],[37,"As-Saaffaat","الصافات",182,446],[38,"Saad","ص",88,453],[39,"Az-Zumar","الزمر",75,458],[40,"Al-Ghaafir","غافر",85,467],[41,"Fussilat","فصلت",54,477],[42,"Ash-Shura","الشورى",53,483],[43,"Az-Zukhruf","الزخرف",89,489],[44,"Ad-Dukhaan","الدخان",59,496],[45,"Al-Jaathiya","الجاثية",37,499],[46,"Al-Ahqaf","الأحقاف",35,502],[47,"Muhammad","محمد",38,507],[48,"Al-Fath","الفتح",29,511],[49,"Al-Hujuraat","الحجرات",18,515],[50,"Qaaf","ق",45,518],[51,"Adh-Dhaariyat","الذاريات",60,520],[52,"At-Tur","الطور",49,523],[53,"An-Najm","النجم",62,526],[54,"Al-Qamar","القمر",55,528],[55,"Ar-Rahmaan","الرحمن",78,531],[56,"Al-Waaqia","الواقعة",96,534],[57,"Al-Hadid","الحديد",29,537],[58,"Al-Mujaadila","المجادلة",22,542],[59,"Al-Hashr","الحشر",24,545],[60,"Al-Mumtahana","الممتحنة",13,549],[61,"As-Saff","الصف",14,551],[62,"Al-Jumu'a","الجمعة",11,553],[63,"Al-Munaafiqoon","المنافقون",11,554],[64,"At-Taghaabun","التغابن",18,556],[65,"At-Talaaq","الطلاق",12,558],[66,"At-Tahrim","التحريم",12,560],[67,"Al-Mulk","الملك",30,562],[68,"Al-Qalam","القلم",52,564],[69,"Al-Haaqqa","الحاقة",52,566],[70,"Al-Ma'aarij","المعارج",44,568],[71,"Nooh","نوح",28,570],[72,"Al-Jinn","الجن",28,572],[73,"Al-Muzzammil","المزمل",20,574],[74,"Al-Muddaththir","المدثر",56,575],[75,"Al-Qiyaama","القيامة",40,577],[76,"Al-Insaan","الانسان",31,578],[77,"Al-Mursalaat","المرسلات",50,580],[78,"An-Naba","النبإ",40,582],[79,"An-Naazi'aat","النازعات",46,583],[80,"Abasa","عبس",42,585],[81,"At-Takwir","التكوير",29,586],[82,"Al-Infitaar","الإنفطار",19,587],[83,"Al-Mutaffifin","المطففين",36,587],[84,"Al-Inshiqaaq","الإنشقاق",25,589],[85,"Al-Burooj","البروج",22,590],[86,"At-Taariq","الطارق",17,591],[87,"Al-A'laa","الأعلى",19,591],[88,"Al-Ghaashiya","الغاشية",26,592],[89,"Al-Fajr","الفجر",30,593],[90,"Al-Balad","البلد",20,594],[91,"Ash-Shams","الشمس",15,595],[92,"Al-Lail","الليل",21,595],[93,"Ad-Dhuhaa","الضحى",11,596],[94,"Ash-Sharh","الشرح",8,596],[95,"At-Tin","التين",8,597],[96,"Al-Alaq","العلق",19,597],[97,"Al-Qadr","القدر",5,598],[98,"Al-Bayyina","البينة",8,598],[99,"Az-Zalzala","الزلزلة",8,599],[100,"Al-Aadiyaat","العاديات",11,599],[101,"Al-Qaari'a","القارعة",11,600],[102,"At-Takaathur","التكاثر",8,600],[103,"Al-Asr","العصر",3,601],[104,"Al-Humaza","الهمزة",9,601],[105,"Al-Fil","الفيل",5,601],[106,"Quraish","قريش",4,602],[107,"Al-Maa'un","الماعون",7,602],[108,"Al-Kawthar","الكوثر",3,602],[109,"Al-Kaafiroon","الكافرون",6,603],[110,"An-Nasr","النصر",3,603],[111,"Al-Masad","المسد",5,603],[112,"Al-Ikhlaas","الإخلاص",4,604],[113,"Al-Falaq","الفلق",5,604],[114,"An-Naas","الناس",6,604]];
+const BASMALA='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+const DATA_BASE='https://raw.githubusercontent.com/zonetecde/mushaf-layout/v2/mushaf/QPC2';
+const FONT_BASE='https://raw.githubusercontent.com/zonetecde/mushaf-layout/v2/fonts/QPC2';
+const RECITERS=[
+  ['Yasser_Ad-Dussary_128kbps','Yasser Ad-Dussary'],
+  ['Alafasy_128kbps','Mishary Alafasy'],
+  ['MaherAlMuaiqly128kbps','Maher Al-Muaiqly'],
+  ['Abdul_Basit_Murattal_192kbps','Abdul Basit (Murattal)'],
+  ['Husary_128kbps','Mahmoud Al-Husary'],
+  ['Minshawy_Murattal_128kbps','Al-Minshawi'],
+  ['Abu_Bakr_Ash-Shaatree_128kbps','Abu Bakr Ash-Shaatree'],
+];
+
+/* ---------- helpers ---------- */
+const pad2=n=>String(n).padStart(2,'0');
+const pad3=n=>String(n).padStart(3,'0');
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const fromYmd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const hhmm=iso=>{const d=new Date(iso);return pad2(d.getHours())+':'+pad2(d.getMinutes())};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayIdx=d=>(d.getDay()+6)%7;
+const DAYS_FR=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAYS_LONG=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const dateShort=d=>`${DAYS_FR[dayIdx(d)]} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`;
+const dateLong=d=>`${DAYS_LONG[dayIdx(d)]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const JUZ_STARTS=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+const juzOf=p=>{let j=1;for(let i=0;i<JUZ_STARTS.length;i++)if(p>=JUZ_STARTS[i])j=i+1;return j};
+const AYA_NUM=/^[\u0660-\u0669]+$/;
+
+/* ---------- seed ---------- */
+function seed(){
+  const T0=sod(new Date());
+  const ti=dayIdx(T0);
+  const sinceThu=(ti-3+7)%7||7;
+  const lastThu=addDays(T0,-sinceThu);
+  const prev2Thu=addDays(lastThu,-14);
+  const iso=(d,hh,mm)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh,mm).toISOString();
+  const reviews=[];let n=0;
+  const rev=(d,from,to,hh,mm)=>reviews.push({id:'r'+(++n),ymd:ymd(d),from,to,reps:1,at:iso(d,hh,mm)});
+  for(let d=addDays(T0,-8);d<T0;d=addDays(d,1)){
+    const before=d<=lastThu;
+    rev(d,before?562:574,before?573:581,5,42+((d.getDate()*7)%9));
+  }
+  const sessions=[
+    {id:'x1',no:32,date:ymd(prev2Thu),page:579,grade:'good',  validated:true,revFrom:562,revTo:573,revGrade:'good'},
+    {id:'x2',no:33,date:ymd(lastThu), page:581,grade:'average',validated:true,revFrom:574,revTo:581,revGrade:'good'},
+  ];
+  return {
+    student:{name:'Ahmed',memorized:[[562,581]],portion:[574,581]},
+    reviews,sessions,
+    ui:{tab:'memorize',page:582,revealed:{},veil:'blur',rep:1,reciter:'Yasser_Ad-Dussary_128kbps'},
+    savedAt:0
+  };
+}
+let state;
+try{state=JSON.parse(localStorage.getItem(LSKEY))||null}catch(e){state=null}
+if(!state||!state.student)state=seed();
+function freshUi(){const m=state.student.memorized;return {tab:'memorize',page:m.length?m[m.length-1][1]+1:1,revealed:{},veil:'blur',rep:1,reciter:'Yasser_Ad-Dussary_128kbps'}}
+if(!state.ui)state.ui=freshUi();
+if(state.ui.veil==='solid')state.ui.veil='blur';
+if(state.savedAt===undefined)state.savedAt=0;
+let pushT=null;
+function save(){state.savedAt=Date.now();localStorage.setItem(LSKEY,JSON.stringify(state));clearTimeout(pushT);pushT=setTimeout(pushNow,300)}
+function pushNow(){pushT=null;try{fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)}).catch(()=>{})}catch(e){}}
+async function pullState(){
+  try{
+    const r=await fetch(API,{cache:'no-store'});
+    if(r.status!==200)return;
+    const rem=await r.json();
+    if(!rem||!rem.student)return;
+    if((rem.savedAt||0)>(state.savedAt||0)){
+      state=rem;
+      if(!state.ui)state.ui=freshUi();
+      if(state.ui.veil==='solid')state.ui.veil='blur';
+      localStorage.setItem(LSKEY,JSON.stringify(state));
+      render();toast('Progress restored ✓');
+    }
+  }catch(e){}
+}
+window.addEventListener('pagehide',()=>{if(pushT){clearTimeout(pushT);pushT=null;try{navigator.sendBeacon(API,new Blob([JSON.stringify(state)],{type:'application/json'}))}catch(e){}}});
+window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&pushT)pushNow()});
+
+/* ---------- derived ---------- */
+const memCount=s=>s.memorized.reduce((a,[x,y])=>a+(y-x+1),0);
+const lastMem=s=>s.memorized[s.memorized.length-1][1];
+const firstMem=s=>s.memorized[0][0];
+function reviewsOn(d){return state.reviews.filter(r=>r.ymd===ymd(d)).sort((a,b)=>a.at.localeCompare(b.at))}
+function calcStreak(){let n=0,d=sod(new Date());if(!reviewsOn(d).length)d=addDays(d,-1);while(reviewsOn(d).length){n++;d=addDays(d,-1)}return n}
+function batchFlag(list){const a=[...list].sort((x,y)=>x.at.localeCompare(y.at));for(let i=1;i<a.length;i++)if(new Date(a[i].at)-new Date(a[i-1].at)<10*60*1000)return true;return false}
+const GRADES={good:'Good',average:'Average',needs:'Needs work',weak:'Weak'};
+
+/* ---------- mushaf page data ---------- */
+const FETCHED={},FETCHING={},FERR={},fonts={};
+function pageData(p){return PAGES[p]||FETCHED[p]||null}
+function normalizePage(d){
+  return {page:d.page,lines:(d.lines||[]).map(ln=>{
+    if(ln.type==='text')return {line:ln.line,type:'text',vr:ln.verseRange,words:(ln.words||[]).map(w=>({l:w.location,w:w.word,q:w.qpcV2}))};
+    if(ln.type==='surah-header')return {line:ln.line,type:'hdr',text:ln.text,surah:ln.surah};
+    if(ln.type==='basmala')return {line:ln.line,type:'bsm'};
+    return {line:ln.line,type:ln.type};
+  })};
+}
+async function ensurePage(p){
+  if(pageData(p)||FETCHING[p])return;
+  FETCHING[p]=1;delete FERR[p];render();
+  try{
+    const r=await fetch(`${DATA_BASE}/page-${pad3(p)}.json`,{cache:'force-cache'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    FETCHED[p]=normalizePage(await r.json());
+  }catch(e){FERR[p]=String((e&&e.message)||e)}
+  delete FETCHING[p];render();
+}
+function ensureFont(p){
+  if(fonts[p])return;
+  fonts[p]='loading';
+  try{
+    const ff=new FontFace('qpc2_'+p,`url(${FONT_BASE}/p${pad3(p)}.woff2)`);
+    ff.load().then(f=>{document.fonts.add(f);fonts[p]='ok';
+      const el=document.getElementById('mpage');
+      if(el&&el.dataset.page===String(p)){el.classList.add('qpc');el.style.fontFamily=`'qpc2_${p}'`}
+    }).catch(()=>{fonts[p]='err'});
+  }catch(e){fonts[p]='err'}
+}
+function pageLabel(data){
+  const nums=[...new Set(data.lines.filter(l=>l.type==='text').flatMap(l=>l.words.map(w=>+w.l.split(':')[0])))];
+  return nums.map(n=>(SURAHS[n-1]?SURAHS[n-1][1]:'Surah '+n)).join(' · ');
+}
+function isBareNum(w){return w.w.split(' ').length===1&&AYA_NUM.test(w.w)}
+function allLocs(data){return data.lines.filter(l=>l.type==='text').flatMap(l=>l.words).filter(w=>!isBareNum(w)).map(w=>w.l)}
+function verseKeys(data){
+  const out=[];
+  for(const ln of data.lines){if(ln.type!=='text')continue;
+    for(const w of ln.words){const k=w.l.split(':').slice(0,2).join(':');if(out[out.length-1]!==k)out.push(k)}}
+  return out;
+}
+function verseLocs(data,v){
+  return data.lines.filter(l=>l.type==='text').flatMap(l=>l.words).filter(w=>!isBareNum(w)&&w.l.split(':').slice(0,2).join(':')===v).map(w=>w.l);
+}
+function wordHtml(w,hid){
+  const v=w.l.split(':').slice(0,2).join(':');
+  if(isBareNum(w))return `<span class="vn" data-act="ayah" data-v="${v}"><span class="g">${w.q}</span><span class="u">${esc(w.w)}</span></span>`;
+  const toks=w.w.split(' ');
+  const isEnd=toks.length>1&&AYA_NUM.test(toks[toks.length-1]);
+  let uText=w.w,gText=w.q,uNum=null,gNum=null;
+  if(isEnd){
+    uNum=toks.pop();uText=toks.join(' ');
+    const gt=w.q.split(' ');
+    if(gt.length>1){gNum=gt.pop();gText=gt.join(' ')}
+  }
+  let html=`<span class="w${hid?' hid':''}" data-act="ayah" data-v="${v}"><span class="g">${gText}</span><span class="u">${esc(uText)}</span></span>`;
+  if(isEnd&&uNum){
+    html+=`<span class="vn" data-act="ayah" data-v="${v}">${gNum?`<span class="g">${gNum}</span>`:''}<span class="u">${esc(uNum)}</span></span>`;
+  }
+  return html;
+}
+function renderMushaf(data,p,revealed,veil){
+  const q=fonts[p]==='ok';
+  const rev=revealed||[];
+  let html=`<div class="mpage veil-${veil}${q?' qpc':''}" id="mpage" data-page="${p}"${q?` style="font-family:'qpc2_${p}'"`:''}>`;
+  for(const ln of data.lines){
+    if(ln.type==='hdr'){html+=`<div class="shead"><span>${esc(ln.text)}</span></div>`;continue}
+    if(ln.type==='bsm'){html+=`<div class="bln">${BASMALA}</div>`;continue}
+    if(ln.type!=='text')continue;
+    html+=`<div class="ln${ln.words.length<=4?' short':''}">`;
+    for(const w of ln.words){
+      const v=w.l.split(':').slice(0,2).join(':');
+      html+=wordHtml(w,!rev.includes(v));
+    }
+    html+='</div>';
+  }
+  html+='</div>';
+  return html;
+}
+
+/* ---------- audio ---------- */
+const audio=new Audio();audio.preload='none';
+const P={list:[],idx:0,repLeft:0,cur:null,playing:false};
+function audioUrl(key){const[s,a]=key.split(':').map(Number);return `https://everyayah.com/data/${state.ui.reciter}/${pad3(s)}${pad3(a)}.mp3`}
+function playList(ns,reps){if(!ns.length)return;P.list=ns;P.idx=0;P.repLeft=Math.max(1,reps);P.playing=true;loadCur()}
+function loadCur(){const k=P.list[P.idx];P.cur=k;audio.src=audioUrl(k);const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>{});syncAudio()}
+function stopAudio(){P.playing=false;P.cur=null;P.list=[];try{audio.pause()}catch(e){};syncAudio()}
+audio.addEventListener('ended',()=>{
+  if(!P.playing)return;
+  P.idx++;
+  if(P.idx>=P.list.length){P.idx=0;P.repLeft--}
+  if(P.repLeft<=0){stopAudio();return}
+  loadCur();
+});
+function syncAudio(){
+  document.querySelectorAll('.mpage .w[data-v]').forEach(el=>el.classList.toggle('playing',P.playing&&el.dataset.v===P.cur));
+  document.querySelectorAll('.mpage .vn[data-v]').forEach(el=>el.classList.toggle('playing',P.playing&&el.dataset.v===P.cur));
+  const b=document.getElementById('listenBtn');if(b)b.textContent=P.playing?'❚❚ Stop':'▶ Listen';
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.getElementById('app').innerHTML=`<div class="frame"><main>${view()}</main>
+    <nav class="tabs"><div class="tabs-in">${nav()}</div></nav></div>`;
+  syncAudio();
+  if(state.ui.tab==='memorize'&&pageData(state.ui.page))ensureFont(state.ui.page);
+}
+const TABS=[['memorize','Memorize','book'],['revision','Revision','refresh'],['progress','Progress','chart'],['teacher','Teacher','check']];
+const ICONS={
+  book:'<path d="M12 6c-2-1.4-4.4-2-7-2v14c2.6 0 5 .6 7 2 2-1.4 4.4-2 7-2V4c-2.6 0-5 .6-7 2z"/><path d="M12 6v14"/>',
+  refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>',
+  chart:'<path d="M4 20V12M10 20V6M16 20v-8M2 20h20"/>',
+  check:'<path d="M5 4h11a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M9 9h6M9 13h4"/>'
+};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+const nav=()=>TABS.map(([k,l,i])=>`<div class="tab ${state.ui.tab===k?'on':''}" data-act="tab" data-v="${k}">${ic(i)}<span>${l}</span></div>`).join('');
+function view(){
+  switch(state.ui.tab){
+    case 'memorize':return viewMemorize();
+    case 'revision':return viewRevision();
+    case 'progress':return viewProgress();
+    case 'teacher':return viewTeacher();
+  }
+}
+
+/* ================= MEMORIZE ================= */
+function viewMemorize(){
+  const s=state.student,p=state.ui.page;
+  const data=pageData(p);
+  const label=data?pageLabel(data):'';
+  let html=`<div class="pnav">
+      <button class="navbtn" data-act="page" data-d="-1">‹</button>
+      <button class="pnum" data-act="pickPage"><b>Page ${p}</b><span>${label?esc(label)+' · ':''}Juz ${juzOf(p)}</span></button>
+      <button class="navbtn" data-act="page" data-d="1">›</button>
+    </div>`;
+  if(!data){
+    html+=`<div class="card"><div class="muted">${FERR[p]?'Could not load page '+p+' — '+esc(FERR[p])+'.':'Loading page '+p+'…'}</div>
+      ${FERR[p]?'<button class="cta" data-act="retryPage">Retry</button>':''}</div>`;
+    return html;
+  }
+  const keys=verseKeys(data);
+  const rev=revealedKeys(p);
+  const allRevealed=rev.length>=keys.length;
+  html+=`<div class="card ctl">
+    <div class="ctl-row">
+      <button id="listenBtn" class="pill" data-act="listen"${rev.length?'':' disabled'}>${P.playing?'❚❚ Stop':'▶ Listen'}</button>
+      <div class="seg">${[1,2,3].map(r=>`<button class="${state.ui.rep===r?'on':''}" data-act="rep" data-v="${r}">${r}×</button>`).join('')}</div>
+    </div>
+    <div class="ctl-row">
+      <select id="reciter" class="sel">${RECITERS.map(([id,nm])=>`<option value="${id}"${state.ui.reciter===id?' selected':''}>${nm}</option>`).join('')}</select>
+    </div>
+    <div class="ctl-row" style="margin-top:12px">
+      <span class="cnt"><b>${rev.length}</b> of ${keys.length} revealed</span>
+      <div class="seg" style="margin-left:auto">${[['blur','Blur'],['blank','Blank']].map(([k,l])=>`<button class="${state.ui.veil===k?'on':''}" data-act="veil" data-v="${k}">${l}</button>`).join('')}</div>
+    </div>
+    <div class="ctl-row" style="margin-top:8px">
+      <button class="pill" style="flex:1" data-act="revealNext"${allRevealed?' disabled':''}>Reveal next</button>
+      <button class="pill ghost" style="flex:1" data-act="revealAll"${allRevealed?' disabled':''}>Reveal all</button>
+      <button class="pill ghost" style="flex:1" data-act="hideAll"${rev.length?'':' disabled'}>Hide all</button>
+    </div>
+  </div>
+  <div class="pagewrap">${renderMushaf(data,p,rev,state.ui.veil)}</div>
+  <div class="hintline">Tap an ayah — or its number — to hide or show it · Listen plays the revealed ayahs only (${rev.length} of ${keys.length})</div>
+  <div class="credit">Mushaf: zonetecde/mushaf-layout (QPC2 · KFGQPC fonts) · Surah index: risan/quran-json · Audio: everyayah.com</div>`;
+  return html;
+}
+
+/* ================= REVISION ================= */
+function viewRevision(){
+  const s=state.student,T0=sod(new Date());
+  const today=reviewsOn(T0);
+  const [rf,rt]=s.portion;
+  const lastS=state.sessions[state.sessions.length-1];
+  const days=[...Array(7)].map((_,i)=>{const d=addDays(T0,-(6-i));return {d,list:reviewsOn(d)}});
+  const rows=days.map(({d,list})=>{
+    const isToday=ymd(d)===ymd(T0);
+    return `<div class="day-row ${isToday?'today':''}">
+      <div class="day-lbl"><b>${DAYS_FR[dayIdx(d)]}</b><span>${d.getDate()}</span></div>
+      <div style="flex:1">
+        ${list.length?list.map(r=>`<div class="rev-entry"><b>${r.from} → ${r.to} <i>(${r.reps})</i></b><span>${hhmm(r.at)}</span></div>`).join(''):'<span class="empty-lbl">—</span>'}
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="sub" style="margin-top:0">المراجعة · daily review log</div>
+    <div class="card">
+      <div class="h2">Today · ${dateLong(T0)}</div>
+      <div class="portion">Today’s portion <b>${rf} → ${rt}</b></div>
+      ${today.length?`<div class="todaylist">${today.map(r=>`<div class="rev-entry"><b>${r.from} → ${r.to} <i>(${r.reps})</i></b><span>${hhmm(r.at)}</span></div>`).join('')}</div>`:''}
+      <div class="logform">
+        <div class="lf"><label>From</label><input id="rfrom" type="number" inputmode="numeric" min="1" max="604" value="${rf}"></div>
+        <div class="arr">→</div>
+        <div class="lf"><label>To</label><input id="rto" type="number" inputmode="numeric" min="1" max="604" value="${rt}"></div>
+        <div class="lf narrow"><label>Reps</label><input id="rreps" type="number" inputmode="numeric" min="1" max="9" value="1"></div>
+      </div>
+      <button class="cta" data-act="logRevision">Log revision</button>
+      <div class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">Pre-filled with the review range from your last session${lastS?' (n°'+lastS.no+')':''} — edit if needed</div>
+    </div>
+    <div class="card">
+      <div class="h2">Last 7 days</div>
+      ${rows}
+    </div>`;
+}
+
+/* ================= PROGRESS ================= */
+function viewProgress(){
+  const s=state.student,m=memCount(s),lm=lastMem(s),pct=m/604*100;
+  const streak=calcStreak();
+  const T0=sod(new Date()),mon=addDays(T0,-dayIdx(T0));
+  let dw=0;for(let i=0;i<=dayIdx(T0);i++)if(reviewsOn(addDays(mon,i)).length)dw++;
+  const elapsed=dayIdx(T0)+1;
+  const ranges=s.memorized.map(([a,b])=>`<div class="range-row"><b>${a} – ${b}</b><span class="muted">${b-a+1} pages · Juz ${juzOf(a)}</span></div>`).join('');
+  return `<div class="card">
+      <div class="hero-num">${m}<span>/ 604 pages</span></div>
+      <div class="bar"><i style="width:${Math.max(1.5,pct)}%"></i></div>
+      <div class="hero-meta"><span>Juz ${juzOf(lm)}</span><span>Page ${lm}</span><span>${pct.toFixed(1)}%</span></div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><b>${streak}</b><span>Day streak</span></div>
+      <div class="tile"><b>${dw}/${elapsed}</b><span>This week</span></div>
+      <div class="tile"><b>${state.sessions.length}</b><span>Sessions</span></div>
+    </div>
+    <div class="card">
+      <div class="h2">Memorised</div>
+      ${ranges}
+    </div>`;
+}
+
+/* ================= TEACHER ================= */
+let tform={newGrade:'good',revGrade:'good'};
+function viewTeacher(){
+  const s=state.student,T0=sod(new Date());
+  const np=lastMem(s)+1;
+  const mon=addDays(T0,-dayIdx(T0));
+  const days=[...Array(7)].map((_,i)=>{const d=addDays(mon,i);return {d,l:reviewsOn(d)}});
+  const logged=days.filter(x=>x.l.length).length;
+  const elapsed=dayIdx(T0)+1;
+  const batch=batchFlag(days.flatMap(x=>x.l));
+  const last=state.sessions[state.sessions.length-1];
+  const doneToday=last&&last.date===ymd(T0);
+  return `<div class="sub" style="margin-top:0">${esc(s.name)} · weekly session</div>
+    ${doneToday?`<div class="card" style="background:var(--green-soft);border-color:#cfe2d5">
+        <div class="h2" style="color:var(--green)">Saved today</div>
+        <div style="font-size:14.5px">Page ${last.page} · ${last.validated?'validated ✓':'needs more work'} · ${GRADES[last.grade]}<br>
+        <span class="muted">Revision ${last.revFrom} → ${last.revTo} · ${GRADES[last.revGrade]}</span></div>
+      </div>`:''}
+    <div class="card">
+      <div class="h2">New page</div>
+      <div class="np-row"><b>Page ${np}</b><span>${esc(SURAHS[surahOfPage(np)-1]?SURAHS[surahOfPage(np)-1][1]:'')} · Juz ${juzOf(np)}</span></div>
+      <div class="lbl">Memorization quality</div>
+      <div class="seg3">
+        ${['good','average','needs'].map(g=>`<button class="${tform.newGrade===g?'on':''}" data-act="tgrade" data-k="newGrade" data-v="${g}">${GRADES[g]}</button>`).join('')}
+      </div>
+      <div class="note">${tform.newGrade==='needs'?'The page stays unvalidated — the student retries it.':'Good or Average validates the page and moves it to memorised.'}</div>
+    </div>
+    <div class="card">
+      <div class="h2">Weekly revision</div>
+      <div class="dots">${days.map(x=>`<div class="dot ${x.l.length?'on':''} ${ymd(x.d)===ymd(T0)?'today':''}"><i></i><span>${DAYS_FR[dayIdx(x.d)][0]}</span></div>`).join('')}</div>
+      <div class="muted">Logged ${logged} of ${elapsed} days so far${batch?' · ⚠ several entries logged in the same minute':''}</div>
+      <div class="lbl">Revision recitation (${s.portion[0]} → ${s.portion[1]})</div>
+      <div class="seg3">
+        ${[['good','Good'],['average','Average'],['weak','Weak']].map(([g,l])=>`<button class="${tform.revGrade===g?'on':''}" data-act="tgrade" data-k="revGrade" data-v="${g}">${l}</button>`).join('')}
+      </div>
+    </div>
+    <button class="cta" data-act="saveSession">Save session</button>
+    ${last&&!doneToday?`<div class="muted center" style="margin-top:12px">Last session · ${dateShort(fromYmd(last.date))} · page ${last.page} ${last.validated?'validated ✓':'not validated'} · revision ${GRADES[last.revGrade]}</div>`:''}`;
+}
+function surahOfPage(p){
+  const d=pageData(p);
+  if(d){const m=d.lines.filter(l=>l.type==='text').flatMap(l=>l.words.map(w=>+w.l.split(':')[0]));if(m.length)return m[0]}
+  return 0;
+}
+
+/* ================= SHEET (page picker) ================= */
+function openPicker(){
+  const el=document.getElementById('sheet');
+  el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>Go to</h3>
+    <div class="gorow">
+      <input class="inp" id="pgval" type="number" inputmode="numeric" min="1" max="604" value="${state.ui.page}">
+      <button class="pill" data-act="goPage">Open page</button>
+    </div>
+    <button class="cta" style="background:#fff;color:var(--green);border:1.5px solid #cfe2d5;margin-top:10px" data-act="goPage" data-v="mine">My new page · ${lastMem(state.student)+1}</button>
+    <div class="searchbox"><input id="ssearch" placeholder="Search surah — name, number, page…" autocomplete="off"></div>
+    <div class="slist" id="slist">
+      ${SURAHS.map(([n,tr,ar,ac,sp])=>`<div class="srow" data-act="goPage" data-v="${sp}" data-name="${n} ${esc(tr.toLowerCase())} ${esc(ar)} p.${sp}">
+        <span class="snum">${n}</span><span class="sname">${esc(tr)}<i class="ar">${esc(ar)}</i></span><span class="smeta">${ac} · p.${sp}</span></div>`).join('')}
+    </div>
+  </div>`;
+  el.classList.add('open');
+}
+function closeSheet(){const el=document.getElementById('sheet');el.classList.remove('open');el.innerHTML=''}
+function goPage(p){
+  p=Math.max(1,Math.min(604,parseInt(p,10)||1));
+  state.ui.page=p;save();closeSheet();render();
+  if(!pageData(p))ensurePage(p);
+}
+
+/* ================= LOGIC ================= */
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2000)}
+function revealedKeys(p){
+  const d=pageData(p);if(!d)return [];
+  const keys=verseKeys(d);
+  const rv=state.ui.revealed[p];
+  return rv===undefined?keys:rv.filter(k=>keys.includes(k));
+}
+function toggleReveal(v){
+  const p=state.ui.page;
+  let arr=revealedKeys(p).slice();
+  const i=arr.indexOf(v);
+  if(i>=0)arr.splice(i,1);else arr.push(v);
+  state.ui.revealed[p]=arr;save();render();
+}
+function revealNext(){
+  const p=state.ui.page;
+  const keys=verseKeys(pageData(p));
+  const arr=revealedKeys(p).slice();
+  const next=keys.find(k=>!arr.includes(k));
+  if(!next){toast('All ayahs revealed');return}
+  arr.push(next);state.ui.revealed[p]=arr;save();render();
+}
+function logRevision(){
+  const from=parseInt(document.getElementById('rfrom').value,10);
+  const to=parseInt(document.getElementById('rto').value,10);
+  const reps=Math.max(1,parseInt(document.getElementById('rreps').value,10)||1);
+  if(!(from>=1&&to<=604&&from<=to)){toast('Invalid pages');return}
+  state.reviews.push({id:'r'+Date.now(),ymd:ymd(new Date()),from,to,reps,at:new Date().toISOString()});
+  save();render();toast('Revision logged ✓');
+}
+function addMemorized(s,page){
+  for(const r of s.memorized)if(page>=r[0]&&page<=r[1])return;
+  if(page===lastMem(s)+1)s.memorized[s.memorized.length-1][1]=page;
+  else{s.memorized.push([page,page]);s.memorized.sort((a,b)=>a[0]-b[0])}
+}
+function saveSession(){
+  const s=state.student,T0=sod(new Date());
+  const last=state.sessions[state.sessions.length-1];
+  if(last&&last.date===ymd(T0)){toast('Session already saved today');return}
+  const np=lastMem(s)+1;
+  const validated=tform.newGrade!=='needs';
+  const [rf,rt]=s.portion;
+  const no=(last?last.no:0)+1;
+  state.sessions.push({id:'x'+Date.now(),no,date:ymd(T0),page:np,grade:tform.newGrade,validated,revFrom:rf,revTo:rt,revGrade:tform.revGrade});
+  if(validated)addMemorized(s,np);
+  const end=lastMem(s),start=firstMem(s);
+  let f=rt+1;if(f+11>end)f=start;
+  s.portion=[f,Math.min(f+11,end)];
+  tform={newGrade:'good',revGrade:'good'};
+  state.ui.page=lastMem(s)+1;
+  save();render();toast(validated?`Session saved · page ${np} validated ✓`:'Session saved · page needs more work');
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('change',e=>{
+  if(e.target&&e.target.id==='reciter'){state.ui.reciter=e.target.value;save();if(P.playing)stopAudio()}
+});
+document.addEventListener('input',e=>{
+  if(e.target&&e.target.id==='ssearch'){
+    const q=e.target.value.toLowerCase().trim();
+    document.querySelectorAll('#slist .srow').forEach(r=>{r.style.display=(!q||r.dataset.name.includes(q))?'':'none'});
+  }
+});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,v=el.dataset.v;
+  if(a==='tab'){if(v!=='memorize')stopAudio();state.ui.tab=v;save();render()}
+  else if(a==='rep'){state.ui.rep=parseInt(v,10);save();render()}
+  else if(a==='veil'){state.ui.veil=v;save();render()}
+  else if(a==='listen'){if(P.playing)stopAudio();else{const rev=revealedKeys(state.ui.page);if(rev.length)playList(rev,state.ui.rep)}}
+  else if(a==='ayah'){toggleReveal(el.dataset.v)}
+  else if(a==='revealNext'){revealNext()}
+  else if(a==='revealAll'){const d=pageData(state.ui.page);if(d){state.ui.revealed[state.ui.page]=verseKeys(d);save();render()}}
+  else if(a==='hideAll'){state.ui.revealed[state.ui.page]=[];save();render()}
+  else if(a==='page'){goPage(state.ui.page+parseInt(el.dataset.d,10))}
+  else if(a==='pickPage'){openPicker()}
+  else if(a==='goPage'){if(v==='mine')goPage(lastMem(state.student)+1);else if(v)goPage(v);else goPage(document.getElementById('pgval').value)}
+  else if(a==='retryPage'){const p=state.ui.page;delete FERR[p];ensurePage(p)}
+  else if(a==='closeSheet'){closeSheet()}
+  else if(a==='logRevision'){logRevision()}
+  else if(a==='tgrade'){tform[el.dataset.k]=v;render()}
+  else if(a==='saveSession'){saveSession()}
+});
+
+/* ---------- boot ---------- */
+render();
+pullState();
+</script>
+</body>
+</html>
