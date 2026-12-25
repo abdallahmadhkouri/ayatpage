@@ -27,17 +27,19 @@ works; progress just stays in the browser (localStorage).
   mushaf reads right to left) with the surah/page/juz chip, then **Show next / Show all /
   Hide all**. Hidden ayahs render as Blur or Blank (Menu → Settings). Listen plays the shown
   ayahs only.
-- **Revision** — the date, then From / To / Reps. From and To open the same surah + page
-  picker as the Memorize tab (picking From opens To straight away; picking a surah as To
-  gives its last page). Values start from your last session and stay what you typed.
-  **Log review** records it; tap any logged entry to edit or delete it. The **Focus** list
-  shows the mistakes your teacher underlined; the last 7 days sit below.
+- **Revision** — the date (change it to log a past day), then From / To / Reps. From and To
+  open the same surah + page picker as the Memorize tab: tap a surah to unfold its **page
+  numbers** and tap the page. Picking From opens To straight away. Values start from your
+  last session and stay what you typed. **Log review** records it; tap any logged entry to
+  edit (range, reps, date) or delete it. The **Focus** list shows the mistakes your teacher
+  underlined; the last 7 days sit below.
 - **Teacher** — **New page** = the page open in the student's Memorize tab, shown as the
   mushaf: tap a word to flag it temporarily while listening (amber, not saved), then pick
   Good / Average / Needs work **under the page** and **Save session** (the page moves to
-  memorized only if validated). **Revision** shows the revision pages inline with ‹ › page
-  arrows inside the range: tap a word to underline a mistake (red, saved — the student sees
-  it in Memorize and in the Focus list), then grade Good / Average / Weak.
+  memorized only if validated). **Revision** is the same range as the student's Revision
+  tab, page by page with ‹ › arrows inside it: tap a word to underline a mistake (red,
+  saved — the student sees it in Memorize and in the Focus list), then grade Good / Average /
+  Weak.
 - **Menu** (last tab) — Progress (pages memorized / 604, juz, day streak, this week,
   memorized ranges), Settings (reciter, hidden-ayah style, **language: English · Français ·
   العربية** — Arabic switches the whole UI to right-to-left), credits.

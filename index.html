@@ -171,6 +171,13 @@ main{flex:1;padding:12px 16px 110px}
 .sname{flex:1;font-weight:650;font-size:14px}
 .sname .ar{color:var(--muted);font-weight:500;font-size:15px;margin-inline-start:7px;font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif}
 .smeta{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.srow.open{background:#F3F8F5;border-radius:10px}
+.spages{display:flex;flex-wrap:wrap;gap:6px;padding-block:2px 10px;padding-inline:34px 2px}
+.spages[hidden]{display:none}
+.pgchip{min-width:44px;padding:8px 10px;border-radius:11px;background:var(--green-soft);color:var(--green);font-size:13.5px;font-weight:750;font-variant-numeric:tabular-nums;border:1.5px solid #cfe2d5}
+.pgchip:active{transform:translateY(1px)}
+.daterow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.datein{border:1.5px solid var(--line);border-radius:10px;padding:5px 8px;font-size:12.5px;font-weight:650;background:#FBFAF7;color:var(--ink);font-family:inherit}
 /* ---- toast ---- */
 #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(16px);background:#14231C;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:650;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -211,6 +218,7 @@ const API='/api/state?d='+encodeURIComponent(SKEY);
 const LSKEY=KEY+':'+SKEY;
 const PAGES={"582":{"page":582,"lines":[{"line":1,"type":"hdr","text":"سورة النبإ","surah":"078"},{"line":2,"type":"bsm"},{"line":3,"type":"text","vr":"78:1-78:3","words":[{"l":"78:1:1","w":"عَمَّ","q":"ﱁ"},{"l":"78:1:2","w":"يَتَسَآءَلُونَ ١","q":"ﱂ ﱃ"},{"l":"78:2:1","w":"عَنِ","q":"ﱄ"},{"l":"78:2:2","w":"ٱلنَّبَإِ","q":"ﱅ"},{"l":"78:2:3","w":"ٱلْعَظِيمِ ٢","q":"ﱆ ﱇ"},{"l":"78:3:1","w":"ٱلَّذِى","q":"ﱈ"},{"l":"78:3:2","w":"هُمْ","q":"ﱉ"},{"l":"78:3:3","w":"فِيهِ","q":"ﱊ"},{"l":"78:3:4","w":"مُخْتَلِفُونَ ٣","q":"ﱋ ﱌ"}]},{"line":4,"type":"text","vr":"78:4-78:6","words":[{"l":"78:4:1","w":"كَلَّا","q":"ﱍ"},{"l":"78:4:2","w":"سَيَعْلَمُونَ ٤","q":"ﱎ ﱏ"},{"l":"78:5:1","w":"ثُمَّ","q":"ﱐ"},{"l":"78:5:2","w":"كَلَّا","q":"ﱑ"},{"l":"78:5:3","w":"سَيَعْلَمُونَ ٥","q":"ﱒ ﱓ"},{"l":"78:6:1","w":"أَلَمْ","q":"ﱔ"},{"l":"78:6:2","w":"نَجْعَلِ","q":"ﱕ"},{"l":"78:6:3","w":"ٱلْأَرْضَ","q":"ﱖ"},{"l":"78:6:4","w":"مِهَـٰدًۭا ٦","q":"ﱗ ﱘ"}]},{"line":5,"type":"text","vr":"78:7-78:9","words":[{"l":"78:7:1","w":"وَٱلْجِبَالَ","q":"ﱙ"},{"l":"78:7:2","w":"أَوْتَادًۭا ٧","q":"ﱚ ﱛ"},{"l":"78:8:1","w":"وَخَلَقْنَـٰكُمْ","q":"ﱜ"},{"l":"78:8:2","w":"أَزْوَٰجًۭا ٨","q":"ﱝ ﱞ"},{"l":"78:9:1","w":"وَجَعَلْنَا","q":"ﱟ"},{"l":"78:9:2","w":"نَوْمَكُمْ","q":"ﱠ"},{"l":"78:9:3","w":"سُبَاتًۭا","q":"ﱡ"}]},{"line":6,"type":"text","vr":"78:9-78:12","words":[{"l":"78:9:4","w":"٩","q":"ﱢ"},{"l":"78:10:1","w":"وَجَعَلْنَا","q":"ﱣ"},{"l":"78:10:2","w":"ٱلَّيْلَ","q":"ﱤ"},{"l":"78:10:3","w":"لِبَاسًۭا ١٠","q":"ﱥ ﱦ"},{"l":"78:11:1","w":"وَجَعَلْنَا","q":"ﱧ"},{"l":"78:11:2","w":"ٱلنَّهَارَ","q":"ﱨ"},{"l":"78:11:3","w":"مَعَاشًۭا ١١","q":"ﱩ ﱪ"},{"l":"78:12:1","w":"وَبَنَيْنَا","q":"ﱫ"}]},{"line":7,"type":"text","vr":"78:12-78:14","words":[{"l":"78:12:2","w":"فَوْقَكُمْ","q":"ﱬ"},{"l":"78:12:3","w":"سَبْعًۭا","q":"ﱭ"},{"l":"78:12:4","w":"شِدَادًۭا ١٢","q":"ﱮ ﱯ"},{"l":"78:13:1","w":"وَجَعَلْنَا","q":"ﱰ"},{"l":"78:13:2","w":"سِرَاجًۭا","q":"ﱱ"},{"l":"78:13:3","w":"وَهَّاجًۭا ١٣","q":"ﱲ ﱳ"},{"l":"78:14:1","w":"وَأَنزَلْنَا","q":"ﱴ"},{"l":"78:14:2","w":"مِنَ","q":"ﱵ"}]},{"line":8,"type":"text","vr":"78:14-78:16","words":[{"l":"78:14:3","w":"ٱلْمُعْصِرَٰتِ","q":"ﱶ"},{"l":"78:14:4","w":"مَآءًۭ","q":"ﱷ"},{"l":"78:14:5","w":"ثَجَّاجًۭا ١٤","q":"ﱸ ﱹ"},{"l":"78:15:1","w":"لِّنُخْرِجَ","q":"ﱺ"},{"l":"78:15:2","w":"بِهِۦ","q":"ﱻ"},{"l":"78:15:3","w":"حَبًّۭا","q":"ﱼ"},{"l":"78:15:4","w":"وَنَبَاتًۭا ١٥","q":"ﱽ ﱾ"},{"l":"78:16:1","w":"وَجَنَّـٰتٍ","q":"ﱿ"}]},{"line":9,"type":"text","vr":"78:16-78:18","words":[{"l":"78:16:2","w":"أَلْفَافًا ١٦","q":"ﲀ ﲁ"},{"l":"78:17:1","w":"إِنَّ","q":"ﲂ"},{"l":"78:17:2","w":"يَوْمَ","q":"ﲃ"},{"l":"78:17:3","w":"ٱلْفَصْلِ","q":"ﲄ"},{"l":"78:17:4","w":"كَانَ","q":"ﲅ"},{"l":"78:17:5","w":"مِيقَـٰتًۭا ١٧","q":"ﲆ ﲇ"},{"l":"78:18:1","w":"يَوْمَ","q":"ﲈ"},{"l":"78:18:2","w":"يُنفَخُ","q":"ﲉ"},{"l":"78:18:3","w":"فِى","q":"ﲊ"},{"l":"78:18:4","w":"ٱلصُّورِ","q":"ﲋ"}]},{"line":10,"type":"text","vr":"78:18-78:20","words":[{"l":"78:18:5","w":"فَتَأْتُونَ","q":"ﲌ"},{"l":"78:18:6","w":"أَفْوَاجًۭا ١٨","q":"ﲍ ﲎ"},{"l":"78:19:1","w":"وَفُتِحَتِ","q":"ﲏ"},{"l":"78:19:2","w":"ٱلسَّمَآءُ","q":"ﲐ"},{"l":"78:19:3","w":"فَكَانَتْ","q":"ﲑ"},{"l":"78:19:4","w":"أَبْوَٰبًۭا ١٩","q":"ﲒ ﲓ"},{"l":"78:20:1","w":"وَسُيِّرَتِ","q":"ﲔ"}]},{"line":11,"type":"text","vr":"78:20-78:22","words":[{"l":"78:20:2","w":"ٱلْجِبَالُ","q":"ﲕ"},{"l":"78:20:3","w":"فَكَانَتْ","q":"ﲖ"},{"l":"78:20:4","w":"سَرَابًا ٢٠","q":"ﲗ ﲘ"},{"l":"78:21:1","w":"إِنَّ","q":"ﲙ"},{"l":"78:21:2","w":"جَهَنَّمَ","q":"ﲚ"},{"l":"78:21:3","w":"كَانَتْ","q":"ﲛ"},{"l":"78:21:4","w":"مِرْصَادًۭا ٢١","q":"ﲜ ﲝ"},{"l":"78:22:1","w":"لِّلطَّـٰغِينَ","q":"ﲞ"}]},{"line":12,"type":"text","vr":"78:22-78:24","words":[{"l":"78:22:2","w":"مَـَٔابًۭا ٢٢","q":"ﲟ ﲠ"},{"l":"78:23:1","w":"لَّـٰبِثِينَ","q":"ﲡ"},{"l":"78:23:2","w":"فِيهَآ","q":"ﲢ"},{"l":"78:23:3","w":"أَحْقَابًۭا ٢٣","q":"ﲣ ﲤ"},{"l":"78:24:1","w":"لَّا","q":"ﲥ"},{"l":"78:24:2","w":"يَذُوقُونَ","q":"ﲦ"},{"l":"78:24:3","w":"فِيهَا","q":"ﲧ"},{"l":"78:24:4","w":"بَرْدًۭا","q":"ﲨ"},{"l":"78:24:5","w":"وَلَا","q":"ﲩ"},{"l":"78:24:6","w":"شَرَابًا","q":"ﲪ"}]},{"line":13,"type":"text","vr":"78:24-78:27","words":[{"l":"78:24:7","w":"٢٤","q":"ﲫ"},{"l":"78:25:1","w":"إِلَّا","q":"ﲬ"},{"l":"78:25:2","w":"حَمِيمًۭا","q":"ﲭ"},{"l":"78:25:3","w":"وَغَسَّاقًۭا ٢٥","q":"ﲮ ﲯ"},{"l":"78:26:1","w":"جَزَآءًۭ","q":"ﲰ"},{"l":"78:26:2","w":"وِفَاقًا ٢٦","q":"ﲱ ﲲ"},{"l":"78:27:1","w":"إِنَّهُمْ","q":"ﲳ"},{"l":"78:27:2","w":"كَانُوا۟","q":"ﲴ"}]},{"line":14,"type":"text","vr":"78:27-78:29","words":[{"l":"78:27:3","w":"لَا","q":"ﲵ"},{"l":"78:27:4","w":"يَرْجُونَ","q":"ﲶ"},{"l":"78:27:5","w":"حِسَابًۭا ٢٧","q":"ﲷ ﲸ"},{"l":"78:28:1","w":"وَكَذَّبُوا۟","q":"ﲹ"},{"l":"78:28:2","w":"بِـَٔايَـٰتِنَا","q":"ﲺ"},{"l":"78:28:3","w":"كِذَّابًۭا ٢٨","q":"ﲻ ﲼ"},{"l":"78:29:1","w":"وَكُلَّ","q":"ﲽ"},{"l":"78:29:2","w":"شَىْءٍ","q":"ﲾ"}]},{"line":15,"type":"text","vr":"78:29-78:30","words":[{"l":"78:29:3","w":"أَحْصَيْنَـٰهُ","q":"ﲿ"},{"l":"78:29:4","w":"كِتَـٰبًۭا ٢٩","q":"ﳀ ﳁ"},{"l":"78:30:1","w":"فَذُوقُوا۟","q":"ﳂ"},{"l":"78:30:2","w":"فَلَن","q":"ﳃ"},{"l":"78:30:3","w":"نَّزِيدَكُمْ","q":"ﳄ"},{"l":"78:30:4","w":"إِلَّا","q":"ﳅ"},{"l":"78:30:5","w":"عَذَابًا ٣٠","q":"ﳆ ﳇ"}]}]},"583":{"page":583,"lines":[{"line":1,"type":"text","vr":"78:31-78:34","words":[{"l":"78:31:1","w":"إِنَّ","q":"ﱁ"},{"l":"78:31:2","w":"لِلْمُتَّقِينَ","q":"ﱂ"},{"l":"78:31:3","w":"مَفَازًا ٣١","q":"ﱃ ﱄ"},{"l":"78:32:1","w":"حَدَآئِقَ","q":"ﱅ"},{"l":"78:32:2","w":"وَأَعْنَـٰبًۭا ٣٢","q":"ﱆ ﱇ"},{"l":"78:33:1","w":"وَكَوَاعِبَ","q":"ﱈ"},{"l":"78:33:2","w":"أَتْرَابًۭا ٣٣","q":"ﱉ ﱊ"},{"l":"78:34:1","w":"وَكَأْسًۭا","q":"ﱋ"}]},{"line":2,"type":"text","vr":"78:34-78:36","words":[{"l":"78:34:2","w":"دِهَاقًۭا ٣٤","q":"ﱌ ﱍ"},{"l":"78:35:1","w":"لَّا","q":"ﱎ"},{"l":"78:35:2","w":"يَسْمَعُونَ","q":"ﱏ"},{"l":"78:35:3","w":"فِيهَا","q":"ﱐ"},{"l":"78:35:4","w":"لَغْوًۭا","q":"ﱑ"},{"l":"78:35:5","w":"وَلَا","q":"ﱒ"},{"l":"78:35:6","w":"كِذَّٰبًۭا ٣٥","q":"ﱓ ﱔ"},{"l":"78:36:1","w":"جَزَآءًۭ","q":"ﱕ"},{"l":"78:36:2","w":"مِّن","q":"ﱖ"},{"l":"78:36:3","w":"رَّبِّكَ","q":"ﱗ"},{"l":"78:36:4","w":"عَطَآءً","q":"ﱘ"}]},{"line":3,"type":"text","vr":"78:36-78:37","words":[{"l":"78:36:5","w":"حِسَابًۭا ٣٦","q":"ﱙ ﱚ"},{"l":"78:37:1","w":"رَّبِّ","q":"ﱛ"},{"l":"78:37:2","w":"ٱلسَّمَـٰوَٰتِ","q":"ﱜ"},{"l":"78:37:3","w":"وَٱلْأَرْضِ","q":"ﱝ"},{"l":"78:37:4","w":"وَمَا","q":"ﱞ"},{"l":"78:37:5","w":"بَيْنَهُمَا","q":"ﱟ"},{"l":"78:37:6","w":"ٱلرَّحْمَـٰنِ ۖ","q":"ﱠﱡ"},{"l":"78:37:7","w":"لَا","q":"ﱢ"},{"l":"78:37:8","w":"يَمْلِكُونَ","q":"ﱣ"}]},{"line":4,"type":"text","vr":"78:37-78:38","words":[{"l":"78:37:9","w":"مِنْهُ","q":"ﱤ"},{"l":"78:37:10","w":"خِطَابًۭا ٣٧","q":"ﱥ ﱦ"},{"l":"78:38:1","w":"يَوْمَ","q":"ﱧ"},{"l":"78:38:2","w":"يَقُومُ","q":"ﱨ"},{"l":"78:38:3","w":"ٱلرُّوحُ","q":"ﱩ"},{"l":"78:38:4","w":"وَٱلْمَلَـٰٓئِكَةُ","q":"ﱪ"},{"l":"78:38:5","w":"صَفًّۭا ۖ","q":"ﱫﱬ"},{"l":"78:38:6","w":"لَّا","q":"ﱭ"},{"l":"78:38:7","w":"يَتَكَلَّمُونَ","q":"ﱮ"}]},{"line":5,"type":"text","vr":"78:38-78:39","words":[{"l":"78:38:8","w":"إِلَّا","q":"ﱯ"},{"l":"78:38:9","w":"مَنْ","q":"ﱰ"},{"l":"78:38:10","w":"أَذِنَ","q":"ﱱ"},{"l":"78:38:11","w":"لَهُ","q":"ﱲ"},{"l":"78:38:12","w":"ٱلرَّحْمَـٰنُ","q":"ﱳ"},{"l":"78:38:13","w":"وَقَالَ","q":"ﱴ"},{"l":"78:38:14","w":"صَوَابًۭا ٣٨","q":"ﱵ ﱶ"},{"l":"78:39:1","w":"ذَٰلِكَ","q":"ﱷ"},{"l":"78:39:2","w":"ٱلْيَوْمُ","q":"ﱸ"},{"l":"78:39:3","w":"ٱلْحَقُّ ۖ","q":"ﱹﱺ"},{"l":"78:39:4","w":"فَمَن","q":"ﱻ"}]},{"line":6,"type":"text","vr":"78:39-78:40","words":[{"l":"78:39:5","w":"شَآءَ","q":"ﱼ"},{"l":"78:39:6","w":"ٱتَّخَذَ","q":"ﱽ"},{"l":"78:39:7","w":"إِلَىٰ","q":"ﱾ"},{"l":"78:39:8","w":"رَبِّهِۦ","q":"ﱿ"},{"l":"78:39:9","w":"مَـَٔابًا ٣٩","q":"ﲀ ﲁ"},{"l":"78:40:1","w":"إِنَّآ","q":"ﲂ"},{"l":"78:40:2","w":"أَنذَرْنَـٰكُمْ","q":"ﲃ"},{"l":"78:40:3","w":"عَذَابًۭا","q":"ﲄ"},{"l":"78:40:4","w":"قَرِيبًۭا","q":"ﲅ"},{"l":"78:40:5","w":"يَوْمَ","q":"ﲆ"},{"l":"78:40:6","w":"يَنظُرُ","q":"ﲇ"}]},{"line":7,"type":"text","vr":"78:40-78:40","words":[{"l":"78:40:7","w":"ٱلْمَرْءُ","q":"ﲈ"},{"l":"78:40:8","w":"مَا","q":"ﲉ"},{"l":"78:40:9","w":"قَدَّمَتْ","q":"ﲊ"},{"l":"78:40:10","w":"يَدَاهُ","q":"ﲋ"},{"l":"78:40:11","w":"وَيَقُولُ","q":"ﲌ"},{"l":"78:40:12","w":"ٱلْكَافِرُ","q":"ﲍ"},{"l":"78:40:13","w":"يَـٰلَيْتَنِى","q":"ﲎ"},{"l":"78:40:14","w":"كُنتُ","q":"ﲏ"},{"l":"78:40:15","w":"تُرَٰبًۢا ٤٠","q":"ﲐ ﲑ"}]},{"line":8,"type":"hdr","text":"سورة النازعات","surah":"079"},{"line":9,"type":"bsm"},{"line":10,"type":"text","vr":"79:1-79:3","words":[{"l":"79:1:1","w":"وَٱلنَّـٰزِعَـٰتِ","q":"ﲒ"},{"l":"79:1:2","w":"غَرْقًۭا ١","q":"ﲓ ﲔ"},{"l":"79:2:1","w":"وَٱلنَّـٰشِطَـٰتِ","q":"ﲕ"},{"l":"79:2:2","w":"نَشْطًۭا ٢","q":"ﲖ ﲗ"},{"l":"79:3:1","w":"وَٱلسَّـٰبِحَـٰتِ","q":"ﲘ"},{"l":"79:3:2","w":"سَبْحًۭا ٣","q":"ﲙ ﲚ"}]},{"line":11,"type":"text","vr":"79:4-79:6","words":[{"l":"79:4:1","w":"فَٱلسَّـٰبِقَـٰتِ","q":"ﲛ"},{"l":"79:4:2","w":"سَبْقًۭا ٤","q":"ﲜ ﲝ"},{"l":"79:5:1","w":"فَٱلْمُدَبِّرَٰتِ","q":"ﲞ"},{"l":"79:5:2","w":"أَمْرًۭا ٥","q":"ﲟ ﲠ"},{"l":"79:6:1","w":"يَوْمَ","q":"ﲡ"},{"l":"79:6:2","w":"تَرْجُفُ","q":"ﲢ"},{"l":"79:6:3","w":"ٱلرَّاجِفَةُ ٦","q":"ﲣ ﲤ"}]},{"line":12,"type":"text","vr":"79:7-79:9","words":[{"l":"79:7:1","w":"تَتْبَعُهَا","q":"ﲥ"},{"l":"79:7:2","w":"ٱلرَّادِفَةُ ٧","q":"ﲦ ﲧ"},{"l":"79:8:1","w":"قُلُوبٌۭ","q":"ﲨ"},{"l":"79:8:2","w":"يَوْمَئِذٍۢ","q":"ﲩ"},{"l":"79:8:3","w":"وَاجِفَةٌ ٨","q":"ﲪ ﲫ"},{"l":"79:9:1","w":"أَبْصَـٰرُهَا","q":"ﲬ"},{"l":"79:9:2","w":"خَـٰشِعَةٌۭ ٩","q":"ﲭ ﲮ"}]},{"line":13,"type":"text","vr":"79:10-79:12","words":[{"l":"79:10:1","w":"يَقُولُونَ","q":"ﲯ"},{"l":"79:10:2","w":"أَءِنَّا","q":"ﲰ"},{"l":"79:10:3","w":"لَمَرْدُودُونَ","q":"ﲱ"},{"l":"79:10:4","w":"فِى","q":"ﲲ"},{"l":"79:10:5","w":"ٱلْحَافِرَةِ ١٠","q":"ﲳ ﲴ"},{"l":"79:11:1","w":"أَءِذَا","q":"ﲵ"},{"l":"79:11:2","w":"كُنَّا","q":"ﲶ"},{"l":"79:11:3","w":"عِظَـٰمًۭا","q":"ﲷ"},{"l":"79:11:4","w":"نَّخِرَةًۭ ١١","q":"ﲸ ﲹ"},{"l":"79:12:1","w":"قَالُوا۟","q":"ﲺ"}]},{"line":14,"type":"text","vr":"79:12-79:14","words":[{"l":"79:12:2","w":"تِلْكَ","q":"ﲻ"},{"l":"79:12:3","w":"إِذًۭا","q":"ﲼ"},{"l":"79:12:4","w":"كَرَّةٌ","q":"ﲽ"},{"l":"79:12:5","w":"خَاسِرَةٌۭ ١٢","q":"ﲾ ﲿ"},{"l":"79:13:1","w":"فَإِنَّمَا","q":"ﳀ"},{"l":"79:13:2","w":"هِىَ","q":"ﳁ"},{"l":"79:13:3","w":"زَجْرَةٌۭ","q":"ﳂ"},{"l":"79:13:4","w":"وَٰحِدَةٌۭ ١٣","q":"ﳃ ﳄ"},{"l":"79:14:1","w":"فَإِذَا","q":"ﳅ"},{"l":"79:14:2","w":"هُم","q":"ﳆ"},{"l":"79:14:3","w":"بِٱلسَّاهِرَةِ","q":"ﳇ"}]},{"line":15,"type":"text","vr":"79:14-79:16","words":[{"l":"79:14:4","w":"١٤","q":"ﳈ"},{"l":"79:15:1","w":"هَلْ","q":"ﳉ"},{"l":"79:15:2","w":"أَتَىٰكَ","q":"ﳊ"},{"l":"79:15:3","w":"حَدِيثُ","q":"ﳋ"},{"l":"79:15:4","w":"مُوسَىٰٓ ١٥","q":"ﳌ ﳍ"},{"l":"79:16:1","w":"إِذْ","q":"ﳎ"},{"l":"79:16:2","w":"نَادَىٰهُ","q":"ﳏ"},{"l":"79:16:3","w":"رَبُّهُۥ","q":"ﳐ"},{"l":"79:16:4","w":"بِٱلْوَادِ","q":"ﳑ"},{"l":"79:16:5","w":"ٱلْمُقَدَّسِ","q":"ﳒ"},{"l":"79:16:6","w":"طُوًى ١٦","q":"ﳓ ﳔ"}]}]},"584":{"page":584,"lines":[{"line":1,"type":"text","vr":"79:17-79:19","words":[{"l":"79:17:1","w":"ٱذْهَبْ","q":"ﱁ"},{"l":"79:17:2","w":"إِلَىٰ","q":"ﱂ"},{"l":"79:17:3","w":"فِرْعَوْنَ","q":"ﱃ"},{"l":"79:17:4","w":"إِنَّهُۥ","q":"ﱄ"},{"l":"79:17:5","w":"طَغَىٰ ١٧","q":"ﱅ ﱆ"},{"l":"79:18:1","w":"فَقُلْ","q":"ﱇ"},{"l":"79:18:2","w":"هَل","q":"ﱈ"},{"l":"79:18:3","w":"لَّكَ","q":"ﱉ"},{"l":"79:18:4","w":"إِلَىٰٓ","q":"ﱊ"},{"l":"79:18:5","w":"أَن","q":"ﱋ"},{"l":"79:18:6","w":"تَزَكَّىٰ ١٨","q":"ﱌ ﱍ"},{"l":"79:19:1","w":"وَأَهْدِيَكَ","q":"ﱎ"}]},{"line":2,"type":"text","vr":"79:19-79:22","words":[{"l":"79:19:2","w":"إِلَىٰ","q":"ﱏ"},{"l":"79:19:3","w":"رَبِّكَ","q":"ﱐ"},{"l":"79:19:4","w":"فَتَخْشَىٰ ١٩","q":"ﱑ ﱒ"},{"l":"79:20:1","w":"فَأَرَىٰهُ","q":"ﱓ"},{"l":"79:20:2","w":"ٱلْـَٔايَةَ","q":"ﱔ"},{"l":"79:20:3","w":"ٱلْكُبْرَىٰ ٢٠","q":"ﱕ ﱖ"},{"l":"79:21:1","w":"فَكَذَّبَ","q":"ﱗ"},{"l":"79:21:2","w":"وَعَصَىٰ ٢١","q":"ﱘ ﱙ"},{"l":"79:22:1","w":"ثُمَّ","q":"ﱚ"}]},{"line":3,"type":"text","vr":"79:22-79:25","words":[{"l":"79:22:2","w":"أَدْبَرَ","q":"ﱛ"},{"l":"79:22:3","w":"يَسْعَىٰ ٢٢","q":"ﱜ ﱝ"},{"l":"79:23:1","w":"فَحَشَرَ","q":"ﱞ"},{"l":"79:23:2","w":"فَنَادَىٰ ٢٣","q":"ﱟ ﱠ"},{"l":"79:24:1","w":"فَقَالَ","q":"ﱡ"},{"l":"79:24:2","w":"أَنَا۠","q":"ﱢ"},{"l":"79:24:3","w":"رَبُّكُمُ","q":"ﱣ"},{"l":"79:24:4","w":"ٱلْأَعْلَىٰ ٢٤","q":"ﱤ ﱥ"},{"l":"79:25:1","w":"فَأَخَذَهُ","q":"ﱦ"}]},{"line":4,"type":"text","vr":"79:25-79:26","words":[{"l":"79:25:2","w":"ٱللَّهُ","q":"ﱧ"},{"l":"79:25:3","w":"نَكَالَ","q":"ﱨ"},{"l":"79:25:4","w":"ٱلْـَٔاخِرَةِ","q":"ﱩ"},{"l":"79:25:5","w":"وَٱلْأُولَىٰٓ ٢٥","q":"ﱪ ﱫ"},{"l":"79:26:1","w":"إِنَّ","q":"ﱬ"},{"l":"79:26:2","w":"فِى","q":"ﱭ"},{"l":"79:26:3","w":"ذَٰلِكَ","q":"ﱮ"},{"l":"79:26:4","w":"لَعِبْرَةًۭ","q":"ﱯ"},{"l":"79:26:5","w":"لِّمَن","q":"ﱰ"},{"l":"79:26:6","w":"يَخْشَىٰٓ ٢٦","q":"ﱱ ﱲ"}]},{"line":5,"type":"text","vr":"79:27-79:28","words":[{"l":"79:27:1","w":"ءَأَنتُمْ","q":"ﱳ"},{"l":"79:27:2","w":"أَشَدُّ","q":"ﱴ"},{"l":"79:27:3","w":"خَلْقًا","q":"ﱵ"},{"l":"79:27:4","w":"أَمِ","q":"ﱶ"},{"l":"79:27:5","w":"ٱلسَّمَآءُ ۚ","q":"ﱷﱸ"},{"l":"79:27:6","w":"بَنَىٰهَا ٢٧","q":"ﱹ ﱺ"},{"l":"79:28:1","w":"رَفَعَ","q":"ﱻ"},{"l":"79:28:2","w":"سَمْكَهَا","q":"ﱼ"},{"l":"79:28:3","w":"فَسَوَّىٰهَا ٢٨","q":"ﱽ ﱾ"}]},{"line":6,"type":"text","vr":"79:29-79:30","words":[{"l":"79:29:1","w":"وَأَغْطَشَ","q":"ﱿ"},{"l":"79:29:2","w":"لَيْلَهَا","q":"ﲀ"},{"l":"79:29:3","w":"وَأَخْرَجَ","q":"ﲁ"},{"l":"79:29:4","w":"ضُحَىٰهَا ٢٩","q":"ﲂ ﲃ"},{"l":"79:30:1","w":"وَٱلْأَرْضَ","q":"ﲄ"},{"l":"79:30:2","w":"بَعْدَ","q":"ﲅ"},{"l":"79:30:3","w":"ذَٰلِكَ","q":"ﲆ"},{"l":"79:30:4","w":"دَحَىٰهَآ ٣٠","q":"ﲇ ﲈ"}]},{"line":7,"type":"text","vr":"79:31-79:33","words":[{"l":"79:31:1","w":"أَخْرَجَ","q":"ﲉ"},{"l":"79:31:2","w":"مِنْهَا","q":"ﲊ"},{"l":"79:31:3","w":"مَآءَهَا","q":"ﲋ"},{"l":"79:31:4","w":"وَمَرْعَىٰهَا ٣١","q":"ﲌ ﲍ"},{"l":"79:32:1","w":"وَٱلْجِبَالَ","q":"ﲎ"},{"l":"79:32:2","w":"أَرْسَىٰهَا ٣٢","q":"ﲏ ﲐ"},{"l":"79:33:1","w":"مَتَـٰعًۭا","q":"ﲑ"},{"l":"79:33:2","w":"لَّكُمْ","q":"ﲒ"}]},{"line":8,"type":"text","vr":"79:33-79:35","words":[{"l":"79:33:3","w":"وَلِأَنْعَـٰمِكُمْ ٣٣","q":"ﲓ ﲔ"},{"l":"79:34:1","w":"فَإِذَا","q":"ﲕ"},{"l":"79:34:2","w":"جَآءَتِ","q":"ﲖ"},{"l":"79:34:3","w":"ٱلطَّآمَّةُ","q":"ﲗ"},{"l":"79:34:4","w":"ٱلْكُبْرَىٰ ٣٤","q":"ﲘ ﲙ"},{"l":"79:35:1","w":"يَوْمَ","q":"ﲚ"},{"l":"79:35:2","w":"يَتَذَكَّرُ","q":"ﲛ"},{"l":"79:35:3","w":"ٱلْإِنسَـٰنُ","q":"ﲜ"}]},{"line":9,"type":"text","vr":"79:35-79:38","words":[{"l":"79:35:4","w":"مَا","q":"ﲝ"},{"l":"79:35:5","w":"سَعَىٰ ٣٥","q":"ﲞ ﲟ"},{"l":"79:36:1","w":"وَبُرِّزَتِ","q":"ﲠ"},{"l":"79:36:2","w":"ٱلْجَحِيمُ","q":"ﲡ"},{"l":"79:36:3","w":"لِمَن","q":"ﲢ"},{"l":"79:36:4","w":"يَرَىٰ ٣٦","q":"ﲣ ﲤ"},{"l":"79:37:1","w":"فَأَمَّا","q":"ﲥ"},{"l":"79:37:2","w":"مَن","q":"ﲦ"},{"l":"79:37:3","w":"طَغَىٰ ٣٧","q":"ﲧ ﲨ"},{"l":"79:38:1","w":"وَءَاثَرَ","q":"ﲩ"}]},{"line":10,"type":"text","vr":"79:38-79:40","words":[{"l":"79:38:2","w":"ٱلْحَيَوٰةَ","q":"ﲪ"},{"l":"79:38:3","w":"ٱلدُّنْيَا ٣٨","q":"ﲫ ﲬ"},{"l":"79:39:1","w":"فَإِنَّ","q":"ﲭ"},{"l":"79:39:2","w":"ٱلْجَحِيمَ","q":"ﲮ"},{"l":"79:39:3","w":"هِىَ","q":"ﲯ"},{"l":"79:39:4","w":"ٱلْمَأْوَىٰ ٣٩","q":"ﲰ ﲱ"},{"l":"79:40:1","w":"وَأَمَّا","q":"ﲲ"},{"l":"79:40:2","w":"مَنْ","q":"ﲳ"},{"l":"79:40:3","w":"خَافَ","q":"ﲴ"}]},{"line":11,"type":"text","vr":"79:40-79:41","words":[{"l":"79:40:4","w":"مَقَامَ","q":"ﲵ"},{"l":"79:40:5","w":"رَبِّهِۦ","q":"ﲶ"},{"l":"79:40:6","w":"وَنَهَى","q":"ﲷ"},{"l":"79:40:7","w":"ٱلنَّفْسَ","q":"ﲸ"},{"l":"79:40:8","w":"عَنِ","q":"ﲹ"},{"l":"79:40:9","w":"ٱلْهَوَىٰ ٤٠","q":"ﲺ ﲻ"},{"l":"79:41:1","w":"فَإِنَّ","q":"ﲼ"},{"l":"79:41:2","w":"ٱلْجَنَّةَ","q":"ﲽ"},{"l":"79:41:3","w":"هِىَ","q":"ﲾ"},{"l":"79:41:4","w":"ٱلْمَأْوَىٰ","q":"ﲿ"}]},{"line":12,"type":"text","vr":"79:41-79:43","words":[{"l":"79:41:5","w":"٤١","q":"ﳀ"},{"l":"79:42:1","w":"يَسْـَٔلُونَكَ","q":"ﳁ"},{"l":"79:42:2","w":"عَنِ","q":"ﳂ"},{"l":"79:42:3","w":"ٱلسَّاعَةِ","q":"ﳃ"},{"l":"79:42:4","w":"أَيَّانَ","q":"ﳄ"},{"l":"79:42:5","w":"مُرْسَىٰهَا ٤٢","q":"ﳅ ﳆ"},{"l":"79:43:1","w":"فِيمَ","q":"ﳇ"},{"l":"79:43:2","w":"أَنتَ","q":"ﳈ"},{"l":"79:43:3","w":"مِن","q":"ﳉ"}]},{"line":13,"type":"text","vr":"79:43-79:45","words":[{"l":"79:43:4","w":"ذِكْرَىٰهَآ ٤٣","q":"ﳊ ﳋ"},{"l":"79:44:1","w":"إِلَىٰ","q":"ﳌ"},{"l":"79:44:2","w":"رَبِّكَ","q":"ﳍ"},{"l":"79:44:3","w":"مُنتَهَىٰهَآ ٤٤","q":"ﳎ ﳏ"},{"l":"79:45:1","w":"إِنَّمَآ","q":"ﳐ"},{"l":"79:45:2","w":"أَنتَ","q":"ﳑ"},{"l":"79:45:3","w":"مُنذِرُ","q":"ﳒ"},{"l":"79:45:4","w":"مَن","q":"ﳓ"},{"l":"79:45:5","w":"يَخْشَىٰهَا","q":"ﳔ"}]},{"line":14,"type":"text","vr":"79:45-79:46","words":[{"l":"79:45:6","w":"٤٥","q":"ﳕ"},{"l":"79:46:1","w":"كَأَنَّهُمْ","q":"ﳖ"},{"l":"79:46:2","w":"يَوْمَ","q":"ﳗ"},{"l":"79:46:3","w":"يَرَوْنَهَا","q":"ﳘ"},{"l":"79:46:4","w":"لَمْ","q":"ﳙ"},{"l":"79:46:5","w":"يَلْبَثُوٓا۟","q":"ﳚ"},{"l":"79:46:6","w":"إِلَّا","q":"ﳛ"},{"l":"79:46:7","w":"عَشِيَّةً","q":"ﳜ"},{"l":"79:46:8","w":"أَوْ","q":"ﳝ"},{"l":"79:46:9","w":"ضُحَىٰهَا ٤٦","q":"ﳞ ﳟ"}]},{"line":15,"type":"hdr","text":"سورة عبس","surah":"080"}]}};
 const SURAHS=[[1,"Al-Faatiha","الفاتحة",7,1],[2,"Al-Baqara","البقرة",286,2],[3,"Aal-i-Imraan","آل عمران",200,50],[4,"An-Nisaa","النساء",176,77],[5,"Al-Maaida","المائدة",120,106],[6,"Al-An'aam","الأنعام",165,128],[7,"Al-A'raaf","الأعراف",206,151],[8,"Al-Anfaal","الأنفال",75,177],[9,"At-Tawba","التوبة",129,187],[10,"Yunus","يونس",109,208],[11,"Hud","هود",123,221],[12,"Yusuf","يوسف",111,235],[13,"Ar-Ra'd","الرعد",43,249],[14,"Ibrahim","ابراهيم",52,255],[15,"Al-Hijr","الحجر",99,262],[16,"An-Nahl","النحل",128,267],[17,"Al-Israa","الإسراء",111,282],[18,"Al-Kahf","الكهف",110,293],[19,"Maryam","مريم",98,305],[20,"Taa-Haa","طه",135,312],[21,"Al-Anbiyaa","الأنبياء",112,322],[22,"Al-Hajj","الحج",78,332],[23,"Al-Muminoon","المؤمنون",118,342],[24,"An-Noor","النور",64,350],[25,"Al-Furqaan","الفرقان",77,359],[26,"Ash-Shu'araa","الشعراء",227,367],[27,"An-Naml","النمل",93,377],[28,"Al-Qasas","القصص",88,385],[29,"Al-Ankaboot","العنكبوت",69,396],[30,"Ar-Room","الروم",60,404],[31,"Luqman","لقمان",34,411],[32,"As-Sajda","السجدة",30,415],[33,"Al-Ahzaab","الأحزاب",73,418],[34,"Saba","سبإ",54,428],[35,"Faatir","فاطر",45,434],[36,"Yaseen","يس",83,440],[37,"As-Saaffaat","الصافات",182,446],[38,"Saad","ص",88,453],[39,"Az-Zumar","الزمر",75,458],[40,"Al-Ghaafir","غافر",85,467],[41,"Fussilat","فصلت",54,477],[42,"Ash-Shura","الشورى",53,483],[43,"Az-Zukhruf","الزخرف",89,489],[44,"Ad-Dukhaan","الدخان",59,496],[45,"Al-Jaathiya","الجاثية",37,499],[46,"Al-Ahqaf","الأحقاف",35,502],[47,"Muhammad","محمد",38,507],[48,"Al-Fath","الفتح",29,511],[49,"Al-Hujuraat","الحجرات",18,515],[50,"Qaaf","ق",45,518],[51,"Adh-Dhaariyat","الذاريات",60,520],[52,"At-Tur","الطور",49,523],[53,"An-Najm","النجم",62,526],[54,"Al-Qamar","القمر",55,528],[55,"Ar-Rahmaan","الرحمن",78,531],[56,"Al-Waaqia","الواقعة",96,534],[57,"Al-Hadid","الحديد",29,537],[58,"Al-Mujaadila","المجادلة",22,542],[59,"Al-Hashr","الحشر",24,545],[60,"Al-Mumtahana","الممتحنة",13,549],[61,"As-Saff","الصف",14,551],[62,"Al-Jumu'a","الجمعة",11,553],[63,"Al-Munaafiqoon","المنافقون",11,554],[64,"At-Taghaabun","التغابن",18,556],[65,"At-Talaaq","الطلاق",12,558],[66,"At-Tahrim","التحريم",12,560],[67,"Al-Mulk","الملك",30,562],[68,"Al-Qalam","القلم",52,564],[69,"Al-Haaqqa","الحاقة",52,566],[70,"Al-Ma'aarij","المعارج",44,568],[71,"Nooh","نوح",28,570],[72,"Al-Jinn","الجن",28,572],[73,"Al-Muzzammil","المزمل",20,574],[74,"Al-Muddaththir","المدثر",56,575],[75,"Al-Qiyaama","القيامة",40,577],[76,"Al-Insaan","الانسان",31,578],[77,"Al-Mursalaat","المرسلات",50,580],[78,"An-Naba","النبإ",40,582],[79,"An-Naazi'aat","النازعات",46,583],[80,"Abasa","عبس",42,585],[81,"At-Takwir","التكوير",29,586],[82,"Al-Infitaar","الإنفطار",19,587],[83,"Al-Mutaffifin","المطففين",36,587],[84,"Al-Inshiqaaq","الإنشقاق",25,589],[85,"Al-Burooj","البروج",22,590],[86,"At-Taariq","الطارق",17,591],[87,"Al-A'laa","الأعلى",19,591],[88,"Al-Ghaashiya","الغاشية",26,592],[89,"Al-Fajr","الفجر",30,593],[90,"Al-Balad","البلد",20,594],[91,"Ash-Shams","الشمس",15,595],[92,"Al-Lail","الليل",21,595],[93,"Ad-Dhuhaa","الضحى",11,596],[94,"Ash-Sharh","الشرح",8,596],[95,"At-Tin","التين",8,597],[96,"Al-Alaq","العلق",19,597],[97,"Al-Qadr","القدر",5,598],[98,"Al-Bayyina","البينة",8,598],[99,"Az-Zalzala","الزلزلة",8,599],[100,"Al-Aadiyaat","العاديات",11,599],[101,"Al-Qaari'a","القارعة",11,600],[102,"At-Takaathur","التكاثر",8,600],[103,"Al-Asr","العصر",3,601],[104,"Al-Humaza","الهمزة",9,601],[105,"Al-Fil","الفيل",5,601],[106,"Quraish","قريش",4,602],[107,"Al-Maa'un","الماعون",7,602],[108,"Al-Kawthar","الكوثر",3,602],[109,"Al-Kaafiroon","الكافرون",6,603],[110,"An-Nasr","النصر",3,603],[111,"Al-Masad","المسد",5,603],[112,"Al-Ikhlaas","الإخلاص",4,604],[113,"Al-Falaq","الفلق",5,604],[114,"An-Naas","الناس",6,604]];
+const SURAH_PAGES=[[1,1],[2,49],[50,76],[76,106],[106,127],[128,150],[151,176],[177,186],[187,207],[207,221],[221,235],[235,248],[249,255],[255,261],[262,267],[267,281],[282,293],[293,304],[305,312],[312,321],[322,331],[331,341],[341,349],[349,359],[359,366],[366,376],[376,385],[385,396],[396,404],[404,410],[411,414],[414,417],[417,427],[428,434],[434,440],[440,445],[445,452],[452,458],[458,467],[467,476],[477,482],[483,489],[489,495],[496,498],[498,502],[502,506],[506,510],[511,515],[515,517],[518,520],[520,523],[523,525],[525,528],[528,531],[531,534],[534,537],[537,541],[542,545],[545,548],[548,551],[551,552],[553,554],[554,555],[555,557],[557,559],[560,561],[562,564],[564,566],[566,568],[568,570],[570,571],[572,573],[574,575],[575,577],[577,578],[578,580],[580,581],[582,583],[583,584],[584,586],[586,586],[587,587],[587,589],[589,590],[590,590],[591,591],[591,592],[592,593],[593,594],[594,595],[595,595],[595,596],[596,596],[596,597],[597,597],[597,598],[598,598],[598,599],[599,599],[599,600],[600,600],[600,600],[601,601],[601,601],[601,601],[602,602],[602,602],[602,602],[603,603],[603,603],[603,603],[604,604],[604,604],[604,604]];
 const BASMALA='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 const DATA_BASE='https://raw.githubusercontent.com/zonetecde/mushaf-layout/v2/mushaf/QPC2';
 const FONT_BASE='https://raw.githubusercontent.com/zonetecde/mushaf-layout/v2/fonts/QPC2';
@@ -340,6 +348,7 @@ const TR={
  "Blur":{fr:"Flou",ar:"ضبابي"},
  "Blank":{fr:"Vide",ar:"فارغ"},
  "Language":{fr:"Langue",ar:"اللغة"},
+ "Date":{fr:"Date",ar:"التاريخ"},
  "Progress restored ✓":{fr:"Progression restaurée ✓",ar:"تمت استعادة التقدّم ✓"},
  "tap a word to underline a mistake":{fr:"touchez un mot pour souligner une erreur",ar:"اضغط على كلمة لتسطير خطأ"}
 };
@@ -601,12 +610,13 @@ function viewMemorize(){
 function revDraft(){
   const [rf,rt]=state.student.portion;
   const d=state.ui.revDraft||{};
-  return {from:d.from||rf,to:d.to||rt,reps:d.reps||1};
+  return {from:d.from||rf,to:d.to||rt,reps:d.reps||1,date:d.date||ymd(new Date())};
 }
 function viewRevision(){
   const s=state.student,T0=sod(new Date());
-  const today=reviewsOn(T0);
   const dr=revDraft();
+  const D=fromYmd(dr.date);
+  const today=reviewsOn(D);
   const lastS=state.sessions[state.sessions.length-1];
   const days=[...Array(7)].map((_,i)=>{const d=addDays(T0,-(6-i));return {d,list:reviewsOn(d)}});
   const rows=days.map(({d,list})=>{
@@ -619,7 +629,10 @@ function viewRevision(){
     </div>`;
   }).join('');
   return `<div class="card">
-      <div class="h2">${dateLong(T0)}</div>
+      <div class="daterow">
+        <div class="h2" style="margin:0">${dateLong(D)}</div>
+        <input type="date" id="rdate" class="datein" value="${dr.date}" max="${ymd(T0)}" aria-label="${t('Date')}">
+      </div>
       <div class="logform">
         <div class="lf"><label>${t('From')}</label><button class="pickfld" data-act="pickFor" data-t="rfrom"><b>${dr.from}</b><span>${esc(surahByPage(dr.from)[LANG==='ar'?2:1])}</span></button></div>
         <div class="arr">${LANG==='ar'?'←':'→'}</div>
@@ -671,7 +684,7 @@ let tform={newGrade:null,revGrade:null};
 let tmpMarks=new Set();
 const gLabel=g=>g?t(GRADES[g]):t('not graded');
 function teacherRevPage(){
-  const [a,b]=state.student.portion;
+  const dr=revDraft(),a=Math.min(dr.from,dr.to),b=Math.max(dr.from,dr.to);
   return Math.min(b,Math.max(a,state.ui.revPage||a));
 }
 function viewTeacher(){
@@ -680,7 +693,7 @@ function viewTeacher(){
   const last=state.sessions[state.sessions.length-1];
   const doneToday=last&&last.date===ymd(T0);
   const d=pageData(np);
-  const [rf,rt]=s.portion;
+  const drr=revDraft(),rf=Math.min(drr.from,drr.to),rt=Math.max(drr.from,drr.to);
   const rp=teacherRevPage(),rd=pageData(rp);
   const npNote=isMemorized(s,np)
     ? `${t('Already memorized — open the new page in the Memorize tab.')} <button class="linkbtn" style="display:inline;margin:0" data-act="useNewPage">${tf('Go to new page · {p}',{p:lastMem(s)+1})}</button>`
@@ -725,7 +738,7 @@ function viewTeacher(){
 }
 function surahByPage(p){let row=SURAHS[0];for(const r of SURAHS){if(r[4]<=p)row=r;else break}return row}
 function surahName(p){const r=surahByPage(p);return r[LANG==='ar'?2:1]}
-function surahEnd(p){const i=SURAHS.indexOf(surahByPage(p));return i+1<SURAHS.length?SURAHS[i+1][4]-1:604}
+function surahEnd(p){const i=SURAHS.indexOf(surahByPage(p));return SURAH_PAGES[i]?SURAH_PAGES[i][1]:604}
 function pageSurahLabel(p){const d=pageData(p);if(d){const l=pageLabel(d);if(l)return l}return surahName(p)}
 function surahOfPage(p){
   const d=pageData(p);
@@ -752,12 +765,14 @@ function openPicker(target){
     <div class="searchbox"><input id="ssearch" placeholder="${t('Search surah — name, number, page…')}" autocomplete="off"></div>
     <div class="slist" id="slist">
       ${SURAHS.map(([n,tr,ar,ac,sp],i)=>{
-        const ep=i+1<SURAHS.length?SURAHS[i+1][4]-1:604;
-        const targetPage=pickFor==='rto'?ep:sp;
-        const meta=tf('p.{p}',{p:pickFor?targetPage:sp});
+        const pp=SURAH_PAGES[i]||[sp,sp],ps=pp[0],pe=pp[1];
         const nm=LANG==='ar'?ar:tr;
-        return `<div class="srow" data-act="goPage" data-v="${pickFor?targetPage:sp}" data-name="${n} ${esc(tr.toLowerCase())} ${esc(ar)} p.${sp} ${sp}">
-        <span class="snum">${n}</span><span class="sname">${esc(nm)}${LANG==='ar'?'':`<i class="ar">${esc(ar)}</i>`}</span><span class="smeta">${ac} · ${meta}</span></div>`}).join('')}
+        let chips='';for(let q=ps;q<=pe;q++)chips+=`<button class="pgchip" data-act="goPage" data-v="${q}">${q}</button>`;
+        return `<div class="sitem" data-name="${n} ${esc(tr.toLowerCase())} ${esc(ar)} p.${ps} ${ps} ${pe}">
+          <div class="srow" data-act="pickSurah">
+            <span class="snum">${n}</span><span class="sname">${esc(nm)}${LANG==='ar'?'':`<i class="ar">${esc(ar)}</i>`}</span><span class="smeta">${ac} · ${tf('p.{p}',{p:ps})}${pe>ps?'–'+pe:''}</span></div>
+          <div class="spages" hidden>${chips}</div>
+        </div>`}).join('')}
     </div>
   </div>`;
   el.classList.add('open');
@@ -838,7 +853,9 @@ function logRevision(){
   const reps=Math.max(1,parseInt((repsEl&&repsEl.value)||d.reps||1,10)||1);
   const {from,to}=d;
   if(!(from>=1&&to<=604&&from<=to)){toast(t('Invalid pages'));return}
-  state.reviews.push({id:'r'+Date.now(),ymd:ymd(new Date()),from,to,reps,at:new Date().toISOString()});
+  const day=fromYmd(d.date),now=new Date();
+  state.reviews.push({id:'r'+Date.now(),ymd:d.date,from,to,reps,at:new Date(day.getFullYear(),day.getMonth(),day.getDate(),now.getHours(),now.getMinutes()).toISOString()});
+  state.ui.revDraft={...d,date:ymd(new Date())};
   save();render();toast(t('Review logged ✓'));
 }
 function toggleTmpMark(l){if(tmpMarks.has(l))tmpMarks.delete(l);else tmpMarks.add(l);render()}
@@ -870,7 +887,8 @@ function openRevSheet(id){
   <div class="sheet">
     <div class="grab"></div>
     <h3>${t('Edit revision')}</h3>
-    <div class="muted" style="margin:0 0 14px">${dateShort(fromYmd(r.ymd))} · ${hhmm(r.at)}</div>
+    <div class="muted" style="margin:0 0 8px">${dateShort(fromYmd(r.ymd))} · ${hhmm(r.at)}</div>
+    <div class="lf" style="margin-bottom:12px"><label>${t('Date')}</label><input id="erdate" class="datein" type="date" value="${r.ymd}" max="${ymd(new Date())}"></div>
     <div class="logform">
       <div class="lf"><label>${t('From')}</label><input id="erfrom" type="number" inputmode="numeric" min="1" max="604" value="${r.from}"></div>
       <div class="arr">${LANG==='ar'?'←':'→'}</div>
@@ -888,6 +906,12 @@ function saveRevEdit(id){
   const to=parseInt(document.getElementById('erto').value,10);
   const reps=Math.max(1,parseInt(document.getElementById('erreps').value,10)||1);
   if(!(from>=1&&to<=604&&from<=to)){toast(t('Invalid pages'));return}
+  const dsel=document.getElementById('erdate');
+  if(dsel&&dsel.value){
+    const day=fromYmd(dsel.value),prev=new Date(r.at);
+    r.ymd=dsel.value;
+    r.at=new Date(day.getFullYear(),day.getMonth(),day.getDate(),prev.getHours(),prev.getMinutes()).toISOString();
+  }
   r.from=from;r.to=to;r.reps=reps;
   save();closeSheet();render();toast(t('Revision updated ✓'));
 }
@@ -908,7 +932,7 @@ function saveSession(){
   if(isMemorized(s,np)){toast(tf('Page {p} is already memorized — open the new page in the Memorize tab.',{p:np}));return}
   if(!tform.newGrade){toast(t('Choose the memorization quality first'));return}
   const validated=tform.newGrade!=='needs';
-  const [rf,rt]=s.portion;
+  const drs=revDraft(),rf=Math.min(drs.from,drs.to),rt=Math.max(drs.from,drs.to);
   const no=(last?last.no:0)+1;
   state.sessions.push({id:'x'+Date.now(),no,date:ymd(T0),page:np,grade:tform.newGrade,validated,revFrom:rf,revTo:rt,revGrade:tform.revGrade});
   if(validated){
@@ -919,6 +943,7 @@ function saveSession(){
   }
   tform={newGrade:null,revGrade:null};
   tmpMarks.clear();
+  state.ui.revDraft=null;state.ui.revPage=null;
   state.ui.page=lastMem(s)+1;
   save();render();toast(validated?tf('Session saved · page {p} validated ✓',{p:np}):t('Session saved · page needs more work'));
 }
@@ -926,11 +951,12 @@ function saveSession(){
 /* ================= EVENTS ================= */
 document.addEventListener('change',e=>{
   if(e.target&&e.target.id==='mreciter'){state.ui.reciter=e.target.value;save();if(P.playing)stopAudio();render();openMenu()}
+  if(e.target&&e.target.id==='rdate'){const d=revDraft();d.date=e.target.value||ymd(new Date());state.ui.revDraft=d;save();render()}
 });
 document.addEventListener('input',e=>{
   if(e.target&&e.target.id==='ssearch'){
     const q=e.target.value.toLowerCase().trim();
-    document.querySelectorAll('#slist .srow').forEach(r=>{r.style.display=(!q||r.dataset.name.includes(q))?'':'none'});
+    document.querySelectorAll('#slist .sitem').forEach(r=>{r.style.display=(!q||r.dataset.name.includes(q))?'':'none'});
   }
   if(e.target&&e.target.id==='rreps'){
     const d=revDraft();d.reps=Math.max(1,parseInt(e.target.value,10)||1);state.ui.revDraft=d;save();
@@ -954,6 +980,7 @@ document.addEventListener('click',e=>{
   else if(a==='goPage'){const pv=(v==='mine')?lastMem(state.student)+1:(v||document.getElementById('pgval').value);
     if(pickFor)setRevPage(pickFor,pv);else{state.ui.focus=null;goPage(pv)}}
   else if(a==='pickFor'){openPicker(el.dataset.t)}
+  else if(a==='pickSurah'){const box=el.parentElement.querySelector('.spages');const was=!box.hasAttribute('hidden');document.querySelectorAll('#slist .spages').forEach(s=>s.setAttribute('hidden',''));document.querySelectorAll('#slist .srow').forEach(r=>r.classList.remove('open'));if(!was){box.removeAttribute('hidden');el.classList.add('open')}}
   else if(a==='openRev'){openRevSheet(el.dataset.id)}
   else if(a==='saveRevEdit'){saveRevEdit(el.dataset.id)}
   else if(a==='delRev'){delRev(el.dataset.id)}
