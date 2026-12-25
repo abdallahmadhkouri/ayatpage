@@ -21,28 +21,28 @@ works; progress just stays in the browser (localStorage).
 
 ## What's inside (mini version)
 
-- **Memorize** — the real Madinah page (15 lines, per-page mushaf font). One row on top:
-  ▶ Listen · **↻ ×10** (repeat the listened list ten times). Tap an ayah — or its ayah number
-  — to hide or show it. Below the page: the page arrows (‹ = next page, › = previous — the
-  mushaf reads right to left) with the surah/page/juz chip, then **Show next / Show all /
-  Hide all**. Hidden ayahs render as Blur or Blank (Menu → Settings). Listen plays the shown
-  ayahs only.
-- **Revision** — the date (change it to log a past day), then From / To / Reps. From and To
-  open the same surah + page picker as the Memorize tab: tap a surah to unfold its **page
-  numbers** and tap the page. Picking From opens To straight away. Values start from your
-  last session and stay what you typed. **Log review** records it; tap any logged entry to
-  edit (range, reps, date) or delete it. The **Focus** list shows the mistakes your teacher
-  underlined; the last 7 days sit below.
+- **Memorize** — the real Madinah page (15 lines, per-page mushaf font) fills the screen.
+  A **fixed action bar** sits above the bottom tabs: ▶ Listen · ↻ ×10 · Next · All · Hide
+  (the same row in every language). Tap an ayah — or its ayah number — to hide or show it.
+  Below the page: the page arrows (‹ = next page, › = previous — the mushaf reads right to
+  left) with the surah/page/juz chip. Hidden ayahs render as Blur or Blank (Menu →
+  Settings). Listen plays the shown ayahs. Tapping the chip opens the surah picker: tap a
+  surah to unfold its **page numbers** and tap the page.
+- **Revision** — the date (editable — log a past day), then the **revision part**: the app
+  cuts the memorized pages into daily parts (3 pages a day by default, see Menu → Settings
+  → Pages a day) and shows **Part i of n** with a small strip; log it and the wheel moves to
+  the next part. From / To / Reps stay editable (the picker gives the page numbers). Tap any
+  logged entry to edit (range, reps, date) or delete it. **Focus** lists the teacher's
+  underlined mistakes; the last 7 days sit below.
 - **Teacher** — **New page** = the page open in the student's Memorize tab, shown as the
   mushaf: tap a word to flag it temporarily while listening (amber, not saved), then pick
-  Good / Average / Needs work **under the page** and **Save session** (the page moves to
-  memorized only if validated). **Revision** is the same range as the student's Revision
-  tab, page by page with ‹ › arrows inside it: tap a word to underline a mistake (red,
-  saved — the student sees it in Memorize and in the Focus list), then grade Good / Average /
-  Weak.
+  Good / Average / Needs work **under the page**. **Revision** is the same part as the
+  student's Revision tab, page by page with ‹ › arrows inside it: tap a word to underline a
+  mistake (red, saved — the student sees it in Memorize and in the Focus list), then grade
+  Good / Average / Weak. **Save session** sits in the fixed bar.
 - **Menu** (last tab) — Progress (pages memorized / 604, juz, day streak, this week,
-  memorized ranges), Settings (reciter, hidden-ayah style, **language: English · Français ·
-  العربية** — Arabic switches the whole UI to right-to-left), credits.
+  memorized ranges), Settings (reciter, hidden-ayah style, pages a day, language: English ·
+  Français · العربية — Arabic switches the UI to right-to-left), credits.
 
 Pages 582–584 are embedded so the app starts offline-ish; any other page is fetched on
 demand automatically. Page fonts, extra pages and audio need an internet connection.

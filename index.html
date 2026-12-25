@@ -17,7 +17,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 input,select{font:inherit;color:inherit}
 #app{display:flex;justify-content:center}
 .frame{width:100%;max-width:440px;min-height:100vh;display:flex;flex-direction:column;position:relative}
-main{flex:1;padding:12px 16px 110px}
+main{flex:1;padding:10px 16px 172px}
 .title{font-size:28px;font-weight:750;letter-spacing:-.6px;margin:0}
 .sub{color:var(--muted);font-size:13.5px;margin:4px 0 16px}
 .h2{font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
@@ -31,7 +31,13 @@ main{flex:1;padding:12px 16px 110px}
 .pill[disabled]{opacity:.35}
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* ---- tabs ---- */
-.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.dock{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.tabs{background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.actionbar{display:flex;gap:6px;padding:8px 10px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.abtn{flex:1;min-width:0;padding:9px 2px;border-radius:11px;border:1.5px solid var(--line);background:#fff;color:var(--green);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abtn.pri{background:var(--green);color:#fff;border-color:var(--green)}
+.abtn.on{background:var(--green-soft);border-color:#cfe2d5}
+.abtn[disabled]{opacity:.35}
 .tabs-in{display:flex}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;font-size:10.5px;font-weight:650;color:#93a099}
 .tab.on{color:var(--green)}
@@ -172,6 +178,13 @@ main{flex:1;padding:12px 16px 110px}
 .sname .ar{color:var(--muted);font-weight:500;font-size:15px;margin-inline-start:7px;font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif}
 .smeta{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .srow.open{background:#F3F8F5;border-radius:10px}
+.sch{color:#a7b1ab;font-size:11px;flex:none;display:inline-block;transition:transform .15s}
+.srow.open .sch{transform:rotate(180deg)}
+.wrow{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 6px}
+.wseg{display:flex;gap:4px;margin-bottom:12px}
+.wseg i{flex:1;height:6px;border-radius:99px;background:#E3DED1}
+.wseg i.done{background:var(--green)}
+.wseg i.cur{background:var(--gold)}
 .spages{display:flex;flex-wrap:wrap;gap:6px;padding-block:2px 10px;padding-inline:34px 2px}
 .spages[hidden]{display:none}
 .pgchip{min-width:44px;padding:8px 10px;border-radius:11px;background:var(--green-soft);color:var(--green);font-size:13.5px;font-weight:750;font-variant-numeric:tabular-nums;border:1.5px solid #cfe2d5}
@@ -179,7 +192,7 @@ main{flex:1;padding:12px 16px 110px}
 .daterow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .datein{border:1.5px solid var(--line);border-radius:10px;padding:5px 8px;font-size:12.5px;font-weight:650;background:#FBFAF7;color:var(--ink);font-family:inherit}
 /* ---- toast ---- */
-#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(16px);background:#14231C;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:650;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;bottom:176px;transform:translateX(-50%) translateY(16px);background:#14231C;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:650;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .pickfld{display:block;width:100%;padding:6px 6px 7px;border:1.5px solid var(--line);border-radius:12px;background:#FBFAF7;text-align:center;line-height:1.15}
 .pickfld b{display:block;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -349,6 +362,13 @@ const TR={
  "Blank":{fr:"Vide",ar:"فارغ"},
  "Language":{fr:"Langue",ar:"اللغة"},
  "Date":{fr:"Date",ar:"التاريخ"},
+ "Pages a day":{fr:"Pages par jour",ar:"صفحات في اليوم"},
+ "Part {i} of {n}":{fr:"Partie {i} sur {n}",ar:"الجزء {i} من {n}"},
+ "Revision part":{fr:"Partie de révision",ar:"ورد المراجعة"},
+ "Tap a surah to show its pages":{fr:"Touchez une sourate pour voir ses pages",ar:"اضغط على سورة لعرض صفحاتها"},
+ "Hide":{fr:"Masquer",ar:"إخفاء"},
+ "All":{fr:"Tout",ar:"الكل"},
+ "Next":{fr:"Suivant",ar:"التالي"},
  "Progress restored ✓":{fr:"Progression restaurée ✓",ar:"تمت استعادة التقدّم ✓"},
  "tap a word to underline a mistake":{fr:"touchez un mot pour souligner une erreur",ar:"اضغط على كلمة لتسطير خطأ"}
 };
@@ -395,6 +415,9 @@ if(state.ui.veil==='solid')state.ui.veil='blur';
 if(state.savedAt===undefined)state.savedAt=0;
 if(!Array.isArray(state.marks))state.marks=[];
 if(state.ui.rep10===undefined)state.ui.rep10=false;
+if(!state.plan){state.plan={size:3};state.ui.revDraft=null;state.ui.wheelI=0}
+if(!state.plan.size)state.plan.size=3;
+if(state.ui.wheelI===undefined)state.ui.wheelI=0;
 let pushT=null;
 function save(){state.savedAt=Date.now();localStorage.setItem(LSKEY,JSON.stringify(state));clearTimeout(pushT);pushT=setTimeout(pushNow,300)}
 function pushNow(){pushT=null;try{fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)}).catch(()=>{})}catch(e){}}
@@ -530,9 +553,26 @@ function syncAudio(){
 
 /* ---------- render ---------- */
 let flashL=null;
+function barHtml(){
+  if(state.ui.tab==='memorize'){
+    const data=pageData(state.ui.page);
+    const keys=data?verseKeys(data):[];
+    const rev=revealedKeys(state.ui.page);
+    const allShown=data?rev.length>=keys.length:true;
+    return `<button id="listenBtn" class="abtn pri" data-act="listen"${rev.length?'':' disabled'}>${P.playing?t('❚❚ Stop'):t('▶ Listen')}</button>
+      <button class="abtn${state.ui.rep10?' on':''}" data-act="rep10" title="${t('Repeat the listened ayahs 10 times')}" aria-label="${t('Repeat 10 times')}"${rev.length?'':' disabled'}>↻ ×10</button>
+      <button class="abtn" data-act="revealNext"${allShown?' disabled':''}>${t('Next')}</button>
+      <button class="abtn" data-act="revealAll"${allShown?' disabled':''}>${t('All')}</button>
+      <button class="abtn" data-act="hideAll"${rev.length?'':' disabled'}>${t('Hide')}</button>`;
+  }
+  if(state.ui.tab==='revision')return `<button class="abtn pri" data-act="logRevision">${t('Log review')}</button>`;
+  if(state.ui.tab==='teacher')return `<button class="abtn pri" data-act="saveSession">${t('Save session')}</button>`;
+  return '';
+}
 function render(){
+  const bar=barHtml();
   document.getElementById('app').innerHTML=`<div class="frame"><main>${view()}</main>
-    <nav class="tabs"><div class="tabs-in">${nav()}</div></nav></div>`;
+    <div class="dock">${bar?`<div class="actionbar">${bar}</div>`:''}<nav class="tabs"><div class="tabs-in">${nav()}</div></nav></div></div>`;
   syncAudio();
   const need=[];
   if(state.ui.tab==='memorize')need.push(state.ui.page);
@@ -587,34 +627,31 @@ function viewMemorize(){
   const keys=verseKeys(data);
   const rev=revealedKeys(p);
   const allShown=rev.length>=keys.length;
-  return `<div class="card ctl">
-    <div class="ctl-row">
-      <button id="listenBtn" class="pill" data-act="listen"${rev.length?'':' disabled'}>${P.playing?t('❚❚ Stop'):t('▶ Listen')}</button>
-      <button class="pill ghost${state.ui.rep10?' on':''}" style="flex:1" data-act="rep10" title="${t('Repeat the listened ayahs 10 times')}" aria-label="${t('Repeat 10 times')}"${rev.length?'':' disabled'}>↻ ×10</button>
-    </div>
-  </div>
-  <div class="pagewrap">${renderMushaf(data,p,rev,state.ui.veil,mset)}</div>
+  return `<div class="pagewrap">${renderMushaf(data,p,rev,state.ui.veil,mset)}</div>
   ${nm?`<div class="hintline" style="color:var(--danger);margin-bottom:0">${tf(nm>1?'{n} underlined words — mistakes marked by your teacher':'{n} underlined word — mistakes marked by your teacher',{n:nm})}</div>`:''}
   ${pnavHtml()}
-  <div class="card ctl">
-    <div class="ctl-row">
-      <button class="pill ghost" style="flex:1" data-act="revealNext"${allShown?' disabled':''}>${t('Show next')}</button>
-      <button class="pill ghost" style="flex:1" data-act="revealAll"${allShown?' disabled':''}>${t('Show all')}</button>
-      <button class="pill" style="flex:1" data-act="hideAll"${rev.length?'':' disabled'}>${t('Hide all')}</button>
-    </div>
-  </div>
   <div class="hintline" style="margin-top:6px">${t('Tap an ayah to hide or show it · Listen plays the shown ayahs')}</div>`;
 }
 
 /* ================= REVISION ================= */
+function wheelPages(){const out=[];for(const [a,b] of state.student.memorized)for(let p=a;p<=b;p++)out.push(p);return out}
+function wheelInfo(){
+  const pages=wheelPages();
+  const size=Math.max(1,Math.min(20,(state.plan&&state.plan.size)||3));
+  const total=Math.max(1,Math.ceil(pages.length/size));
+  const i=((state.ui.wheelI|0)%total+total)%total;
+  const from=pages[i*size]||1,to=pages[Math.min(pages.length,(i+1)*size)-1]||from;
+  return {pages,size,total,i,from,to};
+}
 function revDraft(){
-  const [rf,rt]=state.student.portion;
+  const w=wheelInfo();
   const d=state.ui.revDraft||{};
-  return {from:d.from||rf,to:d.to||rt,reps:d.reps||1,date:d.date||ymd(new Date())};
+  return {from:d.from||w.from,to:d.to||w.to,reps:d.reps||1,date:d.date||ymd(new Date())};
 }
 function viewRevision(){
   const s=state.student,T0=sod(new Date());
   const dr=revDraft();
+  const w=wheelInfo();
   const D=fromYmd(dr.date);
   const today=reviewsOn(D);
   const lastS=state.sessions[state.sessions.length-1];
@@ -633,14 +670,14 @@ function viewRevision(){
         <div class="h2" style="margin:0">${dateLong(D)}</div>
         <input type="date" id="rdate" class="datein" value="${dr.date}" max="${ymd(T0)}" aria-label="${t('Date')}">
       </div>
+      <div class="wrow"><span class="h2" style="margin:0">${t('Revision part')}</span><span class="muted" style="font-size:11.5px">${tf('Part {i} of {n}',{i:w.i+1,n:w.total})}</span></div>
+      <div class="wseg">${Array.from({length:w.total},(_,k)=>`<i class="${k<w.i?'done':k===w.i?'cur':''}"></i>`).join('')}</div>
       <div class="logform">
         <div class="lf"><label>${t('From')}</label><button class="pickfld" data-act="pickFor" data-t="rfrom"><b>${dr.from}</b><span>${esc(surahByPage(dr.from)[LANG==='ar'?2:1])}</span></button></div>
         <div class="arr">${LANG==='ar'?'←':'→'}</div>
         <div class="lf"><label>${t('To')}</label><button class="pickfld" data-act="pickFor" data-t="rto"><b>${dr.to}</b><span>${esc(surahByPage(dr.to)[LANG==='ar'?2:1])}</span></button></div>
         <div class="lf narrow"><label>${t('Reps')}</label><input id="rreps" type="number" inputmode="numeric" min="1" max="9" value="${dr.reps}"></div>
       </div>
-      <button class="cta" data-act="logRevision">${t('Log review')}</button>
-      ${lastS?`<div class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">${tf('Pre-filled from your last session (#{n}) — change if needed',{n:lastS.no})}</div>`:''}
       ${today.length?`<div class="todaylist">${today.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${r.from} ${arw()} ${r.to} <i>(${r.reps})</i></b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join('')}</div>`:''}
     </div>
     ${marksCard()}
@@ -733,7 +770,6 @@ function viewTeacher(){
       </div>
       ${state.marks.length?`<div class="note">${tf(state.marks.length>1?'{n} words underlined — the student sees them in Revision':'{n} word underlined — the student sees it in Revision',{n:state.marks.length})}</div>`:''}
     </div>
-    <button class="cta" data-act="saveSession">${t('Save session')}</button>
     ${last&&!doneToday?`<div class="muted center" style="margin-top:12px">${tf('Last session · {d} · page {p} · {s}',{d:dateShort(fromYmd(last.date)),p:last.page,s:last.validated?t('validated ✓'):t('not validated')})}</div>`:''}`;
 }
 function surahByPage(p){let row=SURAHS[0];for(const r of SURAHS){if(r[4]<=p)row=r;else break}return row}
@@ -761,8 +797,8 @@ function openPicker(target){
       <input class="inp" id="pgval" type="number" inputmode="numeric" min="1" max="604" value="${cur}">
       <button class="pill" data-act="goPage">${pickFor?t('Use page'):t('Open page')}</button>
     </div>
-    ${pickFor?'':`<button class="cta" style="background:#fff;color:var(--green);border:1.5px solid #cfe2d5;margin-top:10px" data-act="goPage" data-v="mine">${tf('My new page · {p}',{p:lastMem(state.student)+1})}</button>`}
     <div class="searchbox"><input id="ssearch" placeholder="${t('Search surah — name, number, page…')}" autocomplete="off"></div>
+    <div class="muted" style="font-size:11px;margin:7px 2px 0">${t('Tap a surah to show its pages')}</div>
     <div class="slist" id="slist">
       ${SURAHS.map(([n,tr,ar,ac,sp],i)=>{
         const pp=SURAH_PAGES[i]||[sp,sp],ps=pp[0],pe=pp[1];
@@ -770,7 +806,7 @@ function openPicker(target){
         let chips='';for(let q=ps;q<=pe;q++)chips+=`<button class="pgchip" data-act="goPage" data-v="${q}">${q}</button>`;
         return `<div class="sitem" data-name="${n} ${esc(tr.toLowerCase())} ${esc(ar)} p.${ps} ${ps} ${pe}">
           <div class="srow" data-act="pickSurah">
-            <span class="snum">${n}</span><span class="sname">${esc(nm)}${LANG==='ar'?'':`<i class="ar">${esc(ar)}</i>`}</span><span class="smeta">${ac} · ${tf('p.{p}',{p:ps})}${pe>ps?'–'+pe:''}</span></div>
+            <span class="snum">${n}</span><span class="sname">${esc(nm)}${LANG==='ar'?'':`<i class="ar">${esc(ar)}</i>`}</span><span class="smeta">${ac} · ${tf('p.{p}',{p:ps})}${pe>ps?'–'+pe:''}</span><span class="sch">▾</span></div>
           <div class="spages" hidden>${chips}</div>
         </div>`}).join('')}
     </div>
@@ -855,7 +891,9 @@ function logRevision(){
   if(!(from>=1&&to<=604&&from<=to)){toast(t('Invalid pages'));return}
   const day=fromYmd(d.date),now=new Date();
   state.reviews.push({id:'r'+Date.now(),ymd:d.date,from,to,reps,at:new Date(day.getFullYear(),day.getMonth(),day.getDate(),now.getHours(),now.getMinutes()).toISOString()});
-  state.ui.revDraft={...d,date:ymd(new Date())};
+  const w=wheelInfo();
+  if(from===w.from&&to===w.to){state.ui.wheelI=(w.i+1)%w.total;state.ui.revDraft=null}
+  else state.ui.revDraft={...d,date:ymd(new Date())};
   save();render();toast(t('Review logged ✓'));
 }
 function toggleTmpMark(l){if(tmpMarks.has(l))tmpMarks.delete(l);else tmpMarks.add(l);render()}
@@ -874,6 +912,8 @@ function openMenu(){
       <select id="mreciter" class="sel" style="max-width:62%">${RECITERS.map(([id,nm,arnm])=>`<option value="${id}"${state.ui.reciter===id?' selected':''}>${LANG==='ar'?arnm:nm}</option>`).join('')}</select></div>
     <div class="mrow"><span>${t('Hidden ayahs')}</span>
       <div class="seg">${[['blur','Blur'],['blank','Blank']].map(([k,l])=>`<button class="${state.ui.veil===k?'on':''}" data-act="mveil" data-v="${k}">${t(l)}</button>`).join('')}</div></div>
+    <div class="mrow"><span>${t('Pages a day')}</span>
+      <select id="wsize" class="sel" style="max-width:32%">${[1,2,3,4,5].map(n=>`<option value="${n}"${((state.plan&&state.plan.size)||3)===n?' selected':''}>${n}</option>`).join('')}</select></div>
     <div class="mrow"><span>${t('Language')}</span>
       <div class="seg">${LANGS.map(([k,l])=>`<button class="${LANG===k?'on':''}" data-act="mlang" data-v="${k}">${l}</button>`).join('')}</div></div>
     <div class="credit" style="margin-top:10px">AyatPage · Mushaf: zonetecde/mushaf-layout (QPC2 · KFGQPC fonts) · Surah index: risan/quran-json · Audio: everyayah.com</div>
@@ -935,12 +975,7 @@ function saveSession(){
   const drs=revDraft(),rf=Math.min(drs.from,drs.to),rt=Math.max(drs.from,drs.to);
   const no=(last?last.no:0)+1;
   state.sessions.push({id:'x'+Date.now(),no,date:ymd(T0),page:np,grade:tform.newGrade,validated,revFrom:rf,revTo:rt,revGrade:tform.revGrade});
-  if(validated){
-    addMemorized(s,np);
-    const end=lastMem(s),start=firstMem(s);
-    let f=rt+1;if(f+11>end)f=start;
-    s.portion=[f,Math.min(f+11,end)];
-  }
+  if(validated)addMemorized(s,np);
   tform={newGrade:null,revGrade:null};
   tmpMarks.clear();
   state.ui.revDraft=null;state.ui.revPage=null;
@@ -952,6 +987,7 @@ function saveSession(){
 document.addEventListener('change',e=>{
   if(e.target&&e.target.id==='mreciter'){state.ui.reciter=e.target.value;save();if(P.playing)stopAudio();render();openMenu()}
   if(e.target&&e.target.id==='rdate'){const d=revDraft();d.date=e.target.value||ymd(new Date());state.ui.revDraft=d;save();render()}
+  if(e.target&&e.target.id==='wsize'){state.plan.size=Math.max(1,parseInt(e.target.value,10)||3);state.ui.wheelI=0;state.ui.revDraft=null;save();render();openMenu()}
 });
 document.addEventListener('input',e=>{
   if(e.target&&e.target.id==='ssearch'){
@@ -977,7 +1013,7 @@ document.addEventListener('click',e=>{
   else if(a==='hideAll'){state.ui.revealed[state.ui.page]=[];save();render()}
   else if(a==='page'){state.ui.focus=null;goPage(state.ui.page+parseInt(el.dataset.d,10))}
   else if(a==='pickPage'){openPicker()}
-  else if(a==='goPage'){const pv=(v==='mine')?lastMem(state.student)+1:(v||document.getElementById('pgval').value);
+  else if(a==='goPage'){const pv=v||document.getElementById('pgval').value;
     if(pickFor)setRevPage(pickFor,pv);else{state.ui.focus=null;goPage(pv)}}
   else if(a==='pickFor'){openPicker(el.dataset.t)}
   else if(a==='pickSurah'){const box=el.parentElement.querySelector('.spages');const was=!box.hasAttribute('hidden');document.querySelectorAll('#slist .spages').forEach(s=>s.setAttribute('hidden',''));document.querySelectorAll('#slist .srow').forEach(r=>r.classList.remove('open'));if(!was){box.removeAttribute('hidden');el.classList.add('open')}}
