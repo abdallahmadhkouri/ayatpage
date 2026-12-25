@@ -37,7 +37,7 @@ main{flex:1;padding:12px 16px 110px}
 .tab.on{color:var(--green)}
 .tab .ic{width:23px;height:23px}
 /* ---- page nav ---- */
-.pnav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.pnav{display:flex;align-items:center;gap:8px;margin-bottom:12px;direction:ltr}
 .navbtn{width:42px;height:42px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:22px;font-weight:600;color:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
 .pnum{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px 10px;display:flex;flex-direction:column;align-items:center;line-height:1.2}
 .pnum b{font-size:15px;font-weight:700}
@@ -90,7 +90,7 @@ main{flex:1;padding:12px 16px 110px}
 .rev-entry i{font-style:normal;color:var(--green);font-weight:700;font-size:13px}
 .rev-entry span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .rev-entry[data-act]{cursor:pointer}
-.rev-entry .ed{color:#b9c0bb;font-size:11px;margin-left:5px;font-style:normal}
+.rev-entry .ed{color:#b9c0bb;font-size:11px;margin-inline-start:5px;font-style:normal}
 .pgsurah{display:block;max-width:100%;font-size:10.5px;line-height:1.3;color:var(--green);font-weight:650;text-align:center;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .day-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .day-row:last-child{border-bottom:0;padding-bottom:2px}
@@ -101,7 +101,7 @@ main{flex:1;padding:12px 16px 110px}
 .empty-lbl{color:#c8c2b3}
 /* ---- progress ---- */
 .hero-num{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums}
-.hero-num span{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:6px}
+.hero-num span{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0;margin-inline-start:6px}
 .bar{height:9px;border-radius:99px;background:#E3DED1;margin:14px 0 10px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2f8a63,#16694A)}
 .hero-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600}
@@ -136,7 +136,7 @@ main{flex:1;padding:12px 16px 110px}
 @keyframes wflash{0%,25%{background:rgba(179,38,30,.22)}100%{background:transparent}}
 .mark-row{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer}
 .mark-row + .mark-row{border-top:1px dashed var(--line)}
-.mark-row .mw{font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif;font-size:20px;direction:rtl;text-align:right;flex:0 0 40%;max-width:40%;padding-right:.15em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.mark-row .mw{font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif;font-size:20px;direction:rtl;text-align:right;flex:0 0 40%;max-width:40%;padding-inline-end:.15em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
 .mark-row .mr{flex:1;display:flex;flex-direction:column;line-height:1.3;min-width:0}
 .mark-row .mr b{font-size:13px}
 .mark-row .mr span{font-size:11.5px;color:var(--muted)}
@@ -165,15 +165,20 @@ main{flex:1;padding:12px 16px 110px}
 .searchbox{margin-top:14px}
 .searchbox input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#FBFAF7;font-size:14px;outline:0}
 .searchbox input:focus{border-color:var(--green)}
-.slist{margin-top:8px;border-top:1px solid var(--line);overflow-y:auto;flex:1;min-height:0;padding:0 6px 14px 0;scrollbar-gutter:stable}
+.slist{margin-top:8px;border-top:1px solid var(--line);overflow-y:auto;flex:1;min-height:0;padding-block:0 14px;padding-inline:0 6px;scrollbar-gutter:stable}
 .srow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 .snum{width:26px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
 .sname{flex:1;font-weight:650;font-size:14px}
-.sname .ar{color:var(--muted);font-weight:500;font-size:15px;margin-left:7px;font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif}
+.sname .ar{color:var(--muted);font-weight:500;font-size:15px;margin-inline-start:7px;font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif}
 .smeta{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* ---- toast ---- */
 #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(16px);background:#14231C;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:650;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.pickfld{display:block;width:100%;padding:6px 6px 7px;border:1.5px solid var(--line);border-radius:12px;background:#FBFAF7;text-align:center;line-height:1.15}
+.pickfld b{display:block;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.pickfld span{display:block;font-size:10px;color:var(--green);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[lang="ar"] body{font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif}
+html[dir="rtl"] .linkbtn{display:inline}
 </style>
 </head>
 <body>
@@ -210,13 +215,13 @@ const BASMALA='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّح
 const DATA_BASE='https://raw.githubusercontent.com/zonetecde/mushaf-layout/v2/mushaf/QPC2';
 const FONT_BASE='https://raw.githubusercontent.com/zonetecde/mushaf-layout/v2/fonts/QPC2';
 const RECITERS=[
-  ['Yasser_Ad-Dussary_128kbps','Yasser Ad-Dussary'],
-  ['Alafasy_128kbps','Mishary Alafasy'],
-  ['MaherAlMuaiqly128kbps','Maher Al-Muaiqly'],
-  ['Abdul_Basit_Murattal_192kbps','Abdul Basit (Murattal)'],
-  ['Husary_128kbps','Mahmoud Al-Husary'],
-  ['Minshawy_Murattal_128kbps','Al-Minshawi'],
-  ['Abu_Bakr_Ash-Shaatree_128kbps','Abu Bakr Ash-Shaatree'],
+  ['Yasser_Ad-Dussary_128kbps','Yasser Ad-Dussary','ياسر الدوسري'],
+  ['Alafasy_128kbps','Mishary Alafasy','مشاري العفاسي'],
+  ['MaherAlMuaiqly128kbps','Maher Al-Muaiqly','ماهر المعيقلي'],
+  ['Abdul_Basit_Murattal_192kbps','Abdul Basit (Murattal)','عبد الباسط (مرتل)'],
+  ['Husary_128kbps','Mahmoud Al-Husary','محمود الحصري'],
+  ['Minshawy_Murattal_128kbps','Al-Minshawi','المنشاوي'],
+  ['Abu_Bakr_Ash_Shaatree_128kbps','Abu Bakr Ash-Shaatree','أبو بكر الشاطري'],
 ];
 
 /* ---------- helpers ---------- */
@@ -229,14 +234,119 @@ const fromYmd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)
 const hhmm=iso=>{const d=new Date(iso);return pad2(d.getHours())+':'+pad2(d.getMinutes())};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayIdx=d=>(d.getDay()+6)%7;
-const DAYS_FR=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-const DAYS_LONG=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const dateShort=d=>`${DAYS_FR[dayIdx(d)]} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`;
-const dateLong=d=>`${DAYS_LONG[dayIdx(d)]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const LOCALE=()=>({en:'en-GB',fr:'fr-FR',ar:'ar-TN'}[LANG]||'en-GB');
+const capFirst=s=>s?s.charAt(0).toLocaleUpperCase(LOCALE())+s.slice(1):s;
+const dateShort=d=>capFirst(new Intl.DateTimeFormat(LOCALE(),{weekday:'short',day:'numeric',month:'short',numberingSystem:'latn'}).format(d));
+const dateLong=d=>capFirst(new Intl.DateTimeFormat(LOCALE(),{weekday:'long',day:'numeric',month:'long',numberingSystem:'latn'}).format(d));
+const wdShort=d=>new Intl.DateTimeFormat(LOCALE(),{weekday:'short'}).format(d);
 const JUZ_STARTS=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
 const juzOf=p=>{let j=1;for(let i=0;i<JUZ_STARTS.length;i++)if(p>=JUZ_STARTS[i])j=i+1;return j};
 const AYA_NUM=/^[\u0660-\u0669]+$/;
+
+/* ---------- i18n ---------- */
+const LANGS=[['en','English'],['fr','Français'],['ar','العربية']];
+let LANG='en';
+try{LANG=localStorage.getItem(KEY+'_lang')||'en'}catch(e){}
+if(!['en','fr','ar'].includes(LANG))LANG='en';
+const TR={
+ "Memorize":{fr:"Mémoriser",ar:"الحفظ"},
+ "Revision":{fr:"Révision",ar:"المراجعة"},
+ "Teacher":{fr:"Enseignant",ar:"المعلّم"},
+ "Menu":{fr:"Menu",ar:"القائمة"},
+ "Loading page {p}…":{fr:"Chargement de la page {p}…",ar:"جارٍ تحميل الصفحة {p}…"},
+ "Could not load page {p} — {e}.":{fr:"Impossible de charger la page {p} — {e}.",ar:"تعذّر تحميل الصفحة {p} — {e}."},
+ "Retry":{fr:"Réessayer",ar:"إعادة المحاولة"},
+ "▶ Listen":{fr:"▶ Écouter",ar:"▶ استمع"},
+ "❚❚ Stop":{fr:"❚❚ Arrêter",ar:"❚❚ إيقاف"},
+ "Repeat the listened ayahs 10 times":{fr:"Répéter les versets écoutés 10 fois",ar:"تكرار الآيات المستمعة 10 مرات"},
+ "Repeat 10 times":{fr:"Répéter 10 fois",ar:"تكرار 10 مرات"},
+ "Show next":{fr:"Afficher le suivant",ar:"إظهار التالي"},
+ "Show all":{fr:"Tout afficher",ar:"إظهار الكل"},
+ "Hide all":{fr:"Tout masquer",ar:"إخفاء الكل"},
+ "Tap an ayah to hide or show it · Listen plays the shown ayahs":{fr:"Touchez un verset pour le masquer ou l'afficher · Écouter joue les versets affichés",ar:"اضغط على آية لإخفائها أو إظهارها · الاستماع يشغّل الآيات الظاهرة"},
+ "Page {p}":{fr:"Page {p}",ar:"صفحة {p}"},
+ "Juz {j}":{fr:"Juz {j}",ar:"الجزء {j}"},
+ "From":{fr:"De",ar:"من"},
+ "To":{fr:"À",ar:"إلى"},
+ "Reps":{fr:"Fois",ar:"مرات"},
+ "Log review":{fr:"Enregistrer la révision",ar:"تسجيل المراجعة"},
+ "Pre-filled from your last session (#{n}) — change if needed":{fr:"Pré-rempli depuis ta dernière séance (#{n}) — modifiable",ar:"معبّأة من جلستك الأخيرة (#{n}) — يمكن التعديل"},
+ "Last 7 days":{fr:"7 derniers jours",ar:"آخر 7 أيام"},
+ "Focus — mistakes from your teacher":{fr:"Focus — erreurs signalées par votre enseignant",ar:"تركيز — أخطاء حدّدها معلّمك"},
+ "Tap a word to open its page in the mushaf.":{fr:"Touchez un mot pour ouvrir sa page dans le mushaf.",ar:"اضغط على كلمة لفتح صفحتها في المصحف."},
+ "Review logged ✓":{fr:"Révision enregistrée ✓",ar:"تم تسجيل المراجعة ✓"},
+ "Invalid pages":{fr:"Pages invalides",ar:"صفحات غير صالحة"},
+ "Edit revision":{fr:"Modifier la révision",ar:"تعديل المراجعة"},
+ "Save changes":{fr:"Enregistrer les modifications",ar:"حفظ التعديلات"},
+ "Delete this revision":{fr:"Supprimer cette révision",ar:"حذف هذه المراجعة"},
+ "Revision updated ✓":{fr:"Révision modifiée ✓",ar:"تم تعديل المراجعة ✓"},
+ "Revision deleted":{fr:"Révision supprimée",ar:"تم حذف المراجعة"},
+ "All ayahs revealed":{fr:"Tous les versets sont affichés",ar:"كل الآيات ظاهرة"},
+ "Remove":{fr:"Retirer",ar:"إزالة"},
+ "Underline removed":{fr:"Soulignement retiré",ar:"تمت إزالة التسطير"},
+ "Progress":{fr:"Progression",ar:"التقدّم"},
+ "{m} of 604 pages · Juz {j}":{fr:"{m} sur 604 pages · Juz {j}",ar:"{m} من 604 صفحات · الجزء {j}"},
+ "/ 604 pages":{fr:"/ 604 pages",ar:"/ 604 صفحة"},
+ "Day streak":{fr:"Jours d'affilée",ar:"أيام متتالية"},
+ "This week":{fr:"Cette semaine",ar:"هذا الأسبوع"},
+ "Sessions":{fr:"Séances",ar:"الجلسات"},
+ "Memorized":{fr:"Mémorisé",ar:"المحفوظ"},
+ "{n} pages · Juz {j}":{fr:"{n} pages · Juz {j}",ar:"{n} صفحات · الجزء {j}"},
+ "Saved today":{fr:"Enregistré aujourd'hui",ar:"سُجّلت اليوم"},
+ "validated ✓":{fr:"validée ✓",ar:"محفوظة ✓"},
+ "needs more work":{fr:"à revoir",ar:"تحتاج مراجعة"},
+ "not validated":{fr:"non validée",ar:"غير محفوظة"},
+ "not graded":{fr:"sans note",ar:"بدون تقييم"},
+ "Revision {a} → {b} · {g}":{fr:"Révision {a} → {b} · {g}",ar:"المراجعة {a} إلى {b} · {g}"},
+ "New page":{fr:"Nouvelle page",ar:"الصفحة الجديدة"},
+ "Already memorized — open the new page in the Memorize tab.":{fr:"Déjà mémorisée — ouvrez la nouvelle page dans l'onglet Mémoriser.",ar:"محفوظة مسبقًا — افتح الصفحة الجديدة في تبويب الحفظ."},
+ "Go to new page · {p}":{fr:"Aller à la nouvelle page · {p}",ar:"الذهاب إلى الصفحة الجديدة · {p}"},
+ "Tap a word to flag it while listening — the flags are temporary":{fr:"Touchez un mot pour le signaler pendant l'écoute — les marques sont temporaires",ar:"اضغط على كلمة لتعليمها أثناء الاستماع — العلامات مؤقتة"},
+ "Memorization quality":{fr:"Qualité de la mémorisation",ar:"جودة الحفظ"},
+ "Good":{fr:"Bien",ar:"جيد"},
+ "Average":{fr:"Moyen",ar:"متوسط"},
+ "Needs work":{fr:"À revoir",ar:"يحتاج تحسين"},
+ "Weak":{fr:"Faible",ar:"ضعيف"},
+ "The page stays unvalidated — the student retries it.":{fr:"La page reste non validée — l'élève la reprend.",ar:"تبقى الصفحة غير محفوظة — يعيدها الطالب."},
+ "Good or Average validates the page and moves it to memorized.":{fr:"Bien ou Moyen valide la page et la passe en mémorisé.",ar:"جيد أو متوسط يحفظ الصفحة ويضيفها إلى المحفوظ."},
+ "Pick a grade after listening.":{fr:"Choisissez une note après l'écoute.",ar:"اختر التقييم بعد الاستماع."},
+ "{n} temporary flag — tell the student at the end of the page; not saved":{fr:"{n} marque temporaire — à dire à l'élève en fin de page ; non enregistrée",ar:"{n} علامة مؤقتة — أخبر الطالب في نهاية الصفحة؛ لا تُحفظ"},
+ "{n} temporary flags — tell the student at the end of the page; not saved":{fr:"{n} marques temporaires — à dire à l'élève en fin de page ; non enregistrées",ar:"{n} علامات مؤقتة — أخبر الطالب في نهاية الصفحة؛ لا تُحفظ"},
+ "Revision recitation":{fr:"Récitation de révision",ar:"تلاوة المراجعة"},
+ "{n} word underlined — the student sees it in Revision":{fr:"{n} mot souligné — l'élève le voit dans Révision",ar:"{n} كلمة مسطّرة — يراها الطالب في المراجعة"},
+ "{n} words underlined — the student sees them in Revision":{fr:"{n} mots soulignés — l'élève les voit dans Révision",ar:"{n} كلمات مسطّرة — يراها الطالب في المراجعة"},
+ "{n} underlined word — mistakes marked by your teacher":{fr:"{n} mot souligné — erreurs marquées par votre enseignant",ar:"{n} كلمة مسطّرة — أخطاء حدّدها معلّمك"},
+ "{n} underlined words — mistakes marked by your teacher":{fr:"{n} mots soulignés — erreurs marquées par votre enseignant",ar:"{n} كلمات مسطّرة — أخطاء حدّدها معلّمك"},
+ "Save session":{fr:"Enregistrer la séance",ar:"حفظ الجلسة"},
+ "Last session · {d} · page {p} · {s}":{fr:"Dernière séance · {d} · page {p} · {s}",ar:"آخر جلسة · {d} · صفحة {p} · {s}"},
+ "Session saved · page {p} validated ✓":{fr:"Séance enregistrée · page {p} validée ✓",ar:"تم حفظ الجلسة · الصفحة {p} محفوظة ✓"},
+ "Session saved · page needs more work":{fr:"Séance enregistrée · page à revoir",ar:"تم حفظ الجلسة · الصفحة تحتاج مراجعة"},
+ "Session already saved today":{fr:"Séance déjà enregistrée aujourd'hui",ar:"تم حفظ جلسة اليوم مسبقًا"},
+ "Choose the memorization quality first":{fr:"Choisissez d'abord la qualité de la mémorisation",ar:"اختر جودة الحفظ أولًا"},
+ "Page {p} is already memorized — open the new page in the Memorize tab.":{fr:"La page {p} est déjà mémorisée — ouvrez la nouvelle page dans l'onglet Mémoriser.",ar:"الصفحة {p} محفوظة مسبقًا — افتح الصفحة الجديدة في تبويب الحفظ."},
+ "Loading page…":{fr:"Chargement de la page…",ar:"جارٍ تحميل الصفحة…"},
+ "Could not load page {p}":{fr:"Impossible de charger la page {p}",ar:"تعذّر تحميل الصفحة {p}"},
+ "Go to":{fr:"Aller à",ar:"الانتقال إلى"},
+ "From — choose page":{fr:"De — choisir la page",ar:"من — اختر الصفحة"},
+ "To — choose page":{fr:"À — choisir la page",ar:"إلى — اختر الصفحة"},
+ "Use page":{fr:"Choisir cette page",ar:"استخدام الصفحة"},
+ "Open page":{fr:"Ouvrir la page",ar:"فتح الصفحة"},
+ "My new page · {p}":{fr:"Ma nouvelle page · {p}",ar:"صفحتي الجديدة · {p}"},
+ "Search surah — name, number, page…":{fr:"Chercher une sourate — nom, numéro, page…",ar:"ابحث عن سورة — الاسم، الرقم، الصفحة…"},
+ "p.{p}":{fr:"p.{p}",ar:"ص.{p}"},
+ "Settings":{fr:"Réglages",ar:"الإعدادات"},
+ "Reciter":{fr:"Récitant",ar:"القارئ"},
+ "Hidden ayahs":{fr:"Versets masqués",ar:"إخفاء الآيات"},
+ "Blur":{fr:"Flou",ar:"ضبابي"},
+ "Blank":{fr:"Vide",ar:"فارغ"},
+ "Language":{fr:"Langue",ar:"اللغة"},
+ "Progress restored ✓":{fr:"Progression restaurée ✓",ar:"تمت استعادة التقدّم ✓"},
+ "tap a word to underline a mistake":{fr:"touchez un mot pour souligner une erreur",ar:"اضغط على كلمة لتسطير خطأ"}
+};
+function t(s){const r=TR[s];return r&&r[LANG]!==undefined?r[LANG]:s}
+function tf(s,v){let r=t(s);if(v)for(const k in v)r=r.split('{'+k+'}').join(v[k]);return r}
+const arw=()=>LANG==='ar'?'←':'→';
+function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr'}
 
 /* ---------- seed ---------- */
 function seed(){
@@ -339,7 +449,7 @@ function ensureFont(p){
 }
 function pageLabel(data){
   const nums=[...new Set(data.lines.filter(l=>l.type==='text').flatMap(l=>l.words.map(w=>+w.l.split(':')[0])))];
-  return nums.map(n=>(SURAHS[n-1]?SURAHS[n-1][1]:'Surah '+n)).join(' · ');
+  return nums.map(n=>(SURAHS[n-1]?(LANG==='ar'?SURAHS[n-1][2]:SURAHS[n-1][1]):'Surah '+n)).join(' · ');
 }
 function isBareNum(w){return w.w.split(' ').length===1&&AYA_NUM.test(w.w)}
 function allLocs(data){return data.lines.filter(l=>l.type==='text').flatMap(l=>l.words).filter(w=>!isBareNum(w)).map(w=>w.l)}
@@ -406,10 +516,11 @@ audio.addEventListener('ended',()=>{
 function syncAudio(){
   document.querySelectorAll('.mpage .w[data-v]').forEach(el=>el.classList.toggle('playing',P.playing&&el.dataset.v===P.cur));
   document.querySelectorAll('.mpage .vn[data-v]').forEach(el=>el.classList.toggle('playing',P.playing&&el.dataset.v===P.cur));
-  const b=document.getElementById('listenBtn');if(b)b.textContent=P.playing?'❚❚ Stop':'▶ Listen';
+  const b=document.getElementById('listenBtn');if(b)b.textContent=P.playing?t('❚❚ Stop'):t('▶ Listen');
 }
 
 /* ---------- render ---------- */
+let flashL=null;
 function render(){
   document.getElementById('app').innerHTML=`<div class="frame"><main>${view()}</main>
     <nav class="tabs"><div class="tabs-in">${nav()}</div></nav></div>`;
@@ -421,9 +532,10 @@ function render(){
     if(pageData(p))ensureFont(p);
     else if(!FETCHING[p]&&!FERR[p])ensurePage(p);
   }
-  if(state.ui.focus){
-    const el=document.querySelector(`.mpage .w[data-l="${state.ui.focus}"]`);
-    if(el){const f=state.ui.focus;state.ui.focus=null;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}
+  if(state.ui.focus){flashL=state.ui.focus;state.ui.focus=null}
+  if(flashL){
+    const el=document.querySelector(`.mpage .w[data-l="${flashL}"]`);
+    if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');const k=flashL;setTimeout(()=>{if(flashL===k)flashL=null;el.classList.remove('flash')},1700)}
   }
 }
 const TABS=[['memorize','Memorize','book'],['revision','Revision','refresh'],['teacher','Teacher','check']];
@@ -435,7 +547,7 @@ const ICONS={
   more:'<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>'
 };
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
-const nav=()=>TABS.map(([k,l,i])=>`<div class="tab ${state.ui.tab===k?'on':''}" data-act="tab" data-v="${k}">${ic(i)}<span>${l}</span></div>`).join('')+`<div class="tab" data-act="menu">${ic('more')}<span>Menu</span></div>`;
+const nav=()=>TABS.map(([k,l,i])=>`<div class="tab ${state.ui.tab===k?'on':''}" data-act="tab" data-v="${k}">${ic(i)}<span>${t(l)}</span></div>`).join('')+`<div class="tab" data-act="menu">${ic('more')}<span>${t('Menu')}</span></div>`;
 function view(){
   switch(state.ui.tab){
     case 'memorize':return viewMemorize();
@@ -450,9 +562,9 @@ function pnavHtml(){
   const p=state.ui.page,data=pageData(p);
   const label=data?pageLabel(data):'';
   return `<div class="pnav">
-      <button class="navbtn" data-act="page" data-d="-1">‹</button>
-      <button class="pnum" data-act="pickPage"><b>Page ${p}</b><span>${label?esc(label)+' · ':''}Juz ${juzOf(p)}</span></button>
-      <button class="navbtn" data-act="page" data-d="1">›</button>
+      <button class="navbtn" data-act="page" data-d="1" aria-label="next">‹</button>
+      <button class="pnum" dir="auto" data-act="pickPage"><b>${tf('Page {p}',{p})}</b><span>${label?esc(label)+' · ':''}${tf('Juz {j}',{j:juzOf(p)})}</span></button>
+      <button class="navbtn" data-act="page" data-d="-1" aria-label="previous">›</button>
     </div>`;
 }
 function viewMemorize(){
@@ -460,63 +572,67 @@ function viewMemorize(){
   const data=pageData(p);
   const mset=marksSet(),nm=state.marks.filter(m=>m.p===p).length;
   if(!data){
-    return `<div class="card"><div class="muted">${FERR[p]?'Could not load page '+p+' — '+esc(FERR[p])+'.':'Loading page '+p+'…'}</div>
-      ${FERR[p]?'<button class="cta" data-act="retryPage">Retry</button>':''}</div>`+pnavHtml();
+    return `<div class="card"><div class="muted">${FERR[p]?tf('Could not load page {p} — {e}.',{p,e:FERR[p]}):tf('Loading page {p}…',{p})}</div>
+      ${FERR[p]?`<button class="cta" data-act="retryPage">${t('Retry')}</button>`:''}</div>`+pnavHtml();
   }
   const keys=verseKeys(data);
   const rev=revealedKeys(p);
   const allShown=rev.length>=keys.length;
   return `<div class="card ctl">
     <div class="ctl-row">
-      <button id="listenBtn" class="pill" data-act="listen"${rev.length?'':' disabled'}>${P.playing?'❚❚ Stop':'▶ Listen'}</button>
-      <select id="reciter" class="sel">${RECITERS.map(([id,nm2])=>`<option value="${id}"${state.ui.reciter===id?' selected':''}>${nm2}</option>`).join('')}</select>
-      <button class="pill ghost${state.ui.rep10?' on':''}" data-act="rep10" title="Repeat the listened ayahs 10 times" aria-label="Repeat 10 times"${rev.length?'':' disabled'}>↻ ×10</button>
+      <button id="listenBtn" class="pill" data-act="listen"${rev.length?'':' disabled'}>${P.playing?t('❚❚ Stop'):t('▶ Listen')}</button>
+      <button class="pill ghost${state.ui.rep10?' on':''}" style="flex:1" data-act="rep10" title="${t('Repeat the listened ayahs 10 times')}" aria-label="${t('Repeat 10 times')}"${rev.length?'':' disabled'}>↻ ×10</button>
     </div>
   </div>
   <div class="pagewrap">${renderMushaf(data,p,rev,state.ui.veil,mset)}</div>
-  ${nm?`<div class="hintline" style="color:var(--danger);margin-bottom:0">${nm} underlined word${nm>1?'s':''} — mistakes marked by your teacher</div>`:''}
+  ${nm?`<div class="hintline" style="color:var(--danger);margin-bottom:0">${tf(nm>1?'{n} underlined words — mistakes marked by your teacher':'{n} underlined word — mistakes marked by your teacher',{n:nm})}</div>`:''}
   ${pnavHtml()}
   <div class="card ctl">
     <div class="ctl-row">
-      <button class="pill ghost" style="flex:1" data-act="revealNext"${allShown?' disabled':''}>Show next</button>
-      <button class="pill ghost" style="flex:1" data-act="revealAll"${allShown?' disabled':''}>Show all</button>
-      <button class="pill" style="flex:1" data-act="hideAll"${rev.length?'':' disabled'}>Hide all</button>
+      <button class="pill ghost" style="flex:1" data-act="revealNext"${allShown?' disabled':''}>${t('Show next')}</button>
+      <button class="pill ghost" style="flex:1" data-act="revealAll"${allShown?' disabled':''}>${t('Show all')}</button>
+      <button class="pill" style="flex:1" data-act="hideAll"${rev.length?'':' disabled'}>${t('Hide all')}</button>
     </div>
   </div>
-  <div class="hintline" style="margin-top:6px">Tap an ayah to hide or show it · Listen plays the shown ayahs</div>`;
+  <div class="hintline" style="margin-top:6px">${t('Tap an ayah to hide or show it · Listen plays the shown ayahs')}</div>`;
 }
 
 /* ================= REVISION ================= */
+function revDraft(){
+  const [rf,rt]=state.student.portion;
+  const d=state.ui.revDraft||{};
+  return {from:d.from||rf,to:d.to||rt,reps:d.reps||1};
+}
 function viewRevision(){
   const s=state.student,T0=sod(new Date());
   const today=reviewsOn(T0);
-  const [rf,rt]=s.portion;
+  const dr=revDraft();
   const lastS=state.sessions[state.sessions.length-1];
   const days=[...Array(7)].map((_,i)=>{const d=addDays(T0,-(6-i));return {d,list:reviewsOn(d)}});
   const rows=days.map(({d,list})=>{
     const isToday=ymd(d)===ymd(T0);
     return `<div class="day-row ${isToday?'today':''}">
-      <div class="day-lbl"><b>${DAYS_FR[dayIdx(d)]}</b><span>${d.getDate()}</span></div>
+      <div class="day-lbl"><b>${esc(wdShort(d))}</b><span>${d.getDate()}</span></div>
       <div style="flex:1">
-        ${list.length?list.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${r.from} → ${r.to} <i>(${r.reps})</i></b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join(''):'<span class="empty-lbl">—</span>'}
+        ${list.length?list.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${r.from} ${arw()} ${r.to} <i>(${r.reps})</i></b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join(''):'<span class="empty-lbl">—</span>'}
       </div>
     </div>`;
   }).join('');
   return `<div class="card">
       <div class="h2">${dateLong(T0)}</div>
-      <div class="logform with-surah">
-        <div class="lf"><label>From</label><input id="rfrom" type="number" inputmode="numeric" min="1" max="604" value="${rf}"><button class="pgsurah" id="rfroms" data-act="pickFor" data-t="rfrom">${esc(surahByPage(rf)[1])} ▾</button></div>
-        <div class="arr">→</div>
-        <div class="lf"><label>To</label><input id="rto" type="number" inputmode="numeric" min="1" max="604" value="${rt}"><button class="pgsurah" id="rtos" data-act="pickFor" data-t="rto">${esc(surahByPage(rt)[1])} ▾</button></div>
-        <div class="lf narrow"><label>Reps</label><input id="rreps" type="number" inputmode="numeric" min="1" max="9" value="1"><span class="pgsurah" style="visibility:hidden">·</span></div>
+      <div class="logform">
+        <div class="lf"><label>${t('From')}</label><button class="pickfld" data-act="pickFor" data-t="rfrom"><b>${dr.from}</b><span>${esc(surahByPage(dr.from)[LANG==='ar'?2:1])}</span></button></div>
+        <div class="arr">${LANG==='ar'?'←':'→'}</div>
+        <div class="lf"><label>${t('To')}</label><button class="pickfld" data-act="pickFor" data-t="rto"><b>${dr.to}</b><span>${esc(surahByPage(dr.to)[LANG==='ar'?2:1])}</span></button></div>
+        <div class="lf narrow"><label>${t('Reps')}</label><input id="rreps" type="number" inputmode="numeric" min="1" max="9" value="${dr.reps}"></div>
       </div>
-      <button class="cta" data-act="logRevision">Log review</button>
-      ${lastS?`<div class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">Pre-filled from your last session (#${lastS.no}) — change if needed</div>`:''}
-      ${today.length?`<div class="todaylist">${today.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${r.from} → ${r.to} <i>(${r.reps})</i></b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join('')}</div>`:''}
+      <button class="cta" data-act="logRevision">${t('Log review')}</button>
+      ${lastS?`<div class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">${tf('Pre-filled from your last session (#{n}) — change if needed',{n:lastS.no})}</div>`:''}
+      ${today.length?`<div class="todaylist">${today.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${r.from} ${arw()} ${r.to} <i>(${r.reps})</i></b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join('')}</div>`:''}
     </div>
     ${marksCard()}
     <div class="card">
-      <div class="h2">Last 7 days</div>
+      <div class="h2">${t('Last 7 days')}</div>
       ${rows}
     </div>`;
 }
@@ -528,31 +644,32 @@ function viewProgress(){
   const T0=sod(new Date()),mon=addDays(T0,-dayIdx(T0));
   let dw=0;for(let i=0;i<=dayIdx(T0);i++)if(reviewsOn(addDays(mon,i)).length)dw++;
   const elapsed=dayIdx(T0)+1;
-  const ranges=s.memorized.map(([a,b])=>`<div class="range-row"><b>${a} – ${b}</b><span class="muted">${b-a+1} pages · Juz ${juzOf(a)}</span></div>`).join('');
+  const ranges=s.memorized.map(([a,b])=>`<div class="range-row"><b>${a} – ${b}</b><span class="muted">${tf('{n} pages · Juz {j}',{n:b-a+1,j:juzOf(a)})}</span></div>`).join('');
   return `<div class="pnav">
-      <button class="navbtn" data-act="backTab">‹</button>
-      <div class="pnum"><b>Progress</b><span>${m} of 604 pages · Juz ${juzOf(lm)}</span></div>
+      <button class="navbtn" data-act="backTab">${LANG==='ar'?'›':'‹'}</button>
+      <div class="pnum" dir="auto"><b>${t('Progress')}</b><span>${tf('{m} of 604 pages · Juz {j}',{m,j:juzOf(lm)})}</span></div>
       <div class="navbtn" style="visibility:hidden">›</div>
     </div>
     <div class="card">
-      <div class="hero-num">${m}<span>/ 604 pages</span></div>
+      <div class="hero-num">${m}<span>${t('/ 604 pages')}</span></div>
       <div class="bar"><i style="width:${Math.max(1.5,pct)}%"></i></div>
-      <div class="hero-meta"><span>Juz ${juzOf(lm)}</span><span>Page ${lm}</span><span>${pct.toFixed(1)}%</span></div>
+      <div class="hero-meta"><span>${tf('Juz {j}',{j:juzOf(lm)})}</span><span>${tf('Page {p}',{p:lm})}</span><span>${pct.toFixed(1)}%</span></div>
     </div>
     <div class="tiles">
-      <div class="tile"><b>${streak}</b><span>Day streak</span></div>
-      <div class="tile"><b>${dw}/${elapsed}</b><span>This week</span></div>
-      <div class="tile"><b>${state.sessions.length}</b><span>Sessions</span></div>
+      <div class="tile"><b>${streak}</b><span>${t('Day streak')}</span></div>
+      <div class="tile"><b>${dw}/${elapsed}</b><span>${t('This week')}</span></div>
+      <div class="tile"><b>${state.sessions.length}</b><span>${t('Sessions')}</span></div>
     </div>
     <div class="card">
-      <div class="h2">Memorized</div>
+      <div class="h2">${t('Memorized')}</div>
       ${ranges}
     </div>`;
 }
 
 /* ================= TEACHER ================= */
-let tform={newGrade:'good',revGrade:'good'};
+let tform={newGrade:null,revGrade:null};
 let tmpMarks=new Set();
+const gLabel=g=>g?t(GRADES[g]):t('not graded');
 function teacherRevPage(){
   const [a,b]=state.student.portion;
   return Math.min(b,Math.max(a,state.ui.revPage||a));
@@ -565,45 +682,51 @@ function viewTeacher(){
   const d=pageData(np);
   const [rf,rt]=s.portion;
   const rp=teacherRevPage(),rd=pageData(rp);
+  const npNote=isMemorized(s,np)
+    ? `${t('Already memorized — open the new page in the Memorize tab.')} <button class="linkbtn" style="display:inline;margin:0" data-act="useNewPage">${tf('Go to new page · {p}',{p:lastMem(s)+1})}</button>`
+    : t('Tap a word to flag it while listening — the flags are temporary');
+  const nt=tform.newGrade==='needs'?t('The page stays unvalidated — the student retries it.'):tform.newGrade?t('Good or Average validates the page and moves it to memorized.'):t('Pick a grade after listening.');
   return `${doneToday?`<div class="card" style="background:var(--green-soft);border-color:#cfe2d5">
-        <div class="h2" style="color:var(--green)">Saved today</div>
-        <div style="font-size:14.5px">Page ${last.page} · ${last.validated?'validated ✓':'needs more work'} · ${GRADES[last.grade]}<br>
-        <span class="muted">Revision ${last.revFrom} → ${last.revTo} · ${GRADES[last.revGrade]}</span></div>
+        <div class="h2" style="color:var(--green)">${t('Saved today')}</div>
+        <div style="font-size:14.5px">${tf('Page {p}',{p:last.page})} · ${last.validated?t('validated ✓'):t('needs more work')} · ${gLabel(last.grade)}<br>
+        <span class="muted">${tf('Revision {a} → {b} · {g}',{a:last.revFrom,b:last.revTo,g:gLabel(last.revGrade)})}</span></div>
       </div>`:''}
     <div class="card">
-      <div class="h2">New page</div>
-      <div class="np-row"><b>Page ${np}</b><span>${esc(pageSurahLabel(np))} · Juz ${juzOf(np)}</span></div>
-      <div class="muted" style="margin:-8px 0 10px;font-size:12px">${isMemorized(s,np)?'Already memorized — open the new page in the Memorize tab.':'Tap a word to flag it while listening — the flags are temporary'}</div>
-      <div class="lbl">Memorization quality</div>
-      <div class="seg3">
-        ${['good','average','needs'].map(g=>`<button class="${tform.newGrade===g?'on':''}" data-act="tgrade" data-k="newGrade" data-v="${g}">${GRADES[g]}</button>`).join('')}
-      </div>
-      <div class="note" style="margin-bottom:12px">${tform.newGrade==='needs'?'The page stays unvalidated — the student retries it.':'Good or Average validates the page and moves it to memorized.'}</div>
+      <div class="h2">${t('New page')}</div>
+      <div class="np-row"><b>${tf('Page {p}',{p:np})}</b><span>${esc(pageSurahLabel(np))} · ${tf('Juz {j}',{j:juzOf(np)})}</span></div>
+      <div class="muted" style="margin:-8px 0 10px;font-size:12px">${npNote}</div>
       ${d?`<div class="pagewrap">${renderMushaf(d,np,verseKeys(d),state.ui.veil,marksSet(),'tmpmark',tmpMarks)}</div>
-        ${tmpMarks.size?`<div class="hintline" style="color:var(--gold);margin-top:-4px">${tmpMarks.size} temporary flag${tmpMarks.size>1?'s':''} — tell the student at the end of the page; not saved</div>`:''}`
-        :`<div class="muted">${FERR[np]?'Could not load page '+np:'Loading page…'}</div>`}
+        ${tmpMarks.size?`<div class="hintline" style="color:var(--gold);margin-top:-4px">${tf(tmpMarks.size>1?'{n} temporary flags — tell the student at the end of the page; not saved':'{n} temporary flag — tell the student at the end of the page; not saved',{n:tmpMarks.size})}</div>`:''}`
+        :`<div class="muted">${FERR[np]?tf('Could not load page {p}',{p:np}):t('Loading page…')}</div>`}
+      <div class="lbl">${t('Memorization quality')}</div>
+      <div class="seg3">
+        ${['good','average','needs'].map(g=>`<button class="${tform.newGrade===g?'on':''}" data-act="tgrade" data-k="newGrade" data-v="${g}">${t(GRADES[g])}</button>`).join('')}
+      </div>
+      <div class="note">${nt}</div>
     </div>
     <div class="card">
-      <div class="h2">Revision · ${rf} → ${rt}</div>
-      <div class="muted" style="margin:-4px 0 8px;font-size:12px">${esc(surahByPage(rf)[1])} → ${esc(surahByPage(rt)[1])} · tap a word to underline a mistake</div>
+      <div class="h2">${t('Revision')} · ${rf} ${LANG==='ar'?'إلى':'→'} ${rt}</div>
+      <div class="muted" style="margin:-4px 0 8px;font-size:12px">${esc(surahByPage(rf)[LANG==='ar'?2:1])} ${arw()} ${esc(surahByPage(rt)[LANG==='ar'?2:1])} · ${t('tap a word to underline a mistake')}</div>
       ${rd?`<div class="pagewrap">${renderMushaf(rd,rp,verseKeys(rd),state.ui.veil,marksSet(),'markword')}</div>`
-        :`<div class="muted">${FERR[rp]?'Could not load page '+rp:'Loading page '+rp+'…'}</div>`}
+        :`<div class="muted">${FERR[rp]?tf('Could not load page {p}',{p:rp}):tf('Loading page {p}…',{p:rp})}</div>`}
       <div class="pnav">
-        <button class="navbtn" data-act="rpage" data-d="-1"${rp<=rf?' disabled':''}>‹</button>
-        <div class="pnum"><b>Page ${rp}</b><span>${rd?esc(pageLabel(rd))+' · ':''}Juz ${juzOf(rp)}</span></div>
-        <button class="navbtn" data-act="rpage" data-d="1"${rp>=rt?' disabled':''}>›</button>
+        <button class="navbtn" data-act="rpage" data-d="1"${rp>=rt?' disabled':''}>‹</button>
+        <div class="pnum" dir="auto"><b>${tf('Page {p}',{p:rp})}</b><span>${rd?esc(pageLabel(rd))+' · ':''}${tf('Juz {j}',{j:juzOf(rp)})}</span></div>
+        <button class="navbtn" data-act="rpage" data-d="-1"${rp<=rf?' disabled':''}>›</button>
       </div>
-      <div class="lbl">Revision recitation</div>
+      <div class="lbl">${t('Revision recitation')}</div>
       <div class="seg3">
-        ${[['good','Good'],['average','Average'],['weak','Weak']].map(([g,l])=>`<button class="${tform.revGrade===g?'on':''}" data-act="tgrade" data-k="revGrade" data-v="${g}">${l}</button>`).join('')}
+        ${[['good','Good'],['average','Average'],['weak','Weak']].map(([g,l])=>`<button class="${tform.revGrade===g?'on':''}" data-act="tgrade" data-k="revGrade" data-v="${g}">${t(l)}</button>`).join('')}
       </div>
-      ${state.marks.length?`<div class="note">${state.marks.length} word${state.marks.length>1?'s':''} underlined — the student sees them in Revision</div>`:''}
+      ${state.marks.length?`<div class="note">${tf(state.marks.length>1?'{n} words underlined — the student sees them in Revision':'{n} word underlined — the student sees it in Revision',{n:state.marks.length})}</div>`:''}
     </div>
-    <button class="cta" data-act="saveSession">Save session</button>
-    ${last&&!doneToday?`<div class="muted center" style="margin-top:12px">Last session · ${dateShort(fromYmd(last.date))} · page ${last.page} ${last.validated?'validated ✓':'not validated'}</div>`:''}`;
+    <button class="cta" data-act="saveSession">${t('Save session')}</button>
+    ${last&&!doneToday?`<div class="muted center" style="margin-top:12px">${tf('Last session · {d} · page {p} · {s}',{d:dateShort(fromYmd(last.date)),p:last.page,s:last.validated?t('validated ✓'):t('not validated')})}</div>`:''}`;
 }
 function surahByPage(p){let row=SURAHS[0];for(const r of SURAHS){if(r[4]<=p)row=r;else break}return row}
-function pageSurahLabel(p){const d=pageData(p);if(d){const l=pageLabel(d);if(l)return l}return surahByPage(p)[1]}
+function surahName(p){const r=surahByPage(p);return r[LANG==='ar'?2:1]}
+function surahEnd(p){const i=SURAHS.indexOf(surahByPage(p));return i+1<SURAHS.length?SURAHS[i+1][4]-1:604}
+function pageSurahLabel(p){const d=pageData(p);if(d){const l=pageLabel(d);if(l)return l}return surahName(p)}
 function surahOfPage(p){
   const d=pageData(p);
   if(d){const m=d.lines.filter(l=>l.type==='text').flatMap(l=>l.words.map(w=>+w.l.split(':')[0]));if(m.length)return m[0]}
@@ -614,35 +737,38 @@ function surahOfPage(p){
 let pickFor=null;
 function openPicker(target){
   pickFor=(target&&target!=='ui')?target:null;
-  const cur=pickFor?(parseInt((document.getElementById(pickFor)||{}).value,10)||state.ui.page):state.ui.page;
+  const dr=revDraft();
+  const cur=pickFor==='rfrom'?dr.from:pickFor==='rto'?dr.to:state.ui.page;
   const el=document.getElementById('sheet');
   el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
   <div class="sheet">
     <div class="grab"></div>
-    <h3>${pickFor?(pickFor==='rfrom'?'From — choose page':'To — choose page'):'Go to'}</h3>
+    <h3>${pickFor?t(pickFor==='rfrom'?'From — choose page':'To — choose page'):t('Go to')}</h3>
     <div class="gorow">
       <input class="inp" id="pgval" type="number" inputmode="numeric" min="1" max="604" value="${cur}">
-      <button class="pill" data-act="goPage">${pickFor?'Use page':'Open page'}</button>
+      <button class="pill" data-act="goPage">${pickFor?t('Use page'):t('Open page')}</button>
     </div>
-    ${pickFor?'':`<button class="cta" style="background:#fff;color:var(--green);border:1.5px solid #cfe2d5;margin-top:10px" data-act="goPage" data-v="mine">My new page · ${lastMem(state.student)+1}</button>`}
-    <div class="searchbox"><input id="ssearch" placeholder="Search surah — name, number, page…" autocomplete="off"></div>
+    ${pickFor?'':`<button class="cta" style="background:#fff;color:var(--green);border:1.5px solid #cfe2d5;margin-top:10px" data-act="goPage" data-v="mine">${tf('My new page · {p}',{p:lastMem(state.student)+1})}</button>`}
+    <div class="searchbox"><input id="ssearch" placeholder="${t('Search surah — name, number, page…')}" autocomplete="off"></div>
     <div class="slist" id="slist">
-      ${SURAHS.map(([n,tr,ar,ac,sp])=>`<div class="srow" data-act="goPage" data-v="${sp}" data-name="${n} ${esc(tr.toLowerCase())} ${esc(ar)} p.${sp}">
-        <span class="snum">${n}</span><span class="sname">${esc(tr)}<i class="ar">${esc(ar)}</i></span><span class="smeta">${ac} · p.${sp}</span></div>`).join('')}
+      ${SURAHS.map(([n,tr,ar,ac,sp],i)=>{
+        const ep=i+1<SURAHS.length?SURAHS[i+1][4]-1:604;
+        const targetPage=pickFor==='rto'?ep:sp;
+        const meta=tf('p.{p}',{p:pickFor?targetPage:sp});
+        const nm=LANG==='ar'?ar:tr;
+        return `<div class="srow" data-act="goPage" data-v="${pickFor?targetPage:sp}" data-name="${n} ${esc(tr.toLowerCase())} ${esc(ar)} p.${sp} ${sp}">
+        <span class="snum">${n}</span><span class="sname">${esc(nm)}${LANG==='ar'?'':`<i class="ar">${esc(ar)}</i>`}</span><span class="smeta">${ac} · ${meta}</span></div>`}).join('')}
     </div>
   </div>`;
   el.classList.add('open');
 }
 function closeSheet(){pickFor=null;const el=document.getElementById('sheet');el.classList.remove('open');el.innerHTML=''}
-function setRevPage(t,val){
+function setRevPage(which,val){
   const p=Math.max(1,Math.min(604,parseInt(val,10)||1));
-  const inp=document.getElementById(t);if(inp){inp.value=p;updateRevSurah(t)}
-  closeSheet();
-}
-function updateRevSurah(id){
-  const inp=document.getElementById(id);if(!inp)return;
-  const lbl=document.getElementById(id+'s');
-  if(lbl)lbl.textContent=surahByPage(parseInt(inp.value,10)||1)[1]+' ▾';
+  const d=revDraft();
+  if(which==='rfrom')d.from=p;else d.to=p;
+  state.ui.revDraft=d;save();closeSheet();render();
+  if(which==='rfrom')openPicker('rto');
 }
 function goPage(p){
   p=Math.max(1,Math.min(604,parseInt(p,10)||1));
@@ -683,14 +809,14 @@ function marksCard(){
     const sn=SURAHS[+m.v.split(':')[0]-1];
     return `<div class="mark-row" data-act="openMark" data-l="${esc(m.l)}">
       <span class="mw">${esc(m.w||'')}</span>
-      <span class="mr"><b>${esc(sn?sn[1]:'Surah '+m.v.split(':')[0])} ${esc(m.v)}</b><span>Page ${m.p}</span></span>
-      <button class="mx" data-act="unmark" data-l="${esc(m.l)}" aria-label="Remove">✕</button>
+      <span class="mr"><b>${esc(sn?(LANG==='ar'?sn[2]:sn[1]):'Surah '+m.v.split(':')[0])} ${esc(m.v)}</b><span>${tf('Page {p}',{p:m.p})}</span></span>
+      <button class="mx" data-act="unmark" data-l="${esc(m.l)}" aria-label="${t('Remove')}">✕</button>
     </div>`;
   }).join('');
   return `<div class="card">
-    <div class="h2">Focus — mistakes from your teacher</div>
+    <div class="h2">${t('Focus — mistakes from your teacher')}</div>
     ${rows}
-    <div class="muted" style="font-size:11.5px;margin-top:8px">Tap a word to open its page in the mushaf.</div>
+    <div class="muted" style="font-size:11.5px;margin-top:8px">${t('Tap a word to open its page in the mushaf.')}</div>
   </div>`;
 }
 function openMark(l){
@@ -703,17 +829,17 @@ function revealNext(){
   const keys=verseKeys(pageData(p));
   const arr=revealedKeys(p).slice();
   const next=keys.find(k=>!arr.includes(k));
-  if(!next){toast('All ayahs revealed');return}
+  if(!next){toast(t('All ayahs revealed'));return}
   arr.push(next);state.ui.revealed[p]=arr;save();render();
 }
 function logRevision(){
-  const a=document.getElementById('rfrom'),b=document.getElementById('rto'),c=document.getElementById('rreps');
-  let from,to,reps;
-  if(a&&b){from=parseInt(a.value,10);to=parseInt(b.value,10);reps=Math.max(1,parseInt((c&&c.value)||'1',10)||1)}
-  else{from=state.student.portion[0];to=state.student.portion[1];reps=1}
-  if(!(from>=1&&to<=604&&from<=to)){toast('Invalid pages');return}
+  const d=revDraft();
+  const repsEl=document.getElementById('rreps');
+  const reps=Math.max(1,parseInt((repsEl&&repsEl.value)||d.reps||1,10)||1);
+  const {from,to}=d;
+  if(!(from>=1&&to<=604&&from<=to)){toast(t('Invalid pages'));return}
   state.reviews.push({id:'r'+Date.now(),ymd:ymd(new Date()),from,to,reps,at:new Date().toISOString()});
-  save();render();toast('Review logged ✓');
+  save();render();toast(t('Review logged ✓'));
 }
 function toggleTmpMark(l){if(tmpMarks.has(l))tmpMarks.delete(l);else tmpMarks.add(l);render()}
 function openMenu(){
@@ -722,17 +848,17 @@ function openMenu(){
   el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
   <div class="sheet">
     <div class="grab"></div>
-    <h3>Menu</h3>
+    <h3>${t('Menu')}</h3>
     <div class="mrow" data-act="openProgress" style="cursor:pointer">
-      <span style="display:flex;align-items:center;gap:9px">${ic('chart')} Progress</span><b>${m} / 604</b>
+      <span style="display:flex;align-items:center;gap:9px">${ic('chart')} ${t('Progress')}</span><b>${m} / 604</b>
     </div>
-    <div class="mhead">Settings</div>
-    <div class="mrow"><span>Reciter</span>
-      <select id="mreciter" class="sel" style="max-width:62%">${RECITERS.map(([id,nm])=>`<option value="${id}"${state.ui.reciter===id?' selected':''}>${nm}</option>`).join('')}</select></div>
-    <div class="mrow"><span>Hidden ayahs</span>
-      <div class="seg">${[['blur','Blur'],['blank','Blank']].map(([k,l])=>`<button class="${state.ui.veil===k?'on':''}" data-act="mveil" data-v="${k}">${l}</button>`).join('')}</div></div>
-    <div class="mrow"><span>Language</span><b>English</b></div>
-    <div class="muted" style="font-size:11.5px;margin:6px 0 2px">Français · العربية — soon</div>
+    <div class="mhead">${t('Settings')}</div>
+    <div class="mrow"><span>${t('Reciter')}</span>
+      <select id="mreciter" class="sel" style="max-width:62%">${RECITERS.map(([id,nm,arnm])=>`<option value="${id}"${state.ui.reciter===id?' selected':''}>${LANG==='ar'?arnm:nm}</option>`).join('')}</select></div>
+    <div class="mrow"><span>${t('Hidden ayahs')}</span>
+      <div class="seg">${[['blur','Blur'],['blank','Blank']].map(([k,l])=>`<button class="${state.ui.veil===k?'on':''}" data-act="mveil" data-v="${k}">${t(l)}</button>`).join('')}</div></div>
+    <div class="mrow"><span>${t('Language')}</span>
+      <div class="seg">${LANGS.map(([k,l])=>`<button class="${LANG===k?'on':''}" data-act="mlang" data-v="${k}">${l}</button>`).join('')}</div></div>
     <div class="credit" style="margin-top:10px">AyatPage · Mushaf: zonetecde/mushaf-layout (QPC2 · KFGQPC fonts) · Surah index: risan/quran-json · Audio: everyayah.com</div>
   </div>`;
   el.classList.add('open');
@@ -743,16 +869,16 @@ function openRevSheet(id){
   el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
   <div class="sheet">
     <div class="grab"></div>
-    <h3>Edit revision</h3>
+    <h3>${t('Edit revision')}</h3>
     <div class="muted" style="margin:0 0 14px">${dateShort(fromYmd(r.ymd))} · ${hhmm(r.at)}</div>
     <div class="logform">
-      <div class="lf"><label>From</label><input id="erfrom" type="number" inputmode="numeric" min="1" max="604" value="${r.from}"></div>
-      <div class="arr">→</div>
-      <div class="lf"><label>To</label><input id="erto" type="number" inputmode="numeric" min="1" max="604" value="${r.to}"></div>
-      <div class="lf narrow"><label>Reps</label><input id="erreps" type="number" inputmode="numeric" min="1" max="9" value="${r.reps}"></div>
+      <div class="lf"><label>${t('From')}</label><input id="erfrom" type="number" inputmode="numeric" min="1" max="604" value="${r.from}"></div>
+      <div class="arr">${LANG==='ar'?'←':'→'}</div>
+      <div class="lf"><label>${t('To')}</label><input id="erto" type="number" inputmode="numeric" min="1" max="604" value="${r.to}"></div>
+      <div class="lf narrow"><label>${t('Reps')}</label><input id="erreps" type="number" inputmode="numeric" min="1" max="9" value="${r.reps}"></div>
     </div>
-    <button class="cta" data-act="saveRevEdit" data-id="${r.id}">Save changes</button>
-    <button class="cta" style="background:#fff;color:var(--danger);border:1.5px solid #f0d3ce;margin-top:8px" data-act="delRev" data-id="${r.id}">Delete this revision</button>
+    <button class="cta" data-act="saveRevEdit" data-id="${r.id}">${t('Save changes')}</button>
+    <button class="cta" style="background:#fff;color:var(--danger);border:1.5px solid #f0d3ce;margin-top:8px" data-act="delRev" data-id="${r.id}">${t('Delete this revision')}</button>
   </div>`;
   el.classList.add('open');
 }
@@ -761,13 +887,13 @@ function saveRevEdit(id){
   const from=parseInt(document.getElementById('erfrom').value,10);
   const to=parseInt(document.getElementById('erto').value,10);
   const reps=Math.max(1,parseInt(document.getElementById('erreps').value,10)||1);
-  if(!(from>=1&&to<=604&&from<=to)){toast('Invalid pages');return}
+  if(!(from>=1&&to<=604&&from<=to)){toast(t('Invalid pages'));return}
   r.from=from;r.to=to;r.reps=reps;
-  save();closeSheet();render();toast('Revision updated ✓');
+  save();closeSheet();render();toast(t('Revision updated ✓'));
 }
 function delRev(id){
   state.reviews=state.reviews.filter(x=>x.id!==id);
-  save();closeSheet();render();toast('Revision deleted');
+  save();closeSheet();render();toast(t('Revision deleted'));
 }
 function addMemorized(s,page){
   for(const r of s.memorized)if(page>=r[0]&&page<=r[1])return;
@@ -777,33 +903,38 @@ function addMemorized(s,page){
 function saveSession(){
   const s=state.student,T0=sod(new Date());
   const last=state.sessions[state.sessions.length-1];
-  if(last&&last.date===ymd(T0)){toast('Session already saved today');return}
+  if(last&&last.date===ymd(T0)){toast(t('Session already saved today'));return}
   const np=state.ui.page;
+  if(isMemorized(s,np)){toast(tf('Page {p} is already memorized — open the new page in the Memorize tab.',{p:np}));return}
+  if(!tform.newGrade){toast(t('Choose the memorization quality first'));return}
   const validated=tform.newGrade!=='needs';
   const [rf,rt]=s.portion;
   const no=(last?last.no:0)+1;
   state.sessions.push({id:'x'+Date.now(),no,date:ymd(T0),page:np,grade:tform.newGrade,validated,revFrom:rf,revTo:rt,revGrade:tform.revGrade});
-  if(validated)addMemorized(s,np);
-  const end=lastMem(s),start=firstMem(s);
-  let f=rt+1;if(f+11>end)f=start;
-  s.portion=[f,Math.min(f+11,end)];
-  tform={newGrade:'good',revGrade:'good'};
+  if(validated){
+    addMemorized(s,np);
+    const end=lastMem(s),start=firstMem(s);
+    let f=rt+1;if(f+11>end)f=start;
+    s.portion=[f,Math.min(f+11,end)];
+  }
+  tform={newGrade:null,revGrade:null};
   tmpMarks.clear();
   state.ui.page=lastMem(s)+1;
-  save();render();toast(validated?`Session saved · page ${np} validated ✓`:'Session saved · page needs more work');
+  save();render();toast(validated?tf('Session saved · page {p} validated ✓',{p:np}):t('Session saved · page needs more work'));
 }
 
 /* ================= EVENTS ================= */
 document.addEventListener('change',e=>{
-  if(e.target&&e.target.id==='reciter'){state.ui.reciter=e.target.value;save();if(P.playing)stopAudio()}
-  if(e.target&&e.target.id==='mreciter'){state.ui.reciter=e.target.value;save();if(P.playing)stopAudio();render()}
+  if(e.target&&e.target.id==='mreciter'){state.ui.reciter=e.target.value;save();if(P.playing)stopAudio();render();openMenu()}
 });
 document.addEventListener('input',e=>{
   if(e.target&&e.target.id==='ssearch'){
     const q=e.target.value.toLowerCase().trim();
     document.querySelectorAll('#slist .srow').forEach(r=>{r.style.display=(!q||r.dataset.name.includes(q))?'':'none'});
   }
-  if(e.target&&(e.target.id==='rfrom'||e.target.id==='rto'))updateRevSurah(e.target.id);
+  if(e.target&&e.target.id==='rreps'){
+    const d=revDraft();d.reps=Math.max(1,parseInt(e.target.value,10)||1);state.ui.revDraft=d;save();
+  }
 });
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
@@ -827,7 +958,7 @@ document.addEventListener('click',e=>{
   else if(a==='saveRevEdit'){saveRevEdit(el.dataset.id)}
   else if(a==='delRev'){delRev(el.dataset.id)}
   else if(a==='openMark'){openMark(el.dataset.l)}
-  else if(a==='unmark'){state.marks=state.marks.filter(m=>m.l!==el.dataset.l);save();render();toast('Underline removed')}
+  else if(a==='unmark'){state.marks=state.marks.filter(m=>m.l!==el.dataset.l);save();render();toast(t('Underline removed'))}
   else if(a==='retryPage'){const p=state.ui.page;delete FERR[p];ensurePage(p)}
   else if(a==='tmpmark'){if(el.dataset.l)toggleTmpMark(el.dataset.l)}
   else if(a==='menu'){openMenu()}
@@ -838,9 +969,12 @@ document.addEventListener('click',e=>{
   else if(a==='logRevision'){logRevision()}
   else if(a==='tgrade'){tform[el.dataset.k]=v;render()}
   else if(a==='saveSession'){saveSession()}
+  else if(a==='useNewPage'){state.ui.page=lastMem(state.student)+1;save();render()}
+  else if(a==='mlang'){LANG=v;try{localStorage.setItem(KEY+'_lang',v)}catch(err){}applyLang();render();openMenu()}
 });
 
 /* ---------- boot ---------- */
+applyLang();
 render();
 pullState();
 </script>
