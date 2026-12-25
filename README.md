@@ -31,18 +31,26 @@ works; progress just stays in the browser (localStorage).
 - **Revision** — the date (editable — log a past day), then the **revision part**: the app
   cuts the memorized pages into daily parts (3 pages a day by default, see Menu → Settings
   → Pages a day) and shows **Part i of n** with a small strip; log it and the wheel moves to
-  the next part. From / To / Reps stay editable (the picker gives the page numbers). Tap any
-  logged entry to edit (range, reps, date) or delete it. **Focus** lists the teacher's
-  underlined mistakes; the last 7 days sit below.
+  the next part. When the teacher set a range for next time, the card shows that range
+  ("set by teacher") instead. From / To / Reps stay editable (the picker gives the page
+  numbers). Tap any logged entry to edit (range, reps, date) or delete it. **Focus** lists
+  the teacher's underlined mistakes; the last 7 days sit below.
 - **Teacher** — **New page** = the page open in the student's Memorize tab, shown as the
   mushaf: tap a word to flag it temporarily while listening (amber, not saved), then pick
-  Good / Average / Needs work **under the page**. **Revision** is the same part as the
-  student's Revision tab, page by page with ‹ › arrows inside it: tap a word to underline a
-  mistake (red, saved — the student sees it in Memorize and in the Focus list), then grade
-  Good / Average / Weak. **Save session** sits in the fixed bar.
+  Good / Average / Needs work **under the page**. **Revision** is the same range as the
+  student's Revision tab (editable there too, same picker), page by page with ‹ › arrows
+  inside it: tap a word to underline a mistake (red, saved — the student sees it in Memorize
+  and in the Focus list), then grade Good / Average / Weak. **Next revision** sets the range
+  the student will get for next time. **History** lists the past sessions at the bottom
+  (#no, date, page + grade, revision + grade, next range).
 - **Menu** (last tab) — Progress (pages memorized / 604, juz, day streak, this week,
-  memorized ranges), Settings (reciter, hidden-ayah style, pages a day, language: English ·
-  Français · العربية — Arabic switches the UI to right-to-left), credits.
+  memorized ranges), **Memorized pages** (edit your ranges: from/to fields, add a range,
+  remove one — the wheel, Progress and the new page all follow them), Settings (reciter,
+  hidden-ayah style, pages a day, language: English · Français · العربية — Arabic switches
+  the UI to right-to-left), credits.
+- **First run** — a small Welcome sheet asks for the memorized pages (From → To) and the
+  pages-a-day pace; Skip leaves things as they are. Everything stays editable in Menu →
+  Memorized pages.
 
 Pages 582–584 are embedded so the app starts offline-ish; any other page is fetched on
 demand automatically. Page fonts, extra pages and audio need an internet connection.
