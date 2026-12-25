@@ -21,20 +21,21 @@ works; progress just stays in the browser (localStorage).
 
 ## What's inside (mini version)
 
-- **Memorize** — the real Madinah page (15 lines, per-page mushaf font). Tap an ayah — or
-  its ayah number — to hide or show it. **Show next / Show all / Hide all**. Listen plays the
-  shown ayahs only; the reciter picker and the **↻ ×10** repeat toggle sit on the same row.
-  Hidden ayahs render as Blur or Blank (set in **Menu → Settings**). Page arrows and the
-  page/surah chip sit below the page for thumb reach.
-- **Revision** — today's portion in big (pages + surah names) with a one-tap **Log review**;
-  **Change range or reps** opens From / To / Reps (the surah name under each field opens the
-  114-surah picker). Tap any logged entry to edit or delete it. The **Focus** list shows the
+- **Memorize** — the real Madinah page (15 lines, per-page mushaf font). One row on top:
+  ▶ Listen · reciter selector · **↻ ×10** (repeat the listened list ten times). Tap an ayah —
+  or its ayah number — to hide or show it. Below the page: the page arrows (‹ Page 582 ›),
+  then **Show next / Show all / Hide all**. Hidden ayahs render as Blur or Blank (Menu →
+  Settings). Listen plays the shown ayahs only.
+- **Revision** — the date, then From / To / Reps fields (pre-filled from your last session,
+  freely editable; the surah name under each field opens the 114-surah picker) and
+  **Log review**. Tap any logged entry to edit or delete it. The **Focus** list shows the
   mistakes your teacher underlined; the last 7 days sit below.
-- **Teacher** — the new page is the page open in the student's Memorize tab and is shown as
-  the mushaf: tap a word to flag it temporarily while listening (amber, not saved — told at
-  the end of the page), then pick Good / Average / Needs work. The Revision block shows the
-  revision range with a grade and **✎ Underline revision mistakes** (red line, saved — the
-  student sees it in Memorize and in the Focus list).
+- **Teacher** — **New page** = the page open in the student's Memorize tab, shown as the
+  mushaf: tap a word to flag it temporarily while listening (amber, not saved — told at the
+  end of the page), then pick Good / Average / Needs work. **Revision** shows the revision
+  pages (574 → 581) inline with ‹ › page arrows inside the range: tap a word to underline a
+  mistake (red line, saved — the student sees it in Memorize and in the Focus list), then
+  grade Good / Average / Weak.
 - **Menu** (last tab) — Progress (pages memorized / 604, juz, day streak, this week,
   memorized ranges), Settings (reciter, hidden-ayah style, language — English for now),
   credits.
