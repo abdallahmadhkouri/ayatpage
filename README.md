@@ -21,27 +21,26 @@ works; progress just stays in the browser (localStorage).
 
 ## What's inside (mini version)
 
-- **Memorize** — the real Madinah page (15 lines, per-page mushaf font).
-  Tap an ayah — or its ayah number — to hide or show it. Reveal next / Reveal all / Hide all.
-  Hidden ayahs render as **Blur** (default) or **Blank**; the counter shows `n of m revealed`.
-- **Listen** — plays the revealed ayahs only, ayah by ayah; repeat ×1/×2/×3; 7 reciters
-  (Yasser Ad-Dussary default).
-- **Page & surah navigation** — ‹ › arrows, and a "Go to" sheet with a page number and the
-  full 114-surah index (search by name, number or page).
-- **Revision** — a pre-filled daily review form (from the last session's portion), the
-  **Focus** list of mistakes your teacher underlined, and the last 7 days. The From/To fields
-  show the surah name — tap it to pick from the surah index (or type a page number); every
-  logged entry can be edited or deleted (tap it).
-- **Progress** — pages memorised / 604, juz, day streak, this week, memorised ranges.
-- **Teacher** — weekly session: **New page = the page the student has open in the Memorize
-  tab**, new-page quality (Good / Average / Needs work), a 7-day
-  revision check and a revision grade. Save session advances the memorised range and the
-  review portion. While listening to the revision, **✎ Underline mistakes** opens the
-  revision pages: tap a word to draw a red line under it (tap again to remove, or ✕ in the
-  Focus list). The line stays on the mushaf so the student sees what to work on.
+- **Memorize** — the real Madinah page (15 lines, per-page mushaf font). Tap an ayah — or
+  its ayah number — to hide or show it. **Show next / Show all / Hide all**. Listen plays the
+  shown ayahs only; the reciter picker and the **↻ ×10** repeat toggle sit on the same row.
+  Hidden ayahs render as Blur or Blank (set in **Menu → Settings**). Page arrows and the
+  page/surah chip sit below the page for thumb reach.
+- **Revision** — today's portion in big (pages + surah names) with a one-tap **Log review**;
+  **Change range or reps** opens From / To / Reps (the surah name under each field opens the
+  114-surah picker). Tap any logged entry to edit or delete it. The **Focus** list shows the
+  mistakes your teacher underlined; the last 7 days sit below.
+- **Teacher** — the new page is the page open in the student's Memorize tab and is shown as
+  the mushaf: tap a word to flag it temporarily while listening (amber, not saved — told at
+  the end of the page), then pick Good / Average / Needs work. The Revision block shows the
+  revision range with a grade and **✎ Underline revision mistakes** (red line, saved — the
+  student sees it in Memorize and in the Focus list).
+- **Menu** (last tab) — Progress (pages memorized / 604, juz, day streak, this week,
+  memorized ranges), Settings (reciter, hidden-ayah style, language — English for now),
+  credits.
 
 Pages 582–584 are embedded so the app starts offline-ish; any other page is fetched on
-demand. Page fonts, extra pages and audio need an internet connection.
+demand automatically. Page fonts, extra pages and audio need an internet connection.
 
 ## Data & credits
 
