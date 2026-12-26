@@ -22,27 +22,31 @@ works; progress just stays in the browser (localStorage).
 ## What's inside (mini version)
 
 - **Memorize** — the real Madinah page (15 lines, per-page mushaf font) fills the screen.
-  A **fixed action bar** sits above the bottom tabs: ▶ Listen · ↻ ×10 · Next · All · Hide
-  (the same row in every language). Tap an ayah — or its ayah number — to hide or show it.
+  A **fixed action bar** sits above the bottom tabs: a joined `▶ Listen | ↻ ×10` group, then
+  **Show all · Hide all · Next ayah** (rightmost). Tap an ayah — or its ayah number — to hide
+  or show it; a first-use yellow tip explains it and disappears after the first tap.
   Below the page: the page arrows (‹ = next page, › = previous — the mushaf reads right to
   left) with the surah/page/juz chip. Hidden ayahs render as Blur or Blank (Menu →
   Settings). Listen plays the shown ayahs. Tapping the chip opens the surah picker: tap a
   surah to unfold its **page numbers** and tap the page.
-- **Revision** — the date (editable — log a past day), then the **revision part**: the app
-  cuts the memorized pages into daily parts (3 pages a day by default, see Menu → Settings
-  → Pages a day) and shows **Part i of n** with a small strip; log it and the wheel moves to
-  the next part. When the teacher set a range for next time, the card shows that range
-  ("set by teacher") instead. From / To / Reps stay editable (the picker gives the page
-  numbers). Tap any logged entry to edit (range, reps, date) or delete it. **Focus** lists
-  the teacher's underlined mistakes; the last 7 days sit below.
-- **Teacher** — **New page** = the page open in the student's Memorize tab, shown as the
-  mushaf: tap a word to flag it temporarily while listening (amber, not saved), then pick
-  Good / Average / Needs work **under the page**. **Revision** is the same range as the
-  student's Revision tab (editable there too, same picker), page by page with ‹ › arrows
-  inside it: tap a word to underline a mistake (red, saved — the student sees it in Memorize
-  and in the Focus list), then grade Good / Average / Weak. **Next revision** sets the range
-  the student will get for next time. **History** lists the past sessions at the bottom
-  (#no, date, page + grade, revision + grade, next range).
+- **Revision** — the date (editable — log a past day), then **Today's revision**: the app
+  cuts your memorized pages into daily parts (3 a day by default, Menu → Pages a day) and
+  shows **Part i of n** with a small strip and the line "Your N memorized pages are split
+  into T parts — one part a day." The From/To fields read **Page 562 / Al-Mulk** and open the
+  page picker; the bar button **Mark today's revision done** logs the range (reps are gone —
+  always 1) and moves the wheel to the next part. When the teacher set a range for next
+  time, the card shows that range ("set by teacher") instead. Tap any logged entry to edit
+  (range, date) or delete it. **Focus** lists only the teacher's mistakes inside today's
+  range (empty text otherwise); marks from other pages go to an **Other mistakes** card
+  after the last-7-days list.
+- **Teacher** — **New page evaluation** = the page open in the student's Memorize tab, shown
+  as the mushaf: tap a word to flag it temporarily while listening (amber, not saved), then
+  pick Good / Average / Needs work **under the page**. **Revision evaluation** is the same
+  range as the student's Revision tab (editable there too, same picker), page by page with
+  ‹ › arrows inside it: tap a word to underline a mistake (red, saved — the student sees it
+  in Memorize and in the Focus list), then grade Good / Average / Weak. **Next revision**
+  sets the range the student will get for next time. **History** lists the past sessions at
+  the bottom (#no, date, page + grade, revision + grade, next range).
 - **Menu** (last tab) — **Revision pages** first (the pages you revise — *murajaa*). It
   opens the page selector: a **By surah / By Juz** switch, then a folded list — each row has
   a **tick box** (select the whole surah or juz) and a chevron; tap the row to unfold it and
