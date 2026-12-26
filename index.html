@@ -424,6 +424,8 @@ const TR={
  "Clear":{fr:"Effacer",ar:"مسح"},
  "{n} pages selected":{fr:"{n} pages sélectionnées",ar:"{n} صفحة محددة"},
  "Suggested":{fr:"Suggéré",ar:"مقترح"},
+ "Also selected: {s} — they share a page":{fr:"Aussi sélectionné : {s} — ils partagent une page.",ar:"تم أيضًا اختيار: {s} — يشتركون في نفس الصفحة"},
+ "shared":{fr:"partagée",ar:"مشتركة"},
  "Tap a Juz to see its pages; tick the box to select the whole Juz.":{fr:"Touchez un Juz pour voir ses pages ; cochez la case pour sélectionner le juz entier.",ar:"اضغط على الجزء لعرض صفحاته؛ وضع علامة في المربع لاختيار الجزء كاملًا."},
  "Search juz — number, page…":{fr:"Chercher un juz — numéro, page…",ar:"ابحث عن جزء — الرقم، الصفحة…"},
  "Tap a surah to see its pages; tick the box to select the whole surah.":{fr:"Touchez une sourate pour voir ses pages ; cochez la case pour sélectionner toute la sourate.",ar:"اضغط على السورة لعرض صفحاتها؛ وضع علامة في المربع لاختيار السورة كاملة."},
@@ -1132,11 +1134,23 @@ document.addEventListener('click',e=>{
     save();closeSheet();render();toast(t('Saved ✓'))}
   else if(a==='obSkip'){state.onboarded=true;save();closeSheet()}
   else if(a==='openSelector'){openSelector(el.dataset.mode||'memo')}
-  else if(a==='selMode'){selState.tab=v;selState.open=new Set();renderSelector()}
+  else if(a==='selMode'){selState.tab=v;selState.open=new Set();selState.resetScroll=true;renderSelector()}
   else if(a==='selFold'){const k=el.dataset.k;if(selState.open.has(k))selState.open.delete(k);else selState.open.add(k);renderSelector()}
   else if(a==='selClose'){if(selState&&selState.ctx==='onboard'){selState=null;renderOnboard()}else closeSheet()}
   else if(a==='selAll'){if(selState.set.size>=604)selState.set=new Set();else{const s=new Set();for(let q=1;q<=604;q++)s.add(q);selState.set=s}renderSelector()}
-  else if(a==='selSurah'){const i=+el.dataset.i;const pp=SURAH_PAGES[i];let all=true;for(let q=pp[0];q<=pp[1];q++)if(!selState.set.has(q)){all=false;break}for(let q=pp[0];q<=pp[1];q++){if(all)selState.set.delete(q);else selState.set.add(q)}renderSelector()}
+  else if(a==='selSurah'){
+    const i=+el.dataset.i,pp=SURAH_PAGES[i];
+    const wasFull=j=>{const r=SURAH_PAGES[j];for(let q=r[0];q<=r[1];q++)if(!selState.set.has(q))return false;return true};
+    const before=SURAHS.map((_,j)=>wasFull(j));
+    let all=true;for(let q=pp[0];q<=pp[1];q++)if(!selState.set.has(q)){all=false;break}
+    for(let q=pp[0];q<=pp[1];q++){if(all)selState.set.delete(q);else selState.set.add(q)}
+    if(!all){
+      const extra=[];
+      for(let j=0;j<SURAHS.length;j++){if(j===i)continue;if(!before[j]&&wasFull(j))extra.push(`${LANG==='ar'?SURAHS[j][2]:SURAHS[j][1]} (${j+1})`)}
+      if(extra.length)setTimeout(()=>toast(tf('Also selected: {s} — they share a page',{s:extra.join(' · ')})),50);
+    }
+    renderSelector();
+  }
   else if(a==='selJuz'){const i=+el.dataset.i;const jr=juzRange(i);let all=true;for(let q=jr[0];q<=jr[1];q++)if(!selState.set.has(q)){all=false;break}for(let q=jr[0];q<=jr[1];q++){if(all)selState.set.delete(q);else selState.set.add(q)}renderSelector()}
   else if(a==='selPage'){const q=+el.dataset.v;if(selState.set.has(q))selState.set.delete(q);else selState.set.add(q);renderSelector()}
   else if(a==='selDone'){const rs2=rangesFromPages(selState.set);if(!rs2.length){toast(t('Choose pages'));return}
@@ -1169,7 +1183,7 @@ function pagesFromRanges(rs){const s=new Set();for(const r of rs||[])for(let p=r
 function rangesFromPages(set){const a=[...set].sort((x,y)=>x-y),out=[];let st=null,pr=null;for(const p of a){if(pr===null||p!==pr+1){if(st!==null)out.push([st,pr]);st=p}pr=p}if(st!==null)out.push([st,pr]);return out}
 function openSelector(mode){
   const cur=mode==='memo'?state.student.memorized:(obRanges&&obRanges.length?obRanges:state.student.memorized);
-  selState={ctx:mode,tab:'surah',set:pagesFromRanges(cur),open:new Set()};selQ='';
+  selState={ctx:mode,tab:'surah',set:pagesFromRanges(cur),open:new Set(),scroll:0};selQ='';
   renderSelector();
 }
 function selFilter(){
@@ -1177,6 +1191,10 @@ function selFilter(){
   document.querySelectorAll('#slistsel .sitem').forEach(r=>{r.style.display=(!q||r.dataset.name.includes(q))?'':'none'});
 }
 function renderSelector(){
+  const prev=document.getElementById('slistsel');
+  if(prev&&!selState.resetScroll)selState.scroll=prev.scrollTop;
+  if(selState.resetScroll)selState.scroll=0;
+  selState.resetScroll=false;
   const st=selState,n=st.set.size,rs=rangesFromPages(st.set);
   let list='';
   if(st.tab!=='juz'){
@@ -1185,13 +1203,15 @@ function renderSelector(){
       let cnt=0;for(let q=ps;q<=pe;q++)if(st.set.has(q))cnt++;
       const tot=pe-ps+1,all=cnt===tot,some=cnt>0&&cnt<tot;
       const nm=LANG==='ar'?ar:tr,open=st.open.has('s'+i);
+      let shared=false;
+      for(let j=0;j<SURAHS.length&&!shared;j++){if(j===i)continue;const r2=SURAH_PAGES[j];if(ps>=r2[0]&&pe<=r2[1])shared=true}
       let tiles='';if(open)for(let q=ps;q<=pe;q++)tiles+=`<button class="ptile${st.set.has(q)?' on':''}" data-act="selPage" data-v="${q}">${q}</button>`;
       return `<div class="sitem" data-name="${num} ${esc(tr.toLowerCase())} ${esc(ar)} ${ps} ${pe} juz${juzOf(ps)}">
         <div class="srow" data-act="selFold" data-k="s${i}">
           <button class="schk2${all?' on':some?' part':''}" data-act="selSurah" data-i="${i}">${all?'✓':some?'–':''}</button>
           <span class="snum">${num}</span>
           <span class="sname">${esc(nm)}${LANG==='ar'?'':`<i class="ar">${esc(ar)}</i>`}</span>
-          <span class="smeta">${tf('p.{p}',{p:ps})}${pe>ps?'–'+pe:''}</span>
+          <span class="smeta">${tf('p.{p}',{p:ps})}${pe>ps?'–'+pe:''}${shared?` · ${t('shared')}`:''}</span>
           <span class="sch${open?' open':''}">▾</span>
         </div>
         ${open?`<div class="pgrid">${tiles}</div>`:''}
@@ -1233,6 +1253,7 @@ function renderSelector(){
   el.classList.add('open');
   const inp=document.getElementById('selsearch');if(inp)inp.value=selQ;
   selFilter();
+  const nl=document.getElementById('slistsel');if(nl&&st.scroll)nl.scrollTop=st.scroll;
 }
 function openOnboard(){obRanges=state.student.memorized.map(r=>r.slice());obSize=null;renderOnboard()}
 function renderOnboard(){
