@@ -43,14 +43,17 @@ works; progress just stays in the browser (localStorage).
   and in the Focus list), then grade Good / Average / Weak. **Next revision** sets the range
   the student will get for next time. **History** lists the past sessions at the bottom
   (#no, date, page + grade, revision + grade, next range).
-- **Menu** (last tab) — Progress (pages memorized / 604, juz, day streak, this week,
-  memorized ranges), **Memorized pages** (edit your ranges: from/to fields, add a range,
-  remove one — the wheel, Progress and the new page all follow them), Settings (reciter,
-  hidden-ayah style, pages a day, language: English · Français · العربية — Arabic switches
-  the UI to right-to-left), credits.
-- **First run** — a small Welcome sheet asks for the memorized pages (From → To) and the
-  pages-a-day pace; Skip leaves things as they are. Everything stays editable in Menu →
-  Memorized pages.
+- **Menu** (last tab) — **Revision pages** first (the pages you revise — *murajaa* — with
+  "Choose pages": a selector where you tap surahs, whole juz, single pages or the whole
+  Quran, giving one or several ranges; or edit the from/to fields by hand). Then **Pages a
+  day** (any number 1–60). Then Progress (pages / 604, juz, day streak, this week, ranges),
+  Settings (reciter, hidden-ayah style, language: English · Français · العربية — Arabic
+  switches the UI to right-to-left), credits.
+- **First run** — a Welcome sheet asks what you revise: **Choose pages** opens the same
+  selector (surahs / juz / pages / whole Quran, multiple ranges), then **Pages a day** with
+  suggested 3 · 5 · 7 · 10 (or type any number), then Start. Skip leaves things as they
+  are. The wording makes clear this is your revision (murajaa), not the new page you are
+  memorizing. Everything stays editable in Menu → Revision pages.
 
 Pages 582–584 are embedded so the app starts offline-ish; any other page is fetched on
 demand automatically. Page fonts, extra pages and audio need an internet connection.
