@@ -44,11 +44,12 @@ works; progress just stays in the browser (localStorage).
   the student will get for next time. **History** lists the past sessions at the bottom
   (#no, date, page + grade, revision + grade, next range).
 - **Menu** (last tab) — **Revision pages** first (the pages you revise — *murajaa*). It
-  opens the page selector: every surah is listed with its page numbers as tappable tiles;
-  tap pages to toggle them, tap a surah name (or its checkbox) to select the whole surah,
-  tap a Juz number to select a whole juz, or **Whole Quran**. Selections merge into one or
-  several ranges (`21 pages selected · 2 ranges`). Then **Pages a day** (any number 1–60),
-  then Progress, Settings (reciter, hidden ayahs, language), credits.
+  opens the page selector: a **By surah / By Juz** switch, then a folded list — each row has
+  a **tick box** (select the whole surah or juz) and a chevron; tap the row to unfold it and
+  see its **page numbers as tiles** to pick single pages. **Whole Quran** selects all, and
+  selections merge into one or several ranges (`21 pages selected · 2 ranges`). Then **Pages
+  a day** (any number 1–60), then Progress, Settings (reciter, hidden ayahs, language),
+  credits.
 - **First run** — a Welcome sheet asks what you revise: **Choose pages** opens the page
   selector described above, then **Pages a day** with suggested 3 · 5 · 7 · 10 (or type any
   number), then Start. Skip leaves things as they are. The wording makes clear this is your
