@@ -1130,32 +1130,20 @@ document.addEventListener('click',e=>{
   else if(a==='obSave'){const szEl=document.getElementById('obsize');const sz=Math.max(1,Math.min(60,parseInt((szEl&&szEl.value)||obSize||3,10)||3));
     const rs=(obRanges&&obRanges.length)?obRanges:state.student.memorized;
     if(!rs||!rs.length){toast(t('Choose pages'));return}
-    state.student.memorized=rs.map(r=>r.slice());state.plan.size=sz;state.ui.wheelI=0;state.ui.revDraft=null;state.onboarded=true;obRanges=null;obSize=null;
+    state.student.memorized=rs.map(r=>r.slice());state.ui.memoTicks=null;state.plan.size=sz;state.ui.wheelI=0;state.ui.revDraft=null;state.onboarded=true;obRanges=null;obSize=null;
     save();closeSheet();render();toast(t('Saved ✓'))}
   else if(a==='obSkip'){state.onboarded=true;save();closeSheet()}
   else if(a==='openSelector'){openSelector(el.dataset.mode||'memo')}
   else if(a==='selMode'){selState.tab=v;selState.open=new Set();selState.resetScroll=true;renderSelector()}
   else if(a==='selFold'){const k=el.dataset.k;if(selState.open.has(k))selState.open.delete(k);else selState.open.add(k);renderSelector()}
   else if(a==='selClose'){if(selState&&selState.ctx==='onboard'){selState=null;renderOnboard()}else closeSheet()}
-  else if(a==='selAll'){if(selState.set.size>=604)selState.set=new Set();else{const s=new Set();for(let q=1;q<=604;q++)s.add(q);selState.set=s}renderSelector()}
-  else if(a==='selSurah'){
-    const i=+el.dataset.i,pp=SURAH_PAGES[i];
-    const wasFull=j=>{const r=SURAH_PAGES[j];for(let q=r[0];q<=r[1];q++)if(!selState.set.has(q))return false;return true};
-    const before=SURAHS.map((_,j)=>wasFull(j));
-    let all=true;for(let q=pp[0];q<=pp[1];q++)if(!selState.set.has(q)){all=false;break}
-    for(let q=pp[0];q<=pp[1];q++){if(all)selState.set.delete(q);else selState.set.add(q)}
-    if(!all){
-      const extra=[];
-      for(let j=0;j<SURAHS.length;j++){if(j===i)continue;if(!before[j]&&wasFull(j))extra.push(`${LANG==='ar'?SURAHS[j][2]:SURAHS[j][1]} (${j+1})`)}
-      if(extra.length)setTimeout(()=>toast(tf('Also selected: {s} — they share a page',{s:extra.join(' · ')})),50);
-    }
-    renderSelector();
-  }
-  else if(a==='selJuz'){const i=+el.dataset.i;const jr=juzRange(i);let all=true;for(let q=jr[0];q<=jr[1];q++)if(!selState.set.has(q)){all=false;break}for(let q=jr[0];q<=jr[1];q++){if(all)selState.set.delete(q);else selState.set.add(q)}renderSelector()}
-  else if(a==='selPage'){const q=+el.dataset.v;if(selState.set.has(q))selState.set.delete(q);else selState.set.add(q);renderSelector()}
-  else if(a==='selDone'){const rs2=rangesFromPages(selState.set);if(!rs2.length){toast(t('Choose pages'));return}
-    const mode=selState.ctx;selState=null;
-    if(mode==='memo'){state.student.memorized=rs2;state.ui.wheelI=0;state.ui.revDraft=null;save();closeSheet();render()}
+  else if(a==='selAll'){if(selUnion().size>=604){selState.sur=new Set();selState.pgs=new Set()}else{const al=new Set();for(let q=1;q<=604;q++)al.add(q);const c=canonSel(al);selState.sur=c.sur;selState.pgs=c.pgs}renderSelector()}
+  else if(a==='selSurah'){const i=+el.dataset.i,r=SURAH_PAGES[i];let pc=0;for(let q=r[0];q<=r[1];q++)if(selState.pgs.has(q))pc++;const on=selState.sur.has(i)||pc===r[1]-r[0]+1;if(on)selState.sur.delete(i);else selState.sur.add(i);for(let q=r[0];q<=r[1];q++)selState.pgs.delete(q);renderSelector()}
+  else if(a==='selJuz'){const i=+el.dataset.i,jr=juzRange(i);let all=true;for(let q=jr[0];q<=jr[1];q++)if(!selUnion().has(q)){all=false;break}if(all){for(let q=jr[0];q<=jr[1];q++)if(selUnion().has(q))selRemovePage(q)}else{for(let q=jr[0];q<=jr[1];q++)selState.pgs.add(q)}renderSelector()}
+  else if(a==='selPage'){const q=+el.dataset.v;if(selUnion().has(q))selRemovePage(q);else selState.pgs.add(q);renderSelector()}
+  else if(a==='selDone'){const rs2=rangesFromPages(selUnion());if(!rs2.length){toast(t('Choose pages'));return}
+    const mode=selState.ctx,ticks=[...selState.sur];selState=null;
+    if(mode==='memo'){state.ui.memoTicks=ticks;state.student.memorized=rs2;state.ui.wheelI=0;state.ui.revDraft=null;save();closeSheet();render()}
     else{obRanges=rs2;renderOnboard()}}
   else if(a==='pickSurah'){const box=el.parentElement.querySelector('.spages');const was=!box.hasAttribute('hidden');document.querySelectorAll('#slist .spages').forEach(s=>s.setAttribute('hidden',''));document.querySelectorAll('#slist .srow').forEach(r=>r.classList.remove('open'));if(!was){box.removeAttribute('hidden');el.classList.add('open')}}
   else if(a==='openRev'){openRevSheet(el.dataset.id)}
@@ -1181,9 +1169,31 @@ let selState=null,selQ='',obRanges=null,obSize=null;
 function juzRange(i){return [JUZ_STARTS[i],i+1<JUZ_STARTS.length?JUZ_STARTS[i+1]-1:604]}
 function pagesFromRanges(rs){const s=new Set();for(const r of rs||[])for(let p=r[0];p<=r[1];p++)s.add(p);return s}
 function rangesFromPages(set){const a=[...set].sort((x,y)=>x-y),out=[];let st=null,pr=null;for(const p of a){if(pr===null||p!==pr+1){if(st!==null)out.push([st,pr]);st=p}pr=p}if(st!==null)out.push([st,pr]);return out}
+function canonSel(ps){
+  const sur=new Set(),lastOf={};
+  if(ps.size>=604){for(let i=0;i<SURAHS.length;i++)if(SURAH_PAGES[i])sur.add(i);return {sur,pgs:new Set()}}
+  for(let i=0;i<SURAHS.length;i++){const r=SURAH_PAGES[i];if(r)lastOf[r[0]+'-'+r[1]]=i}
+  for(let i=0;i<SURAHS.length;i++){
+    const r=SURAH_PAGES[i];if(!r)continue;
+    let full=true;for(let q=r[0];q<=r[1];q++)if(!ps.has(q)){full=false;break}
+    if(full&&lastOf[r[0]+'-'+r[1]]===i)sur.add(i);
+  }
+  const used=new Set();
+  for(const i of sur){const r=SURAH_PAGES[i];for(let q=r[0];q<=r[1];q++)used.add(q)}
+  const pgs=new Set();for(const p of ps)if(!used.has(p))pgs.add(p);
+  return {sur,pgs};
+}
+function selUnion(st){st=st||selState;const s=new Set(st.pgs);for(const i of st.sur){const r=SURAH_PAGES[i];if(r)for(let q=r[0];q<=r[1];q++)s.add(q)}return s}
+function selRemovePage(p){
+  const st=selState,before=selUnion();
+  st.pgs.delete(p);
+  for(const i of [...st.sur]){const r=SURAH_PAGES[i];if(r&&p>=r[0]&&p<=r[1])st.sur.delete(i)}
+  for(const q of before){if(q===p)continue;let cov=false;for(const i of st.sur){const r=SURAH_PAGES[i];if(r&&q>=r[0]&&q<=r[1]){cov=true;break}}if(!cov)st.pgs.add(q)}
+}
 function openSelector(mode){
   const cur=mode==='memo'?state.student.memorized:(obRanges&&obRanges.length?obRanges:state.student.memorized);
-  selState={ctx:mode,tab:'surah',set:pagesFromRanges(cur),open:new Set(),scroll:0};selQ='';
+  const c=canonSel(pagesFromRanges(cur));
+  selState={ctx:mode,tab:'surah',sur:c.sur,pgs:c.pgs,open:new Set(),scroll:0};selQ='';
   renderSelector();
 }
 function selFilter(){
@@ -1195,23 +1205,22 @@ function renderSelector(){
   if(prev&&!selState.resetScroll)selState.scroll=prev.scrollTop;
   if(selState.resetScroll)selState.scroll=0;
   selState.resetScroll=false;
-  const st=selState,n=st.set.size,rs=rangesFromPages(st.set);
+  const st=selState,U=selUnion(st),n=U.size,rs=rangesFromPages(U);
   let list='';
   if(st.tab!=='juz'){
     list=SURAHS.map(([num,tr,ar,ac,sp],i)=>{
       const pp=SURAH_PAGES[i]||[sp,sp],ps=pp[0],pe=pp[1];
-      let cnt=0;for(let q=ps;q<=pe;q++)if(st.set.has(q))cnt++;
-      const tot=pe-ps+1,all=cnt===tot,some=cnt>0&&cnt<tot;
+      let pcnt=0;for(let q=ps;q<=pe;q++)if(st.pgs.has(q))pcnt++;
+      const ticked=st.sur.has(i)||pcnt===pe-ps+1;
+      const dash=!ticked&&pcnt>0;
       const nm=LANG==='ar'?ar:tr,open=st.open.has('s'+i);
-      let shared=false;
-      for(let j=0;j<SURAHS.length&&!shared;j++){if(j===i)continue;const r2=SURAH_PAGES[j];if(ps>=r2[0]&&pe<=r2[1])shared=true}
-      let tiles='';if(open)for(let q=ps;q<=pe;q++)tiles+=`<button class="ptile${st.set.has(q)?' on':''}" data-act="selPage" data-v="${q}">${q}</button>`;
+      let tiles='';if(open)for(let q=ps;q<=pe;q++)tiles+=`<button class="ptile${U.has(q)?' on':''}" data-act="selPage" data-v="${q}">${q}</button>`;
       return `<div class="sitem" data-name="${num} ${esc(tr.toLowerCase())} ${esc(ar)} ${ps} ${pe} juz${juzOf(ps)}">
         <div class="srow" data-act="selFold" data-k="s${i}">
-          <button class="schk2${all?' on':some?' part':''}" data-act="selSurah" data-i="${i}">${all?'✓':some?'–':''}</button>
+          <button class="schk2${ticked?' on':dash?' part':''}" data-act="selSurah" data-i="${i}">${ticked?'✓':dash?'–':''}</button>
           <span class="snum">${num}</span>
           <span class="sname">${esc(nm)}${LANG==='ar'?'':`<i class="ar">${esc(ar)}</i>`}</span>
-          <span class="smeta">${tf('p.{p}',{p:ps})}${pe>ps?'–'+pe:''}${shared?` · ${t('shared')}`:''}</span>
+          <span class="smeta">${tf('p.{p}',{p:ps})}${pe>ps?'–'+pe:''}</span>
           <span class="sch${open?' open':''}">▾</span>
         </div>
         ${open?`<div class="pgrid">${tiles}</div>`:''}
@@ -1219,13 +1228,13 @@ function renderSelector(){
   }else{
     list=JUZ_STARTS.map((s,i)=>{
       const jr=juzRange(i),a=jr[0],b=jr[1];
-      let cnt=0;for(let q=a;q<=b;q++)if(st.set.has(q))cnt++;
-      const tot=b-a+1,all=cnt===tot,some=cnt>0&&cnt<tot;
+      let cnt=0,pcn=0;for(let q=a;q<=b;q++){if(U.has(q))cnt++;if(st.pgs.has(q))pcn++}
+      const all=cnt===b-a+1,dash=!all&&pcn>0;
       const open=st.open.has('j'+i);
-      let tiles='';if(open)for(let q=a;q<=b;q++)tiles+=`<button class="ptile${st.set.has(q)?' on':''}" data-act="selPage" data-v="${q}">${q}</button>`;
+      let tiles='';if(open)for(let q=a;q<=b;q++)tiles+=`<button class="ptile${U.has(q)?' on':''}" data-act="selPage" data-v="${q}">${q}</button>`;
       return `<div class="sitem" data-name="juz ${i+1} الجزء ${i+1} ${a} ${b}">
         <div class="srow" data-act="selFold" data-k="j${i}">
-          <button class="schk2${all?' on':some?' part':''}" data-act="selJuz" data-i="${i}">${all?'✓':some?'–':''}</button>
+          <button class="schk2${all?' on':dash?' part':''}" data-act="selJuz" data-i="${i}">${all?'✓':dash?'–':''}</button>
           <span class="snum">${i+1}</span>
           <span class="sname">${tf('Juz {j}',{j:i+1})}</span>
           <span class="smeta">${tf('p.{p}',{p:a})}${b>a?'–'+b:''}</span>
