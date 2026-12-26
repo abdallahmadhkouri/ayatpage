@@ -38,6 +38,12 @@ main{flex:1;padding:10px 16px 172px}
 .abtn.pri{background:var(--green);color:#fff;border-color:var(--green)}
 .abtn.on{background:var(--green-soft);border-color:#cfe2d5}
 .abtn[disabled]{opacity:.35}
+.abgrp{display:flex;flex:1.75;min-width:0;border-radius:11px;overflow:hidden;border:1.5px solid var(--green)}
+.abgrp .abtn{border:0;border-radius:0;flex:1;padding:9px 2px;background:#fff;color:var(--green)}
+.abgrp .abtn.pri{background:var(--green);color:#fff;flex:1.35}
+.abgrp .abtn.rep{border-inline-start:1.5px solid var(--green)}
+.abgrp .abtn.rep.on{background:var(--green-soft)}
+.card .pagewrap{margin-inline:-14px}
 .selbar{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
 .juzrow{display:flex;gap:8px;align-items:flex-start;margin:6px 0 8px}
 .juzstrip{display:flex;flex-wrap:nowrap;gap:5px;flex:1;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -451,7 +457,7 @@ const TR={
  "Mark today's revision done":{fr:"Valider la révision du jour",ar:"تأكيد مراجعة اليوم"},
  "Today's revision":{fr:"Révision du jour",ar:"مراجعة اليوم"},
  "Your {n} memorized pages are split into {t} parts — one part a day.":{fr:"Vos {n} pages mémorisées sont réparties en {t} parties — une partie par jour.",ar:"صفحاتك المحفوظة ({n}) مقسّمة إلى {t} أجزاء — جزء واحد في اليوم."},
- "Tap any ayah to hide it — recite from memory, then tap Show next.":{fr:"Touchez un verset pour le masquer — récitez de mémoire, puis touchez Afficher le suivant.",ar:"اضغط على الآية لإخفائها — ثم استرجعها من حفظك واضغط «أظهر التالية»."},
+ "Tap any ayah to hide it — recite from memory, then tap Next ayah.":{fr:"Touchez un verset pour le masquer — récitez de mémoire, puis touchez Verset suivant.",ar:"اضغط على الآية لإخفائها — ثم استرجعها من حفظك واضغط «الآية التالية»."},
  "The teacher uses this tab on the student’s phone: listen, tap a word to flag a mistake, then grade and save.":{fr:"L’enseignant utilise cet onglet sur le téléphone de l’élève : il écoute, touche un mot pour signaler une faute, puis note et enregistre.",ar:"يستخدم المعلّم هذا التبويب على هاتف الطالب: يستمع، يضغط على الكلمة لتسجيل الخطأ، ثم يقيّم ويحفظ."},
  "New page evaluation":{fr:"Évaluation de la nouvelle page",ar:"تقييم الصفحة الجديدة"},
  "Revision evaluation":{fr:"Évaluation de la révision",ar:"تقييم المراجعة"},
@@ -460,6 +466,7 @@ const TR={
  "No teacher mistakes in today’s revision pages.":{fr:"Aucune faute de l’enseignant dans les pages de révision du jour.",ar:"لا توجد أخطاء من المعلّم في صفحات مراجعة اليوم."},
  "Tap a surah to open its pages · tick the box for the whole surah · tap pages one by one":{fr:"Touchez une sourate pour ouvrir ses pages · cochez la case pour toute la sourate · touchez les pages une par une",ar:"اضغط على السورة لفتح صفحاتها · ضع علامة في المربع لاختيار السورة كاملة · اضغط على الصفحات واحدة تلو الأخرى"},
  "Tap a Juz to open its pages · tick the box for the whole Juz · tap pages one by one":{fr:"Touchez un Juz pour ouvrir ses pages · cochez la case pour le Juz entier · touchez les pages une par une",ar:"اضغط على الجزء لفتح صفحاته · ضع علامة في المربع لاختيار الجزء كاملًا · اضغط على الصفحات واحدة تلو الأخرى"},
+ "Next ayah":{fr:"Verset suivant",ar:"الآية التالية"},
  "tap a word to underline a mistake":{fr:"touchez un mot pour souligner une erreur",ar:"اضغط على كلمة لتسطير خطأ"}
 };
 function t(s){const r=TR[s];return r&&r[LANG]!==undefined?r[LANG]:s}
@@ -655,11 +662,13 @@ function barHtml(){
     const keys=data?verseKeys(data):[];
     const rev=revealedKeys(state.ui.page);
     const allShown=data?rev.length>=keys.length:true;
-    return `<button id="listenBtn" class="abtn pri" data-act="listen"${rev.length?'':' disabled'}>${P.playing?t('❚❚ Stop'):t('▶ Listen')}</button>
-      <button class="abtn${state.ui.rep10?' on':''}" data-act="rep10" title="${t('Repeat the listened ayahs 10 times')}" aria-label="${t('Repeat 10 times')}"${rev.length?'':' disabled'}>↻ ×10</button>
-      <button class="abtn" data-act="revealNext"${allShown?' disabled':''}>${t('Show next')}</button>
+    return `<div class="abgrp">
+        <button id="listenBtn" class="abtn pri" data-act="listen"${rev.length?'':' disabled'}>${P.playing?t('❚❚ Stop'):t('▶ Listen')}</button>
+        <button class="abtn rep${state.ui.rep10?' on':''}" data-act="rep10" title="${t('Repeat the listened ayahs 10 times')}" aria-label="${t('Repeat 10 times')}"${rev.length?'':' disabled'}>↻ ×10</button>
+      </div>
       <button class="abtn" data-act="revealAll"${allShown?' disabled':''}>${t('Show all')}</button>
-      <button class="abtn" data-act="hideAll"${rev.length?'':' disabled'}>${t('Hide all')}</button>`;
+      <button class="abtn" data-act="hideAll"${rev.length?'':' disabled'}>${t('Hide all')}</button>
+      <button class="abtn" data-act="revealNext"${allShown?' disabled':''}>${t('Next ayah')}</button>`;
   }
   if(state.ui.tab==='revision')return `<button class="abtn pri" data-act="logRevision">${t("Mark today's revision done")}</button>`;
   if(state.ui.tab==='teacher')return `<button class="abtn pri" data-act="saveSession">${t('Save session')}</button>`;
@@ -728,7 +737,7 @@ function viewMemorize(){
   ${nm?`<div class="hintline" style="color:var(--danger);margin-bottom:0">${tf(nm>1?'{n} underlined words — mistakes marked by your teacher':'{n} underlined word — mistakes marked by your teacher',{n:nm})}</div>`:''}
   ${pnavHtml()}
   <div class="hintline" style="margin-top:6px">${t('Tap an ayah to hide or show it · Listen plays the shown ayahs')}</div>
-  ${state.ui.tipHide===false?'':`<div class="tip"><span>${t('Tap any ayah to hide it — recite from memory, then tap Show next.')}</span><button data-act="tipHide" aria-label="${t('Hide')}">✕</button></div>`}`;
+  ${state.ui.tipHide===false?'':`<div class="tip"><span>${t('Tap any ayah to hide it — recite from memory, then tap Next ayah.')}</span><button data-act="tipHide" aria-label="${t('Hide')}">✕</button></div>`}`;
 }
 
 /* ================= REVISION ================= */
@@ -840,8 +849,7 @@ function viewTeacher(){
       <div class="hmain">${tf('Page {p}',{p:x.page})} · ${x.validated?t('validated ✓'):t('needs more work')} · ${gLabel(x.grade)}</div>
       <div class="hsub muted">${tf('Revision {a} → {b} · {g}',{a:x.revFrom,b:x.revTo,g:gLabel(x.revGrade)})}${x.nextFrom?` · ${tf('Next: {a} → {b}',{a:x.nextFrom,b:x.nextTo})}`:''}</div>
     </div>`).join('');
-  return `<div class="muted" style="font-size:12px;line-height:1.45;margin:0 4px 8px">${t('The teacher uses this tab on the student’s phone: listen, tap a word to flag a mistake, then grade and save.')}</div>
-  <div class="card">
+  return `<div class="card">
       <div class="h2">${t('New page evaluation')}</div>
       <div class="np-row"><b>${tf('Page {p}',{p:np})}</b><span>${esc(pageSurahLabel(np))} · ${tf('Juz {j}',{j:juzOf(np)})}</span></div>
       <div class="muted" style="margin:-8px 0 10px;font-size:12px">${npNote}</div>
