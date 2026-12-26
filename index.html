@@ -39,6 +39,18 @@ main{flex:1;padding:10px 16px 172px}
 .abtn.on{background:var(--green-soft);border-color:#cfe2d5}
 .abtn[disabled]{opacity:.35}
 .selbar{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.juzrow{display:flex;gap:8px;align-items:flex-start;margin:6px 0 8px}
+.juzstrip{display:flex;flex-wrap:nowrap;gap:5px;flex:1;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.juzbtn{flex:none}
+.juzbtn{min-width:28px;height:26px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-size:11.5px;font-weight:700;color:var(--muted)}
+#slistsel{min-height:90px}
+.juzbtn.on{background:var(--green-soft);border-color:#cfe2d5;color:var(--green)}
+.pgrid{display:flex;flex-wrap:wrap;gap:6px;padding-block:0 12px;padding-inline:36px 2px}
+.ptile{min-width:44px;height:38px;padding:0 8px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
+.ptile.on{background:var(--green);border-color:var(--green);color:#fff}
+.schk{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--green);flex:none}
+.schk.on{background:var(--green);border-color:var(--green);color:#fff}
+.schk.part{border-color:var(--green)}
 .srow.selall{background:var(--green-soft)}
 .srow.selpart{background:#F1F7F3}
 .pgchip.on{background:var(--green);color:#fff;border-color:var(--green)}
@@ -408,6 +420,9 @@ const TR={
  "Clear":{fr:"Effacer",ar:"مسح"},
  "{n} pages selected":{fr:"{n} pages sélectionnées",ar:"{n} صفحة محددة"},
  "Suggested":{fr:"Suggéré",ar:"مقترح"},
+ "Tap the pages you have memorized — tap a surah name to select the whole surah.":{fr:"Touchez les pages que vous avez mémorisées — touchez le nom d'une sourate pour la sélectionner en entier.",ar:"اضغط على الصفحات التي حفظتها — واضغط اسم السورة لاختيارها كاملة."},
+ "Tap the pages you memorize — tap a surah name for the whole surah, or tap a Juz number for a whole juz.":{fr:"Touchez les pages que vous mémorisez — touchez le nom d'une sourate pour la sélectionner en entier, ou un numéro de Juz pour un juz entier.",ar:"اضغط على الصفحات التي تحفظها — واضغط اسم السورة لاختيارها كاملة، أو رقم الجزء لاختيار جزء كامل."},
+ "{r} ranges":{fr:"{r} plages",ar:"{r} نطاقات"},
  "{n} pages · 1 range":{fr:"{n} pages · 1 plage",ar:"{n} صفحة · نطاق واحد"},
  "Part {i} of {n}":{fr:"Partie {i} sur {n}",ar:"الجزء {i} من {n}"},
  "Revision part":{fr:"Partie de révision",ar:"ورد المراجعة"},
@@ -648,7 +663,6 @@ function view(){
     case 'memorize':return viewMemorize();
     case 'revision':return viewRevision();
     case 'progress':return viewProgress();
-    case 'memo':return viewMemo();
     case 'teacher':return viewTeacher();
   }
 }
@@ -732,29 +746,6 @@ function viewRevision(){
     <div class="card">
       <div class="h2">${t('Last 7 days')}</div>
       ${rows}
-    </div>`;
-}
-
-/* ================= MEMORIZED PAGES ================= */
-function viewMemo(){
-  const s=state.student;
-  const rows=s.memorized.map((r,i)=>`<div class="mrange">
-      <input class="minp" type="number" inputmode="numeric" min="1" max="604" data-mi="${i}" data-k="0" value="${r[0]}">
-      <span class="arr">${LANG==='ar'?'←':'→'}</span>
-      <input class="minp" type="number" inputmode="numeric" min="1" max="604" data-mi="${i}" data-k="1" value="${r[1]}">
-      <button class="mx" data-act="delRange" data-i="${i}" aria-label="${t('Remove')}">✕</button>
-    </div>`).join('');
-  return `<div class="pnav">
-      <button class="navbtn" data-act="backTab">${LANG==='ar'?'›':'‹'}</button>
-      <div class="pnum" dir="auto"><b>${t('Revision pages')}</b><span>${tf('{m} of 604 pages · Juz {j}',{m:memCount(s),j:juzOf(lastMem(s))})}</span></div>
-      <div class="navbtn" style="visibility:hidden">›</div>
-    </div>
-    <div class="card">
-      <div class="h2">${t('Revision ranges')}</div>
-      ${rows}
-      <button class="cta" style="background:var(--green-soft);color:var(--green);border:1.5px solid #cfe2d5" data-act="openSelector" data-mode="memo">${t('Choose pages')}</button>
-      <button class="cta" style="background:#fff;color:var(--green);border:1.5px solid #cfe2d5" data-act="addRange">+ ${t('Add a range')}</button>
-      <div class="note">${t('The pages you revise (murajaa) — not the new page you are learning.')}</div>
     </div>`;
 }
 
@@ -998,7 +989,7 @@ function openMenu(){
   <div class="sheet">
     <div class="grab"></div>
     <h3>${t('Menu')}</h3>
-    <div class="mrow" data-act="openMemo" style="cursor:pointer">
+    <div class="mrow" data-act="openSelector" data-mode="memo" style="cursor:pointer">
       <span><b style="font-size:14px;font-weight:650">${t('Revision pages')}</b></span><b>${m} / 604</b>
     </div>
     <div class="muted" style="font-size:11px;margin:-6px 0 4px">${t('The pages you revise (murajaa) — not the new page you are learning.')}</div>
@@ -1088,10 +1079,6 @@ document.addEventListener('change',e=>{
   if(e.target&&e.target.id==='mreciter'){state.ui.reciter=e.target.value;save();if(P.playing)stopAudio();render();openMenu()}
   if(e.target&&e.target.id==='rdate'){const d=revDraft();d.date=e.target.value||ymd(new Date());state.ui.revDraft=d;save();render()}
   if(e.target&&e.target.id==='wsize'){state.plan.size=Math.max(1,Math.min(60,parseInt(e.target.value,10)||3));state.ui.wheelI=0;state.ui.revDraft=null;save();render();openMenu()}
-  if(e.target&&e.target.classList&&e.target.classList.contains('minp')){
-    const i=parseInt(e.target.dataset.mi,10),k=e.target.dataset.k,m=state.student.memorized[i];
-    if(m){let v=Math.max(1,Math.min(604,parseInt(e.target.value,10)||m[k]));m[k]=v;if(m[0]>m[1]){if(k==='0')m[0]=m[1];else m[1]=m[0]}state.student.memorized.sort((a,b)=>a[0]-b[0]);state.ui.wheelI=0;state.ui.revDraft=null;save();render()}
-  }
 });
 document.addEventListener('input',e=>{
   if(e.target&&e.target.id==='selsearch'){selQ=e.target.value;selFilter()}
@@ -1125,9 +1112,6 @@ document.addEventListener('click',e=>{
   else if(a==='pickFor'){openPicker(el.dataset.t)}
   else if(a==='pickNext'){openPicker(el.dataset.t)}
   else if(a==='clearNext'){state.ui.nextRange=null;save();render()}
-  else if(a==='addRange'){const s=state.student;const last=lastMem(s);if(last>=604){toast('604 ✓');return}s.memorized.push([Math.min(604,last+1),Math.min(604,last+1)]);s.memorized.sort((x,y)=>x[0]-y[0]);state.ui.wheelI=0;state.ui.revDraft=null;save();render()}
-  else if(a==='delRange'){const s=state.student;if(s.memorized.length<=1){toast(t('Keep at least one range'));return}s.memorized.splice(parseInt(el.dataset.i,10),1);state.ui.wheelI=0;state.ui.revDraft=null;save();render()}
-  else if(a==='openMemo'){state.ui.backTab=(state.ui.tab==='memo')?'memorize':state.ui.tab;state.ui.tab='memo';closeSheet();save();render()}
   else if(a==='obChoose'){openSelector('onboard')}
   else if(a==='obchip'){obSize=+el.dataset.v;renderOnboard()}
   else if(a==='obSave'){const szEl=document.getElementById('obsize');const sz=Math.max(1,Math.min(60,parseInt((szEl&&szEl.value)||obSize||3,10)||3));
@@ -1138,11 +1122,9 @@ document.addEventListener('click',e=>{
   else if(a==='obSkip'){state.onboarded=true;save();closeSheet()}
   else if(a==='openSelector'){openSelector(el.dataset.mode||'memo')}
   else if(a==='selClose'){if(selState&&selState.mode==='onboard'){selState=null;renderOnboard()}else closeSheet()}
-  else if(a==='selTab'){selState.tab=v;selState.exp=null;renderSelector()}
   else if(a==='selAll'){if(selState.set.size>=604)selState.set=new Set();else{const s=new Set();for(let q=1;q<=604;q++)s.add(q);selState.set=s}renderSelector()}
   else if(a==='selSurah'){const i=+el.dataset.i;const pp=SURAH_PAGES[i];let all=true;for(let q=pp[0];q<=pp[1];q++)if(!selState.set.has(q)){all=false;break}for(let q=pp[0];q<=pp[1];q++){if(all)selState.set.delete(q);else selState.set.add(q)}renderSelector()}
   else if(a==='selJuz'){const i=+el.dataset.i;const jr=juzRange(i);let all=true;for(let q=jr[0];q<=jr[1];q++)if(!selState.set.has(q)){all=false;break}for(let q=jr[0];q<=jr[1];q++){if(all)selState.set.delete(q);else selState.set.add(q)}renderSelector()}
-  else if(a==='selExpand'){const i=+el.dataset.i;selState.exp=selState.exp===i?null:i;renderSelector()}
   else if(a==='selPage'){const q=+el.dataset.v;if(selState.set.has(q))selState.set.delete(q);else selState.set.add(q);renderSelector()}
   else if(a==='selDone'){const rs2=rangesFromPages(selState.set);if(!rs2.length){toast(t('Choose pages'));return}
     const mode=selState.mode;selState=null;
@@ -1174,7 +1156,7 @@ function pagesFromRanges(rs){const s=new Set();for(const r of rs||[])for(let p=r
 function rangesFromPages(set){const a=[...set].sort((x,y)=>x-y),out=[];let st=null,pr=null;for(const p of a){if(pr===null||p!==pr+1){if(st!==null)out.push([st,pr]);st=p}pr=p}if(st!==null)out.push([st,pr]);return out}
 function openSelector(mode){
   const cur=mode==='memo'?state.student.memorized:(obRanges&&obRanges.length?obRanges:state.student.memorized);
-  selState={mode,set:pagesFromRanges(cur),tab:'surah',exp:null};selQ='';
+  selState={mode,set:pagesFromRanges(cur)};selQ='';
   renderSelector();
 }
 function selFilter(){
@@ -1183,36 +1165,35 @@ function selFilter(){
 }
 function renderSelector(){
   const st=selState,n=st.set.size,rs=rangesFromPages(st.set);
-  const cls=(all,some)=>all?' selall':some?' selpart':'';
-  let list='';
-  if(st.tab==='surah'){
-    list=SURAHS.map(([num,tr,ar,ac,sp],i)=>{
-      const pp=SURAH_PAGES[i]||[sp,sp],ps=pp[0],pe=pp[1];
-      let cnt=0;for(let q=ps;q<=pe;q++)if(st.set.has(q))cnt++;
-      const tot=pe-ps+1,all=cnt===tot,some=cnt>0&&cnt<tot;
-      const nm=LANG==='ar'?ar:tr;
-      let chips='';for(let q=ps;q<=pe;q++)chips+=`<button class="pgchip${st.set.has(q)?' on':''}" data-act="selPage" data-v="${q}">${q}</button>`;
-      return `<div class="sitem" data-name="${num} ${esc(tr.toLowerCase())} ${esc(ar)} ${ps} ${pe} juz${juzOf(ps)}">
-        <div class="srow${cls(all,some)}" data-act="selSurah" data-i="${i}">
-          <span class="snum">${num}</span><span class="sname">${esc(nm)}${LANG==='ar'?'':`<i class="ar">${esc(ar)}</i>`}</span><span class="smeta">${ac} · ${tf('p.{p}',{p:ps})}${pe>ps?'–'+pe:''}</span><span class="sch" data-act="selExpand" data-i="${i}">▾</span></div>
-        <div class="spages" ${st.exp===i?'':'hidden'}>${chips}</div></div>`}).join('');
-  }else{
-    list=JUZ_STARTS.map((s,i)=>{const [a,b]=juzRange(i);let cnt=0;for(let q=a;q<=b;q++)if(st.set.has(q))cnt++;
-      const tot=b-a+1,all=cnt===tot,some=cnt>0&&cnt<tot;
-      return `<div class="sitem" data-name="juz ${i+1} الجزء ${i+1} ${a} ${b}"><div class="srow${cls(all,some)}" data-act="selJuz" data-i="${i}"><span class="snum">${i+1}</span><span class="sname">${tf('Juz {j}',{j:i+1})}</span><span class="smeta">${tf('p.{p}',{p:a})}${b>a?'–'+b:''}</span></div></div>`}).join('');
-  }
+  const juzHtml=JUZ_STARTS.map((s,i)=>{
+    const jr=juzRange(i);let cnt=0;for(let q=jr[0];q<=jr[1];q++)if(st.set.has(q))cnt++;
+    const all=cnt===jr[1]-jr[0]+1;
+    return `<button class="juzbtn${all?' on':''}" data-act="selJuz" data-i="${i}" title="${tf('Juz {j}',{j:i+1})}">${i+1}</button>`}).join('');
+  const list=SURAHS.map(([num,tr,ar,ac,sp],i)=>{
+    const pp=SURAH_PAGES[i]||[sp,sp],ps=pp[0],pe=pp[1];
+    let cnt=0;for(let q=ps;q<=pe;q++)if(st.set.has(q))cnt++;
+    const tot=pe-ps+1,all=cnt===tot,some=cnt>0&&cnt<tot;
+    const nm=LANG==='ar'?ar:tr;
+    let tiles='';for(let q=ps;q<=pe;q++)tiles+=`<button class="ptile${st.set.has(q)?' on':''}" data-act="selPage" data-v="${q}">${q}</button>`;
+    return `<div class="sitem" data-name="${num} ${esc(tr.toLowerCase())} ${esc(ar)} ${ps} ${pe} juz${juzOf(ps)}">
+      <div class="srow${all?' selall':some?' selpart':''}" data-act="selSurah" data-i="${i}">
+        <span class="snum">${num}</span><span class="sname">${esc(nm)}${LANG==='ar'?'':`<i class="ar">${esc(ar)}</i>`}</span><span class="smeta">${tf('p.{p}',{p:ps})}${pe>ps?'–'+pe:''}</span><span class="schk${all?' on':some?' part':''}">${all?'✓':some?'–':''}</span>
+      </div>
+      <div class="pgrid">${tiles}</div>
+    </div>`}).join('');
   const el=document.getElementById('sheet');
   el.innerHTML=`<div class="sheet-bg" data-act="selClose"></div>
   <div class="sheet">
     <div class="grab"></div>
     <h3>${t('Revision pages')}</h3>
-    <div class="muted" style="font-size:12px;margin:0 0 8px">${t('Choose the pages you revise — surahs, juz or single pages.')}</div>
+    <div class="muted" style="font-size:12px;margin:0 0 8px">${t('Tap the pages you memorize — tap a surah name for the whole surah, or tap a Juz number for a whole juz.')}</div>
     <div class="selbar">
-      <button class="pill${n===604?' on2':''}" data-act="selAll">${n===604?t('Clear'):t('Whole Quran')}</button>
-      <div class="seg"><button class="${st.tab==='surah'?'on':''}" data-act="selTab" data-v="surah">${t('Surah')}</button><button class="${st.tab==='juz'?'on':''}" data-act="selTab" data-v="juz">${t('Juz')}</button></div>
-      <b style="font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums">${tf(rs.length===1?'{n} pages · 1 range':'{n} pages · {r} ranges',{n,r:rs.length})}</b>
+      <b style="font-size:13px;font-variant-numeric:tabular-nums">${tf('{n} pages selected',{n})}${rs.length>1?' · '+tf('{r} ranges',{r:rs.length}):''}</b>
+      <span style="flex:1"></span>
+      <button class="pill ghost${n===604?' on':''}" data-act="selAll">${n===604?t('Clear'):t('Whole Quran')}</button>
     </div>
-    <div class="searchbox" style="margin-top:6px"><input id="selsearch" placeholder="${t('Search surah — name, number, page…')}" autocomplete="off"></div>
+    <div class="searchbox" style="margin-top:4px"><input id="selsearch" placeholder="${t('Search surah — name, number, page…')}" autocomplete="off"></div>
+    <div class="juzrow"><span class="muted" style="font-size:11px;font-weight:700">${t('Juz')}</span><div class="juzstrip">${juzHtml}</div></div>
     <div class="slist" id="slistsel">${list}</div>
     <button class="cta" data-act="selDone" style="margin-top:8px">${t('Done')}</button>
   </div>`;
