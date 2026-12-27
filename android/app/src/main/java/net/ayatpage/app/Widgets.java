@@ -5,8 +5,10 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.view.View;
 import android.widget.RemoteViews;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 final class Widgets {
@@ -35,22 +37,69 @@ final class Widgets {
 
             if (memorize) {
                 int mp = o.optInt("memPage", 1);
-                if (mp > 1) rv.setOnClickPendingIntent(R.id.w_btn1, act(c, "goPage", mp - 1, 301));
+                if (mp > 1) rv.setOnClickPendingIntent(R.id.w_btn1, broadcast(c, "goPage", "p", mp - 1, 301));
                 else rv.setOnClickPendingIntent(R.id.w_btn1, open);
                 rv.setFloat(R.id.w_btn1, "setAlpha", mp > 1 ? 1f : 0.3f);
-                if (mp < 604) rv.setOnClickPendingIntent(R.id.w_btn2, act(c, "goPage", mp + 1, 302));
+                if (mp < 604) rv.setOnClickPendingIntent(R.id.w_btn2, broadcast(c, "goPage", "p", mp + 1, 302));
                 else rv.setOnClickPendingIntent(R.id.w_btn2, open);
                 rv.setFloat(R.id.w_btn2, "setAlpha", mp < 604 ? 1f : 0.3f);
+
+                int rp = o.optInt("repPage", 0), rn = o.optInt("repN", 0), rt = o.optInt("repTotal", 30);
+                int vis = rp > 0 ? View.VISIBLE : View.GONE;
+                rv.setViewVisibility(R.id.w_rep, vis);
+                rv.setViewVisibility(R.id.w_prog, vis);
+                rv.setViewVisibility(R.id.w_btn3, vis);
+                rv.setViewVisibility(R.id.w_btn4, vis);
+                if (rp > 0) {
+                    String repTxt = o.optString("repTitle", "Repetition") + " · " + o.optString("pagePre", "Page ")
+                            + rp + " · " + rn + "/" + rt + (rn >= rt ? " ✓" : "");
+                    rv.setTextViewText(R.id.w_rep, repTxt);
+                    rv.setProgressBar(R.id.w_prog, rt > 0 ? rt : 30, rn, false);
+                    if (rn > 0) rv.setOnClickPendingIntent(R.id.w_btn3, broadcast(c, "rep", "delta", -1, 304));
+                    else rv.setOnClickPendingIntent(R.id.w_btn3, open);
+                    rv.setFloat(R.id.w_btn3, "setAlpha", rn > 0 ? 1f : 0.3f);
+                    if (rn < rt) rv.setOnClickPendingIntent(R.id.w_btn4, broadcast(c, "rep", "delta", 1, 305));
+                    else rv.setOnClickPendingIntent(R.id.w_btn4, open);
+                    rv.setFloat(R.id.w_btn4, "setAlpha", rn < rt ? 1f : 0.35f);
+                }
             } else {
+                String ticks = tickText(o);
+                rv.setTextViewText(R.id.w_tickline, ticks);
+                rv.setViewVisibility(R.id.w_tickline, ticks.isEmpty() ? View.GONE : View.VISIBLE);
                 boolean done = o.optBoolean("doneToday", false);
-                int from = o.optInt("revFrom", 0), to = o.optInt("revTo", 0);
-                boolean can = !done && from >= 1 && to <= 604 && from <= to;
-                if (can) rv.setOnClickPendingIntent(R.id.w_btn1, act(c, "logReview", 0, 303));
+                int next = done ? -1 : nextUnticked(o);
+                if (next > 0) rv.setOnClickPendingIntent(R.id.w_btn1, broadcast(c, "tickPage", "p", next, 303));
                 else rv.setOnClickPendingIntent(R.id.w_btn1, open);
-                rv.setFloat(R.id.w_btn1, "setAlpha", can ? 1f : 0.45f);
+                rv.setFloat(R.id.w_btn1, "setAlpha", next > 0 ? 1f : 0.4f);
             }
             mgr.updateAppWidget(id, rv);
         }
+    }
+
+    /** "✓ 565  ○ 566  ○ 567" from revPages / revTicked. */
+    static String tickText(JSONObject o) {
+        JSONArray pages = o.optJSONArray("revPages");
+        if (pages == null || pages.length() == 0) return "";
+        JSONArray ticked = o.optJSONArray("revTicked");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < pages.length(); i++) {
+            int p = pages.optInt(i, 0);
+            boolean tk = ticked != null && WidgetActionReceiver.contains(ticked, p);
+            if (i > 0) sb.append("  ");
+            sb.append(tk ? "✓ " : "○ ").append(p);
+        }
+        return sb.toString();
+    }
+
+    static int nextUnticked(JSONObject o) {
+        JSONArray pages = o.optJSONArray("revPages");
+        if (pages == null) return -1;
+        JSONArray ticked = o.optJSONArray("revTicked");
+        for (int i = 0; i < pages.length(); i++) {
+            int p = pages.optInt(i, 0);
+            if (ticked == null || !WidgetActionReceiver.contains(ticked, p)) return p;
+        }
+        return -1;
     }
 
     private static PendingIntent openApp(Context c, boolean memorize) {
@@ -60,11 +109,11 @@ final class Widgets {
         return PendingIntent.getActivity(c, memorize ? 101 : 102, it, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private static PendingIntent act(Context c, String cmd, int p, int req) {
+    private static PendingIntent broadcast(Context c, String cmd, String key, int value, int req) {
         Intent it = new Intent(c, WidgetActionReceiver.class);
         it.setAction(WidgetActionReceiver.ACTION);
         it.putExtra("cmd", cmd);
-        if (p != 0) it.putExtra("p", p);
+        it.putExtra(key, value);
         return PendingIntent.getBroadcast(c, req, it, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 }

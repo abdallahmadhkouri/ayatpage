@@ -7,7 +7,7 @@ import android.content.Intent;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Receives the widget buttons' PendingIntent broadcasts (goPage / logReview). */
+/** Receives the widget buttons' PendingIntent broadcasts (goPage / tickPage / rep). */
 public class WidgetActionReceiver extends BroadcastReceiver {
     static final String ACTION = "net.ayatpage.app.WIDGET_ACTION";
 
@@ -17,35 +17,58 @@ public class WidgetActionReceiver extends BroadcastReceiver {
         if (cmd == null) return;
         try {
             JSONObject snap = WidgetData.snap(c);
-            if ("logReview".equals(cmd)) {
-                if (snap.optBoolean("doneToday", false)) return;
-                int from = snap.optInt("revFrom", 0), to = snap.optInt("revTo", 0);
-                if (from < 1 || to > 604 || from > to) return;
-                JSONObject nx = snap.optJSONObject("revNext");
-                if (nx != null) {
-                    snap.put("revLine1", nx.optString("line1", snap.optString("revLine1")));
-                    snap.put("revLine2", nx.optString("line2", snap.optString("revLine2")));
-                }
-                snap.put("doneToday", true);
-                snap.put("revNext", JSONObject.NULL);
-                WidgetData.save(c, snap.toString());
-                JSONObject q = new JSONObject();
-                q.put("cmd", "logReview").put("from", from).put("to", to).put("date", snap.optString("revDate", ""));
-                WidgetData.addCommand(c, q.toString());
-                Widgets.refreshAll(c);
-            } else if ("goPage".equals(cmd)) {
+            JSONObject q = new JSONObject();
+            if ("goPage".equals(cmd)) {
                 int p = it.getIntExtra("p", 0);
                 if (p < 1 || p > 604) return;
                 snap.put("memPage", p);
                 snap.put("memLine1", snap.optString("pagePre", "Page ") + p + snap.optString("pageSuf", ""));
                 snap.put("memLine2", pageLabel(snap, p));
-                WidgetData.save(c, snap.toString());
-                JSONObject q = new JSONObject();
                 q.put("cmd", "goPage").put("p", p);
-                WidgetData.addCommand(c, q.toString());
-                Widgets.refreshAll(c);
+            } else if ("tickPage".equals(cmd)) {
+                int p = it.getIntExtra("p", 0);
+                JSONArray pages = snap.optJSONArray("revPages");
+                if (pages == null || !contains(pages, p)) return;
+                if (snap.optBoolean("doneToday", false)) return;
+                JSONArray ticked = snap.optJSONArray("revTicked");
+                if (ticked == null) ticked = new JSONArray();
+                if (contains(ticked, p)) return;
+                ticked.put(p);
+                snap.put("revTicked", ticked);
+                int n = ticked.length(), total = pages.length();
+                if (n >= total) {
+                    JSONObject nx = snap.optJSONObject("revNext");
+                    if (nx != null) {
+                        snap.put("revLine1", nx.optString("line1", snap.optString("revLine1")));
+                        snap.put("revLine2", nx.optString("line2", snap.optString("revLine2")));
+                    }
+                    snap.put("doneToday", true);
+                    snap.put("revNext", JSONObject.NULL);
+                } else {
+                    snap.put("revLine2", snap.optString("revSub", "") + " · " + n + "/" + total);
+                }
+                q.put("cmd", "tickPage").put("p", p);
+            } else if ("rep".equals(cmd)) {
+                int delta = it.getIntExtra("delta", 0);
+                int page = snap.optInt("repPage", 0);
+                if (page < 1 || delta == 0) return;
+                int n = snap.optInt("repN", 0), total = snap.optInt("repTotal", 30);
+                int n2 = Math.max(0, Math.min(total, n + delta));
+                if (n2 == n) return;
+                snap.put("repN", n2);
+                q.put("cmd", "rep").put("delta", delta).put("page", page);
+            } else {
+                return;
             }
+            WidgetData.save(c, snap.toString());
+            WidgetData.addCommand(c, q.toString());
+            Widgets.refreshAll(c);
         } catch (Exception ignored) { }
+    }
+
+    static boolean contains(JSONArray a, int v) {
+        for (int i = 0; i < a.length(); i++) if (a.optInt(i, -1) == v) return true;
+        return false;
     }
 
     /** "<surah name> · Juz <n>" for any page, from the arrays the page sends in the snapshot. */

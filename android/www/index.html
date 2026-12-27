@@ -242,6 +242,12 @@ main{flex:1;padding:10px 16px 172px}
 html[lang="ar"] body{font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif}
 html[dir="rtl"] .linkbtn{display:inline}
 
+.tickrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.tchip{padding:7px 12px;border-radius:11px;border:1.5px solid #cfe2d5;background:#fff;color:var(--ink);font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer}
+.tchip.on{background:var(--green);border-color:var(--green);color:#fff}
+.rdots{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px}
+.rdots i{width:9px;height:9px;border-radius:2px;background:#E7E2D4;display:block}
+.rdots i.on{background:var(--green)}
 /* ---------- dark mode (follows the system) ---------- */
 @media (prefers-color-scheme: dark){
   :root{--bg:#0E1411;--card:#18211C;--ink:#E7EEE9;--muted:#9CB0A5;--line:#2D3D34;--green:#63C297;--green-soft:#1B2E25;--gold:#D3AC5C;--danger:#F0897F}
@@ -280,6 +286,10 @@ html[dir="rtl"] .linkbtn{display:inline}
   .grab{background:#33423A}
   #toast{background:#DCE7DF;color:#0F1B15}
   .pgchip{border-color:#2C4A3C}
+  .tchip{background:#1B2721;border-color:var(--line)}
+  .tchip.on{background:var(--green);border-color:var(--green);color:#08130E}
+  .rdots i{background:#2C3B33}
+  .rdots i.on{background:var(--green)}
   .sch{color:#6E837A}
 }
 </style>
@@ -520,6 +530,12 @@ const TR={
  "No pages yet":{fr:"Aucune page",ar:"لا صفحات بعد"},
  "Your {n} memorized pages — one part a day.":{fr:"Vos {n} pages mémorisées — une partie par jour.",ar:"صفحاتك المحفوظة ({n}) — جزء واحد في اليوم."},
  "Choose your pages":{fr:"Choisissez vos pages",ar:"اختر صفحاتك"},
+ "Repetition":{fr:"Répétition",ar:"التكرار"},
+ "{n} of {c} repetitions":{fr:"{n} sur {c} répétitions",ar:"{n} من {c} تكرارات"},
+ "30 repetitions done ✓":{fr:"30 répétitions terminées ✓",ar:"تمت 30 مرة ✓"},
+ "Tick page {p}":{fr:"Cocher page {p}",ar:"أكمل صفحة {p}"},
+ "Tick each page once you have revised it — the day is logged when every page is ticked.":{fr:"Cochez chaque page après l'avoir révisée — la journée est validée quand toutes les pages sont cochées.",ar:"أكمل كل صفحة بعد مراجعتها — تُسجَّل مراجعة اليوم عند إكمال كل الصفحات."},
+ "Revision logged ✓":{fr:"Révision validée ✓",ar:"تمت المراجعة ✓"},
  "tap a word to underline a mistake":{fr:"touchez un mot pour souligner une erreur",ar:"اضغط على كلمة لتسطير خطأ"}
 };
 function t(s){const r=TR[s];return r&&r[LANG]!==undefined?r[LANG]:s}
@@ -552,6 +568,7 @@ if(!Array.isArray(state.reviews))state.reviews=[];
 if(!state.student||typeof state.student!=='object')state.student={name:'',memorized:[],portion:null};
 if(!Array.isArray(state.student.memorized))state.student.memorized=[];
 if(!('portion' in state.student))state.student.portion=null;
+if(!('repetition' in state.student))state.student.repetition=null;
 if(state.ui.rep10===undefined)state.ui.rep10=false;
 if(!['memorize','revision','progress','teacher'].includes(state.ui.tab))state.ui.tab='memorize';
 if(!state.plan){state.plan={size:5};state.ui.revDraft=null;state.ui.wheelI=0}
@@ -706,7 +723,14 @@ function barHtml(){
       <button class="abtn" data-act="hideAll"${rev.length?'':' disabled'}>${t('Hide all')}</button>
       <button class="abtn" data-act="revealNext"${allShown?' disabled':''}>${t('Next ayah')}</button>`;
   }
-  if(state.ui.tab==='revision')return `<button class="abtn pri" data-act="logRevision">${t("Mark today's revision done")}</button>`;
+  if(state.ui.tab==='revision'){
+    if(!state.student.memorized.length)return '';
+    const st=revTickState();
+    if(reviewsOn(fromYmd(st.dr.date)).length)return `<button class="abtn" disabled>${t('Revision logged ✓')}</button>`;
+    const next=st.pages.find(p=>!st.ticked.includes(p));
+    if(!next)return '';
+    return `<button class="abtn pri" data-act="tickPage" data-p="${next}">${tf('Tick page {p}',{p:next})}</button>`;
+  }
   if(state.ui.tab==='teacher')return `<button class="abtn pri" data-act="saveSession">${t('Save session')}</button>`;
   return '';
 }
@@ -737,8 +761,9 @@ function widgetSnapshot(){
   const doneToday=reviewsOn(sod(new Date())).length>0;
   const sub=custom?(state.ui.revDraft&&state.ui.revDraft.src==='teacher'?t('set by teacher'):t('edited')):tf('Part {i} of {n}',{i:w.i+1,n:w.total});
   const hasMem=state.student.memorized.length>0;
+  const tk=hasMem?revTickState():{pages:[],ticked:[]};
   const revLine1=hasMem?tf('Page {p}',{p:dr.from})+' '+arw()+' '+dr.to:t('Choose your pages');
-  const revLine2=hasMem?sub+(doneToday?' ✓':''):'';
+  const revLine2=hasMem?(doneToday?sub+' ✓':sub+' · '+tk.ticked.length+'/'+Math.max(1,tk.pages.length)):'';
   let revNext=null;
   if(!doneToday&&state.student.memorized.length){
     let l1=revLine1,l2;
@@ -751,8 +776,11 @@ function widgetSnapshot(){
     revNext={line1:l1,line2:l2};
   }
   const pp=t('Page {p}').split('{p}'),jp=t('Juz {j}').split('{j}');
+  const rp=state.student.repetition||null;
   return {lang:LANG,memTitle:t('Memorize'),memLine1:tf('Page {p}',{p:pg}),memLine2:(pageSurahLabel(pg)||'')+' · '+tf('Juz {j}',{j:juzOf(pg)}),memPage:pg,
     revTitle:t("Today's revision"),revLine1,revLine2,revFrom:hasMem?dr.from:0,revTo:hasMem?dr.to:0,revDate:dr.date,doneToday,revNext,
+    revSub:sub,revPages:tk.pages,revTicked:tk.ticked,
+    repTitle:t('Repetition'),repPage:rp?(rp.page|0):0,repN:rp?(rp.n|0):0,repTotal:30,
     pagePre:pp[0]||'',pageSuf:pp[1]||'',juzPre:jp[0]||'',juzSuf:jp[1]||'',
     surahNames:SURAHS.map(s=>LANG==='ar'?s[2]:s[1]),surahFirst:SURAHS.map(s=>s[4]),juzStarts:JUZ_STARTS};
 }
@@ -769,18 +797,15 @@ function widgetApplyPending(){
       if(c.cmd==='goPage'){
         const p=Math.max(1,Math.min(604,parseInt(c.p,10)||1));
         if(state.ui.page!==p){state.ui.page=p;changed=true}
-      } else if(c.cmd==='logReview'){
-        const from=parseInt(c.from,10)||0,to=parseInt(c.to,10)||0;
-        const date=/^\d{4}-\d{2}-\d{2}$/.test(String(c.date||''))?c.date:ymd(new Date());
-        if(from>=1&&to<=604&&from<=to){
-          const dup=state.reviews.some(r=>r.ymd===date&&r.from===from&&r.to===to);
-          if(!dup){
-            const day=fromYmd(date),now=new Date();
-            state.reviews.push({id:'r'+Date.now(),ymd:date,from,to,reps:1,at:new Date(day.getFullYear(),day.getMonth(),day.getDate(),now.getHours(),now.getMinutes()).toISOString()});
-            changed=true;
-          }
-          const w=wheelInfo();
-          if(from===w.from&&to===w.to){state.ui.wheelI=(w.i+1)%w.total;state.ui.revDraft=null;changed=true}
+      } else if(c.cmd==='tickPage'){
+        const p=parseInt(c.p,10)||0;
+        if(p){revTickToggle(p,true);changed=false}
+      } else if(c.cmd==='rep'){
+        const d=parseInt(c.delta,10)|0;
+        const r=state.student.repetition;
+        if(r&&d&&(!c.page||(r.page|0)===parseInt(c.page,10))){
+          const n=Math.max(0,Math.min(30,(r.n|0)+d));
+          if(n!==(r.n|0)){r.n=n;changed=true}
         }
       }
     }
@@ -819,6 +844,30 @@ function pnavHtml(){
       <button class="navbtn" data-act="page" data-d="-1" aria-label="previous">›</button>
     </div>`;
 }
+function repCard(){
+  const r=state.student.repetition;if(!r||!r.page)return '';
+  const tot=30,n=Math.max(0,Math.min(tot,r.n|0));
+  return `<div class="card" style="padding:12px 14px;margin-bottom:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div style="min-width:0">
+        <div class="h2" style="margin:0">${t('Repetition')} · ${tf('Page {p}',{p:r.page})}</div>
+        <div class="muted" style="font-size:11.5px">${n>=tot?tot+' / '+tot+' ✓':tf('{n} of {c} repetitions',{n,c:tot})}</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex:none">
+        ${n>0?`<button class="nbtn" data-act="repDec" aria-label="−">−</button>`:''}
+        <button class="cta" style="margin:0;padding:9px 14px" data-act="repInc"${n>=tot?' disabled':''}>+1</button>
+      </div>
+    </div>
+    <div class="rdots">${Array.from({length:tot},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}</div>
+  </div>`;
+}
+function repAdjust(delta){
+  const r=state.student.repetition;if(!r)return;
+  const tot=30,n=Math.max(0,Math.min(tot,(r.n|0)+delta));
+  if(n===(r.n|0))return;
+  r.n=n;save();render();
+  if(n>=tot&&delta>0)toast(t('30 repetitions done ✓'));
+}
 function viewMemorize(){
   const p=state.ui.page;
   const data=pageData(p);
@@ -831,6 +880,7 @@ function viewMemorize(){
   const rev=revealedKeys(p);
   const allShown=rev.length>=keys.length;
   return `${state.ui.tipHide===false?'':`<div class="tip"><span>${t('Ayahs are hidden — tap one to show it, or tap Next ayah to reveal the next.')}</span><button data-act="tipHide" aria-label="${t('Hide')}">✕</button></div>`}
+  ${repCard()}
   <div class="pagewrap">${renderMushaf(data,p,rev,state.ui.veil,mset)}</div>
   ${nm?`<div class="hintline" style="color:var(--danger);margin-bottom:0">${tf(nm>1?'{n} underlined words — mistakes marked by your teacher':'{n} underlined word — mistakes marked by your teacher',{n:nm})}</div>`:''}
   ${pnavHtml()}
@@ -851,6 +901,24 @@ function revDraft(){
   const w=wheelInfo();
   const d=state.ui.revDraft||{};
   return {from:d.from||w.from,to:d.to||w.to,reps:d.reps||1,date:d.date||ymd(new Date()),src:d.src||null};
+}
+/* per-page ticks: each page of the day's range is ticked once revised; all ticked -> day logged */
+function revTickState(){
+  const dr=revDraft();
+  const pages=[];for(let p=dr.from;p<=dr.to;p++)pages.push(p);
+  let ticked=[];const rt=state.ui.revTicks;
+  if(rt&&rt.ymd===dr.date)ticked=(rt.pages||[]).filter(p=>pages.includes(p));
+  return {dr,pages,ticked};
+}
+function revTickSet(ticked){state.ui.revTicks={ymd:revDraft().date,pages:ticked.slice()}}
+function revTickToggle(p,quiet){
+  const st=revTickState();
+  if(!st.pages.includes(p))return false;
+  if(reviewsOn(fromYmd(st.dr.date)).length)return false;
+  if(st.ticked.includes(p)){revTickSet(st.ticked.filter(x=>x!==p));save();render();return true}
+  const nt=st.ticked.concat([p]);
+  if(st.pages.every(q=>nt.includes(q))){state.ui.revTicks=null;logRevision(quiet);return true}
+  revTickSet(nt);save();render();return true;
 }
 function viewRevision(){
   const s=state.student,T0=sod(new Date());
@@ -890,6 +958,9 @@ function viewRevision(){
         <div class="arr">${LANG==='ar'?'←':'→'}</div>
         <div class="lf"><label>${t('To')}</label><button class="pickfld" data-act="pickFor" data-t="rto"><b>${tf('Page {p}',{p:dr.to})}</b><span>${esc(surahByPage(dr.to)[LANG==='ar'?2:1])}</span></button></div>
       </div>
+      ${(()=>{if(today.length)return '';const st=revTickState();if(!st.pages.length)return '';
+        return `<div class="tickrow">${st.pages.map(p=>`<button class="tchip${st.ticked.includes(p)?' on':''}" data-act="tickPage" data-p="${p}">${st.ticked.includes(p)?'✓ ':''}${tf('Page {p}',{p})}</button>`).join('')}</div>
+        <div class="hintline" style="margin:-2px 0 4px">${t('Tick each page once you have revised it — the day is logged when every page is ticked.')}</div>`})()}
       ${today.length?`<div class="todaylist">${today.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${tf('Page {p}',{p:r.from})} ${arw()} ${tf('Page {p}',{p:r.to})}</b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join('')}</div>`:''}
     </div>
     ${marksCard()}
@@ -1139,7 +1210,7 @@ function revealNext(){
   if(!next){toast(t('All ayahs revealed'));return}
   arr.push(next);state.ui.revealed[p]=arr;save();render();
 }
-function logRevision(){
+function logRevision(quiet){
   const d=revDraft();
   const {from,to}=d;
   if(!(from>=1&&to<=604&&from<=to)){toast(t('Invalid pages'));return}
@@ -1148,7 +1219,7 @@ function logRevision(){
   const w=wheelInfo();
   if(from===w.from&&to===w.to){state.ui.wheelI=(w.i+1)%w.total;state.ui.revDraft=null}
   else state.ui.revDraft={...d,date:ymd(new Date())};
-  save();render();toast(t('Review logged ✓'));
+  save();render();if(!quiet)toast(t('Review logged ✓'));
 }
 function toggleTmpMark(l){if(tmpMarks.has(l))tmpMarks.delete(l);else tmpMarks.add(l);render()}
 function openMenu(){
@@ -1233,7 +1304,7 @@ function saveSession(){
   const nxr=state.ui.nextRange||{};let nf=null,ntq=null;
   if(nxr.from||nxr.to){nf=Math.min(nxr.from||nxr.to,nxr.to||nxr.from);ntq=Math.max(nxr.from||nxr.to,nxr.to||nxr.from)}
   state.sessions.push({id:'x'+Date.now(),no,date:ymd(T0),page:np,grade:tform.newGrade,validated,revFrom:rf,revTo:rt,revGrade:tform.revGrade,nextFrom:nf,nextTo:ntq});
-  if(validated)addMemorized(s,np);
+  if(validated){addMemorized(s,np);s.repetition={page:np,n:0};}
   tform={newGrade:null,revGrade:null};
   tmpMarks.clear();
   state.ui.revDraft=nf?{from:nf,to:ntq,reps:1,date:ymd(new Date()),src:'teacher'}:null;state.ui.revPage=null;state.ui.nextRange=null;
@@ -1317,6 +1388,9 @@ document.addEventListener('click',e=>{
   else if(a==='backTab'){state.ui.tab=state.ui.backTab||'memorize';save();render()}
   else if(a==='closeSheet'){closeSheet()}
   else if(a==='logRevision'){logRevision()}
+  else if(a==='tickPage'){const tp=parseInt(el.dataset.p,10);if(tp)revTickToggle(tp)}
+  else if(a==='repInc'){repAdjust(1)}
+  else if(a==='repDec'){repAdjust(-1)}
   else if(a==='tgrade'){tform[el.dataset.k]=v;render()}
   else if(a==='saveSession'){saveSession()}
   else if(a==='useNewPage'){state.ui.page=Math.min(604,lastMem(state.student)+1);save();render()}
