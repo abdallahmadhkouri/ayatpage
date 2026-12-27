@@ -4,6 +4,17 @@ A mushaf-page hifz companion that runs in the browser — one HTML file, no buil
 
 Live: **https://abdallahmadhkouri.github.io/ayatpage/** · Report a bug: **[open an issue](https://github.com/abdallahmadhkouri/ayatpage/issues/new/choose)**
 
+## Get AyatPage
+
+- **Web — any phone (iPhone too):** open **https://abdallahmadhkouri.github.io/ayatpage/**
+  in the browser. "Add to Home Screen" gives it an icon. Nothing to install.
+- **Android app (adds the Memorize + Revision home-screen widgets):** download
+  **https://github.com/abdallahmadhkouri/ayatpage/releases/latest/download/ayatpage.apk**
+  on the phone and open it (allow "install unknown apps" when the phone asks). The link always
+  serves the newest version — install it over the old one to update, your data stays.
+- Progress lives on the device only (browser/local storage): no account, nothing uploaded.
+  Each person picks their own memorized pages in the Welcome sheet.
+
 Open a page of the Madinah mushaf exactly as it looks in the book. Recite from memory:
 hide the ayahs, reveal what you need one at a time, listen to what you revealed, and keep
 a light log of your daily revision. A simple teacher view grades the new page and the
@@ -26,16 +37,20 @@ works; progress just stays in the browser (localStorage).
   **Show all · Hide all · Next ayah** (rightmost). Tap an ayah — or its ayah number — to hide
   or show it; a first-use yellow tip explains it and disappears after the first tap.
   Below the page: the page arrows (‹ = next page, › = previous — the mushaf reads right to
-  left) with the surah/page/juz chip. Hidden ayahs render as Blur or Blank (Menu →
-  Settings). Listen plays the shown ayahs. Tapping the chip opens the surah picker: tap a
-  surah to unfold its **page numbers** and tap the page.
+  left) with the surah/page/juz chip. A page you have never opened shows only its first ayah —
+  the rest waits hidden (Blur or Blank, Menu → Settings). Listen plays the shown ayahs.
+  Tapping the chip opens the surah picker: tap a surah to unfold its **page numbers** and tap
+  the page. After the teacher validates a new page, a **Repetition** card appears at the top:
+  30 boxes and a +1 button to count your 30 repetitions of that page.
 - **Revision** — the date (editable — log a past day), then **Today's revision**: the app
-  cuts your memorized pages into daily parts (3 a day by default, Menu → Pages a day) and
+  cuts your memorized pages into daily parts (5 a day by default, Menu → Pages a day) and
   shows **Part i of n** with a small strip and the line "Your N memorized pages are split
   into T parts — one part a day." The From/To fields read **Page 562 / Al-Mulk** and open the
-  page picker; the bar button **Mark today's revision done** logs the range (reps are gone —
-  always 1) and moves the wheel to the next part. When the teacher set a range for next
-  time, the card shows that range ("set by teacher") instead. Tap any logged entry to edit
+  page picker. Each page of the part is a tick chip (**Page 565 / Page 566 / …**): tick them
+  one by one as you revise them — when the last page is ticked the day is logged and the
+  wheel moves to the next part. The bottom bar offers **Tick page N** for the next unticked
+  page. When the teacher set a range for next time, the card shows that range ("set by
+  teacher") instead. Tap any logged entry to edit
   (range, date) or delete it. **Focus** lists only the teacher's mistakes inside today's
   range (empty text otherwise); marks from other pages go to an **Other mistakes** card
   after the last-7-days list.
@@ -55,10 +70,10 @@ works; progress just stays in the browser (localStorage).
   a day** (any number 1–60), then Progress, Settings (reciter, hidden ayahs, language),
   credits.
 - **First run** — a Welcome sheet asks what you revise: **Choose pages** opens the page
-  selector described above, then **Pages a day** with suggested 3 · 5 · 7 · 10 (or type any
-  number), then Start. Skip leaves things as they are. The wording makes clear this is your
+  selector described above (nothing is pre-selected), **Pages a day** defaults to 5 and is
+  editable, then Start (needs at least one page). The wording makes clear this is your
   revision (murajaa), not the new page you are memorizing. Everything stays editable in
-  Menu → Revision pages.
+  Menu → Revision pages. Dark mode and the app language follow the phone.
 
 Pages 582–584 are embedded so the app starts offline-ish; any other page is fetched on
 demand automatically. Page fonts, extra pages and audio need an internet connection.
@@ -66,8 +81,15 @@ demand automatically. Page fonts, extra pages and audio need an internet connect
 ## Android app (APK + widgets)
 
 An Android wrapper of the same page lives in [`android/`](android/): same `index.html` (shared HTML),
-plus two home-screen widgets — **Memorize** (page, surah, juz) and **Revision** (today's range and
-part) — both open the app on the matching tab. Build and install notes: `android/README.md`.
+plus two interactive 4×2 home-screen widgets:
+
+- **Memorize** — your new page (surah · juz), `‹ ›` to change the page, and a repetition counter:
+  `−` / `+1` with a 0–30 bar ("No repetition — tap +1 to start" when none is running).
+- **Revision** — today's range and part, with a **chip per page** (`565`, `566`, …): tap a chip to
+  tick that page, tap again to untick. When every page is ticked the day is logged.
+
+Release builds are signed (`v0.2.0` is the first public release — download link above; source and
+build notes: `android/README.md`).
 
 ## Data & credits
 

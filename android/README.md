@@ -37,3 +37,32 @@ adb -s 100.74.192.95:<PORT> install -r app-debug.apk
 
 The debug APK is signed with the Mac's debug key, so `install -r` updates over an existing install
 (same signature) and keeps the app's data.
+
+## Release build (shared APK)
+
+`assembleRelease` signs with the AyatPage **release key** — `ayatpage-release.jks`, alias `ayatpage`.
+The key and its password live **outside the repo**:
+
+| Where | What |
+|---|---|
+| Mac `~/src/ayatpage-signing/ayatpage-release.jks` | the keystore (RSA 2048, valid 10000 days, CN=AyatPage) |
+| Mac `~/src/ayatpage-signing/keystore.properties` | password properties |
+| VPS `~/.hermes/profiles/projects/workspace/ayatpage-signing/` | backup copy of both |
+| `android/keystore.properties` (gitignored) | points `storeFile` at the Mac path; gradle reads it |
+
+```bash
+~/gradle/gradle-8.7/bin/gradle assembleRelease --no-daemon
+# → app/build/outputs/apk/release/app-release.apk  (signed, not debuggable)
+```
+
+**Publish a release** so friends can install/update from one stable link:
+
+```bash
+cp app/build/outputs/apk/release/app-release.apk ayatpage.apk
+gh release create vX.Y.Z ayatpage.apk --repo abdallahmadhkouri/ayatpage --title "AyatPage X.Y.Z (Android)" --notes "..."
+# stable download: https://github.com/abdallahmadhkouri/ayatpage/releases/latest/download/ayatpage.apk
+```
+
+The debug APK (`assembleDebug`) is signed with the Mac debug key and is for local testing only —
+it cannot install over the release build (different signature). Bump `versionCode`/`versionName`
+in `app/build.gradle` before every published release.
