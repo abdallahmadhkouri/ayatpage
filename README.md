@@ -40,7 +40,8 @@ works; progress just stays in the browser (localStorage).
   left) with the surah/page/juz chip. A page you have never opened shows only its first ayah —
   the rest waits hidden (Blur or Blank, Menu → Settings). Listen plays the shown ayahs.
   Tapping the chip opens the surah picker: tap a surah to unfold its **page numbers** and tap
-  the page. After the teacher validates a new page, a **Repetition** card appears at the top:
+  the page — or simply **swipe left/right** on the page to flip pages. **Show all / Hide all**
+  stays in effect as you change page (a fresh page otherwise shows only its first ayah). After the teacher validates a new page, a **Repetition** card appears at the top:
   30 boxes and a +1 button to count your 30 repetitions of that page.
 - **Revision** — the date (editable — log a past day), then **Today's revision**: the app
   cuts your memorized pages into daily parts (5 a day by default, Menu → Pages a day) and
