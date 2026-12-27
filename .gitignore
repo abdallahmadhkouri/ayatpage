@@ -1,0 +1,6 @@
+# Android build outputs
+android/build/
+android/.gradle/
+android/app/build/
+android/local.properties
+android/dist/

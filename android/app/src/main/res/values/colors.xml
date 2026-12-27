@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_bg">#F5F4EF</color>
+    <color name="ink">#1C2A22</color>
+    <color name="green">#2F6B57</color>
+    <color name="gold">#B8892B</color>
+    <color name="muted">#6B7280</color>
+    <color name="card_bg">#FFFDF8</color>
+    <color name="card_line">#E3DED1</color>
+</resources>

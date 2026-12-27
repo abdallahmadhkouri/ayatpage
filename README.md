@@ -63,6 +63,12 @@ works; progress just stays in the browser (localStorage).
 Pages 582–584 are embedded so the app starts offline-ish; any other page is fetched on
 demand automatically. Page fonts, extra pages and audio need an internet connection.
 
+## Android app (APK + widgets)
+
+An Android wrapper of the same page lives in [`android/`](android/): same `index.html` (shared HTML),
+plus two home-screen widgets — **Memorize** (page, surah, juz) and **Revision** (today's range and
+part) — both open the app on the matching tab. Build and install notes: `android/README.md`.
+
 ## Data & credits
 
 - Mushaf page layout + QPC glyphs: [zonetecde/mushaf-layout](https://github.com/zonetecde/mushaf-layout)

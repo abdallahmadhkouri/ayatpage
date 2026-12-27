@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F4EF">
+<title>AyatPage — Memorize</title>
+<style>
+:root{
+  --bg:#F5F4EF; --card:#FFFFFF; --ink:#14231C; --muted:#74827A; --line:#EBE7DC;
+  --green:#16694A; --green-soft:#E7F0EB; --gold:#B98F35; --danger:#B3261E;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select{font:inherit;color:inherit}
+#app{display:flex;justify-content:center}
+.frame{width:100%;max-width:440px;min-height:100vh;display:flex;flex-direction:column;position:relative}
+main{flex:1;padding:10px 16px 172px}
+.title{font-size:28px;font-weight:750;letter-spacing:-.6px;margin:0}
+.sub{color:var(--muted);font-size:13.5px;margin:4px 0 16px}
+.h2{font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(20,35,29,.03)}
+.card .h2{margin-bottom:10px}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;padding:14px;border-radius:15px;background:var(--green);color:#fff;font-weight:700;font-size:15px;margin-top:12px}
+.cta:active{transform:translateY(1px)}
+.pill{padding:9px 14px;border-radius:999px;font-size:13px;font-weight:650;background:var(--green);color:#fff;white-space:nowrap}
+.pill.ghost{background:#fff;color:var(--green);border:1.5px solid #cfe2d5}
+.pill[disabled]{opacity:.35}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* ---- tabs ---- */
+.dock{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.tabs{background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.actionbar{display:flex;gap:6px;padding:8px 10px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.abtn{flex:1;min-width:0;padding:9px 2px;border-radius:11px;border:1.5px solid var(--line);background:#fff;color:var(--green);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abtn.pri{background:var(--green);color:#fff;border-color:var(--green)}
+.abtn.on{background:var(--green-soft);border-color:#cfe2d5}
+.abtn[disabled]{opacity:.35}
+.abgrp{display:flex;flex:1.75;min-width:0;border-radius:11px;overflow:hidden;border:1.5px solid var(--green)}
+.abgrp .abtn{border:0;border-radius:0;flex:1;padding:9px 2px;background:#fff;color:var(--green)}
+.abgrp .abtn.pri{background:var(--green);color:#fff;flex:1.35}
+.abgrp .abtn.rep{border-inline-start:1.5px solid var(--green)}
+.abgrp .abtn.rep.on{background:var(--green-soft)}
+.card .pagewrap{margin-inline:-14px}
+.selbar{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.juzrow{display:flex;gap:8px;align-items:flex-start;margin:6px 0 8px}
+.juzstrip{display:flex;flex-wrap:nowrap;gap:5px;flex:1;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.juzbtn{flex:none}
+.juzbtn{min-width:28px;height:26px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-size:11.5px;font-weight:700;color:var(--muted)}
+#slistsel{min-height:90px}
+.juzbtn.on{background:var(--green-soft);border-color:#cfe2d5;color:var(--green)}
+.pgrid{display:flex;flex-wrap:wrap;gap:6px;padding-block:0 12px;padding-inline:36px 2px}
+.ptile{min-width:44px;height:38px;padding:0 8px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
+.ptile.on{background:var(--green);border-color:var(--green);color:#fff}
+.schk{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--green);flex:none}
+.schk.on{background:var(--green);border-color:var(--green);color:#fff}
+.schk.part{border-color:var(--green)}
+.schk2{width:24px;height:24px;border-radius:7px;border:1.5px solid #cfd6d0;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--green);flex:none}
+.schk2.on{background:var(--green);border-color:var(--green);color:#fff}
+.schk2.part{border-color:var(--green)}
+.sch.open{transform:rotate(180deg)}
+.srow.selall{background:var(--green-soft)}
+.srow.selpart{background:#F1F7F3}
+.pgchip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.pill.on2{background:var(--green-soft);color:var(--green)}
+.tabs-in{display:flex}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;font-size:10.5px;font-weight:650;color:#93a099}
+.tab.on{color:var(--green)}
+.tab .ic{width:23px;height:23px}
+/* ---- page nav ---- */
+.pnav{display:flex;align-items:center;gap:8px;margin-bottom:12px;direction:ltr}
+.navbtn{width:42px;height:42px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:22px;font-weight:600;color:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
+.pnum{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px 10px;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.pnum b{font-size:15px;font-weight:700}
+.pnum span{font-size:11px;color:var(--muted)}
+/* ---- controls ---- */
+.ctl{padding:12px 14px}
+.ctl-row{display:flex;align-items:center;gap:8px}
+.ctl-row + .ctl-row{margin-top:10px}
+.seg{display:flex;background:#EEF0EA;border-radius:999px;padding:3px;flex:none}
+.seg button{padding:6px 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--green);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sel{flex:1;min-width:0;border:1.5px solid var(--line);background:#FBFAF7;border-radius:999px;padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--ink);outline:0}
+/* ---- mushaf page ---- */
+.pagewrap{background:#fff;border:1px solid var(--line);border-radius:18px;padding:9px;margin-bottom:10px;box-shadow:0 1px 2px rgba(20,35,29,.04);container-type:inline-size}
+.mpage{background:#FFFDF6;border-radius:11px;padding:4.6cqw 4.2cqw;border:1px solid #ece4cf;box-shadow:inset 0 0 0 3px #FBF6E8,inset 0 0 0 4px #f0e8d2;direction:rtl;font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic","Scheherazade New",serif;color:#131a16}
+.ln{display:flex;justify-content:space-between;direction:rtl;font-size:4.95cqw;line-height:2.02;padding:0 .15cqw}
+.ln.short{justify-content:center;gap:.55cqw}
+.mpage .w{position:relative;display:inline-block;border-radius:.22em;cursor:pointer}
+.mpage .g{display:none}
+.mpage.qpc .g{display:inline}
+.mpage.qpc .u{display:none}
+.mpage .vn{display:inline-block;cursor:pointer;white-space:nowrap}
+.mpage.veil-blur .w.hid{filter:blur(.17em);opacity:.55}
+.mpage.veil-blank .w.hid{color:transparent!important}
+.mpage .w.playing{background:rgba(22,105,74,.14)}
+.mpage .vn.playing{color:var(--green)}
+.shead{text-align:center;padding:.35cqw 0 .9cqw}
+.shead span{display:inline-block;font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif;font-size:4.4cqw;padding:0 1.2em;border:1.5px solid #d9cfb4;border-radius:999px;background:#FBF6E8;line-height:1.7}
+.bln{text-align:center;font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif;font-size:4.7cqw;padding:.15cqw 0 .5cqw;line-height:1.7}
+.modesw{display:flex;background:#EAE6DA;border-radius:14px;padding:4px;margin-bottom:12px}
+.modesw button{flex:1;padding:10px;border-radius:11px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.modesw button.on{background:#fff;color:var(--green);box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.cnt{font-size:12.5px;color:var(--muted);font-weight:600}
+.cnt b{font-weight:800;color:var(--green);font-size:15px}
+.hintline{font-size:11.5px;color:var(--muted);text-align:center;margin:2px 6px 14px;line-height:1.5}
+.tip{display:flex;gap:8px;align-items:center;background:#F6EFD9;border:1px solid #E8D9A8;color:#5c4a12;border-radius:12px;padding:9px 11px;margin:2px 4px 10px;font-size:12px;line-height:1.4}
+.tip button{flex:none;width:26px;height:26px;border-radius:99px;color:#7a6420;font-size:13px;background:transparent}
+/* ---- revision ---- */
+.portion{font-size:13px;color:var(--muted);margin-bottom:10px}
+.portion b{color:var(--ink);font-size:16px;font-weight:750;font-variant-numeric:tabular-nums;margin-left:4px}
+.logform{display:flex;align-items:flex-end;gap:8px;margin-top:4px}
+.lf{flex:1;min-width:0}
+.lf.narrow{flex:.62}
+.lf label{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px}
+.lf input{width:100%;padding:11px 8px;border:1.5px solid var(--line);border-radius:12px;background:#FBFAF7;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;outline:0}
+.lf input:focus{border-color:var(--green)}
+.arr{font-size:18px;color:var(--gold);padding-bottom:10px}
+.logform.with-surah .arr{padding-bottom:30px}
+.todaylist{margin:8px 0 10px;border-top:1px dashed var(--line);padding-top:8px}
+.rev-entry{display:flex;justify-content:space-between;align-items:baseline;padding:2px 0}
+.rev-entry b{font-size:14.5px;font-variant-numeric:tabular-nums}
+.rev-entry i{font-style:normal;color:var(--green);font-weight:700;font-size:13px}
+.rev-entry span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rev-entry[data-act]{cursor:pointer}
+.rev-entry .ed{color:#b9c0bb;font-size:11px;margin-inline-start:5px;font-style:normal}
+.pgsurah{display:block;max-width:100%;font-size:10.5px;line-height:1.3;color:var(--green);font-weight:650;text-align:center;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.day-row:last-child{border-bottom:0;padding-bottom:2px}
+.day-lbl{width:42px;text-align:center;flex:none}
+.day-lbl b{display:block;font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.day-lbl span{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.day-row.today .day-lbl span{color:var(--green)}
+.empty-lbl{color:#c8c2b3}
+/* ---- progress ---- */
+.hero-num{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums}
+.hero-num span{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0;margin-inline-start:6px}
+.bar{height:9px;border-radius:99px;background:#E3DED1;margin:14px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2f8a63,#16694A)}
+.hero-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center}
+.tile b{display:block;font-size:22px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.tile span{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.range-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.range-row:last-child{border-bottom:0;padding-bottom:0}
+.range-row b{font-variant-numeric:tabular-nums}
+/* ---- teacher ---- */
+.np-row{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.np-row b{font-size:20px;font-weight:750}
+.np-row span{font-size:13px;color:var(--muted)}
+.lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:10px 0 6px}
+.seg3{display:flex;gap:6px}
+.seg3 button{flex:1;padding:11px 4px;border-radius:12px;border:1.5px solid var(--line);background:#FBFAF7;font-size:13px;font-weight:650;color:var(--muted)}
+.seg3 button.on{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.note{margin-top:9px;font-size:12px;color:var(--muted)}
+.dots{display:flex;gap:5px;margin:4px 0 10px}
+.dot{flex:1;text-align:center}
+.dot i{display:block;height:30px;border-radius:9px;background:#EFECE2;border:1px solid var(--line)}
+.dot.on i{background:var(--green);border-color:var(--green)}
+.dot span{display:block;font-size:10px;color:var(--muted);font-weight:700;margin-top:4px}
+.dot.today span{color:var(--green)}
+.center{text-align:center}
+.credit{font-size:10.5px;color:#9aa6a0;text-align:center;margin-top:12px;line-height:1.5}
+/* ---- mistake underlines (teacher) ---- */
+.mini{font-size:12px;color:var(--muted);line-height:1.4}
+.mpage .w.marked::after{content:"";position:absolute;left:-.04em;right:-.04em;bottom:.01em;height:.12em;border-radius:99px;background:var(--danger);opacity:.85}
+.mpage .w.flash{animation:wflash 1.6s ease-out}
+@keyframes wflash{0%,25%{background:rgba(179,38,30,.22)}100%{background:transparent}}
+.mark-row{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer}
+.mark-row + .mark-row{border-top:1px dashed var(--line)}
+.mark-row .mw{font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif;font-size:20px;direction:rtl;text-align:right;flex:0 0 40%;max-width:40%;padding-inline-end:.15em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.mark-row .mr{flex:1;display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.mark-row .mr b{font-size:13px}
+.mark-row .mr span{font-size:11.5px;color:var(--muted)}
+.mark-row .mx{width:36px;height:36px;border-radius:99px;color:var(--muted);font-size:14px;flex:none;display:flex;align-items:center;justify-content:center}
+.mark-row .mx:active{background:#f1eee6}
+/* ---- layout refresh ---- */
+.hero-portion{font-size:34px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
+.hero-surah{font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+.linkbtn{display:block;margin:11px auto 0;font-size:12.5px;font-weight:650;color:var(--green)}
+.pill.ghost.on{background:var(--green);color:#fff;border-color:var(--green)}
+.mpage .w.tmp{background:rgba(185,143,53,.25);border-radius:.22em}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;font-size:14px}
+.mrow + .mrow{border-top:1px solid var(--line)}
+.mhead{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:14px 0 0}
+/* ---- sheet ---- */
+#sheet{position:fixed;inset:0;z-index:50;display:none}
+#sheet.open{display:block}
+.sheet-bg{position:absolute;inset:0;background:rgba(16,26,21,.42)}
+.sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;background:#fff;border-radius:24px 24px 0 0;padding:8px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(0,0,0,.22);max-height:88vh;display:flex;flex-direction:column}
+.grab{width:40px;height:4px;border-radius:99px;background:#DDD7C9;margin:6px auto 14px}
+.sheet h3{margin:0 0 2px;font-size:19px;letter-spacing:-.2px}
+.inp{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:13px;background:#FBFAF7;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;outline:0;text-align:center}
+.inp:focus{border-color:var(--green)}
+.gorow{display:flex;gap:8px;align-items:center}
+.gorow .inp{flex:1}
+.searchbox{margin-top:14px}
+.searchbox input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#FBFAF7;font-size:14px;outline:0}
+.searchbox input:focus{border-color:var(--green)}
+.slist{margin-top:8px;border-top:1px solid var(--line);overflow-y:auto;flex:1;min-height:0;padding-block:0 14px;padding-inline:0 6px;scrollbar-gutter:stable}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.snum{width:26px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.sname{flex:1;font-weight:650;font-size:14px}
+.sname .ar{color:var(--muted);font-weight:500;font-size:15px;margin-inline-start:7px;font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",serif}
+.smeta{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.srow.open{background:#F3F8F5;border-radius:10px}
+.sch{color:#a7b1ab;font-size:11px;flex:none;display:inline-block;transition:transform .15s}
+.srow.open .sch{transform:rotate(180deg)}
+.wrow{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 6px}
+.wseg{display:flex;gap:4px;margin-bottom:12px}
+.wseg i{flex:1;height:6px;border-radius:99px;background:#E3DED1}
+.wseg i.done{background:var(--green)}
+.wseg i.cur{background:var(--gold)}
+.mrange{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.minp{flex:1;min-width:0;padding:9px 8px;border:1.5px solid var(--line);border-radius:10px;background:#FBFAF7;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;outline:0}
+.minp:focus{border-color:var(--green)}
+.mrange .arr{padding:0;font-size:15px}
+.mrange .mx{width:34px;height:34px;border-radius:99px;color:var(--muted);flex:none}
+.nbtn{padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;font-size:12.5px;font-weight:750;color:var(--green);background:#FBFAF7;font-variant-numeric:tabular-nums}
+.hrow{padding:9px 0;border-bottom:1px dashed var(--line)}
+.hrow:last-child{border-bottom:0;padding-bottom:0}
+.hrow.today .hdate{color:var(--green)}
+.hdate{font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.hmain{font-size:13.5px;font-weight:650}
+.hsub{font-size:11.5px}
+.spages{display:flex;flex-wrap:wrap;gap:6px;padding-block:2px 10px;padding-inline:34px 2px}
+.spages[hidden]{display:none}
+.pgchip{min-width:44px;padding:8px 10px;border-radius:11px;background:var(--green-soft);color:var(--green);font-size:13.5px;font-weight:750;font-variant-numeric:tabular-nums;border:1.5px solid #cfe2d5}
+.pgchip:active{transform:translateY(1px)}
+.daterow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.datein{border:1.5px solid var(--line);border-radius:10px;padding:5px 8px;font-size:12.5px;font-weight:650;background:#FBFAF7;color:var(--ink);font-family:inherit}
+/* ---- toast ---- */
+#toast{position:fixed;left:50%;bottom:176px;transform:translateX(-50%) translateY(16px);background:#14231C;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:650;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.pickfld{display:block;width:100%;padding:6px 6px 7px;border:1.5px solid var(--line);border-radius:12px;background:#FBFAF7;text-align:center;line-height:1.15}
+.pickfld b{display:block;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.pickfld span{display:block;font-size:10px;color:var(--green);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[lang="ar"] body{font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif}
+html[dir="rtl"] .linkbtn{display:inline}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet"></div>
+<div id="toast"></div>
+<script>
+/* ============================================================
+   AyatPage — a mushaf-page hifz companion (single-file web app)
+   Hide the ayahs, recite from memory, reveal what you need,
+   listen to what you revealed, log your revision.
+
+   Mushaf layout + QPC glyphs: github.com/zonetecde/mushaf-layout (v2, QPC2)
+     page JSON: mushaf/QPC2/page-NNN.json · fonts: fonts/QPC2/pNNN.woff2 (KFGQPC)
+   Surah index: github.com/risan/quran-json + github.com/Mushaf-Learning/quran-text
+   Audio: everyayah.com per-ayah MP3 (default reciter: Yasser Ad-Dussary)
+   ============================================================ */
+const KEY='ayatpage_v1';
+function deviceKey(){
+  try{
+    const u=new URLSearchParams(location.search).get('s');
+    if(u){const c=(u.replace(/[^a-zA-Z0-9_-]/g,'')||'default').slice(0,24);localStorage.setItem('ayatpage_code',c);return c}
+    let c=localStorage.getItem('ayatpage_code');
+    if(!c){c=Math.random().toString(36).slice(2,8);localStorage.setItem('ayatpage_code',c)}
+    return c;
+  }catch(e){return 'default'}
+}
+const SKEY=deviceKey();
+const API='/api/state?d='+encodeURIComponent(SKEY);
+const LSKEY=KEY+':'+SKEY;
+const PAGES={"582":{"page":582,"lines":[{"line":1,"type":"hdr","text":"سورة النبإ","surah":"078"},{"line":2,"type":"bsm"},{"line":3,"type":"text","vr":"78:1-78:3","words":[{"l":"78:1:1","w":"عَمَّ","q":"ﱁ"},{"l":"78:1:2","w":"يَتَسَآءَلُونَ ١","q":"ﱂ ﱃ"},{"l":"78:2:1","w":"عَنِ","q":"ﱄ"},{"l":"78:2:2","w":"ٱلنَّبَإِ","q":"ﱅ"},{"l":"78:2:3","w":"ٱلْعَظِيمِ ٢","q":"ﱆ ﱇ"},{"l":"78:3:1","w":"ٱلَّذِى","q":"ﱈ"},{"l":"78:3:2","w":"هُمْ","q":"ﱉ"},{"l":"78:3:3","w":"فِيهِ","q":"ﱊ"},{"l":"78:3:4","w":"مُخْتَلِفُونَ ٣","q":"ﱋ ﱌ"}]},{"line":4,"type":"text","vr":"78:4-78:6","words":[{"l":"78:4:1","w":"كَلَّا","q":"ﱍ"},{"l":"78:4:2","w":"سَيَعْلَمُونَ ٤","q":"ﱎ ﱏ"},{"l":"78:5:1","w":"ثُمَّ","q":"ﱐ"},{"l":"78:5:2","w":"كَلَّا","q":"ﱑ"},{"l":"78:5:3","w":"سَيَعْلَمُونَ ٥","q":"ﱒ ﱓ"},{"l":"78:6:1","w":"أَلَمْ","q":"ﱔ"},{"l":"78:6:2","w":"نَجْعَلِ","q":"ﱕ"},{"l":"78:6:3","w":"ٱلْأَرْضَ","q":"ﱖ"},{"l":"78:6:4","w":"مِهَـٰدًۭا ٦","q":"ﱗ ﱘ"}]},{"line":5,"type":"text","vr":"78:7-78:9","words":[{"l":"78:7:1","w":"وَٱلْجِبَالَ","q":"ﱙ"},{"l":"78:7:2","w":"أَوْتَادًۭا ٧","q":"ﱚ ﱛ"},{"l":"78:8:1","w":"وَخَلَقْنَـٰكُمْ","q":"ﱜ"},{"l":"78:8:2","w":"أَزْوَٰجًۭا ٨","q":"ﱝ ﱞ"},{"l":"78:9:1","w":"وَجَعَلْنَا","q":"ﱟ"},{"l":"78:9:2","w":"نَوْمَكُمْ","q":"ﱠ"},{"l":"78:9:3","w":"سُبَاتًۭا","q":"ﱡ"}]},{"line":6,"type":"text","vr":"78:9-78:12","words":[{"l":"78:9:4","w":"٩","q":"ﱢ"},{"l":"78:10:1","w":"وَجَعَلْنَا","q":"ﱣ"},{"l":"78:10:2","w":"ٱلَّيْلَ","q":"ﱤ"},{"l":"78:10:3","w":"لِبَاسًۭا ١٠","q":"ﱥ ﱦ"},{"l":"78:11:1","w":"وَجَعَلْنَا","q":"ﱧ"},{"l":"78:11:2","w":"ٱلنَّهَارَ","q":"ﱨ"},{"l":"78:11:3","w":"مَعَاشًۭا ١١","q":"ﱩ ﱪ"},{"l":"78:12:1","w":"وَبَنَيْنَا","q":"ﱫ"}]},{"line":7,"type":"text","vr":"78:12-78:14","words":[{"l":"78:12:2","w":"فَوْقَكُمْ","q":"ﱬ"},{"l":"78:12:3","w":"سَبْعًۭا","q":"ﱭ"},{"l":"78:12:4","w":"شِدَادًۭا ١٢","q":"ﱮ ﱯ"},{"l":"78:13:1","w":"وَجَعَلْنَا","q":"ﱰ"},{"l":"78:13:2","w":"سِرَاجًۭا","q":"ﱱ"},{"l":"78:13:3","w":"وَهَّاجًۭا ١٣","q":"ﱲ ﱳ"},{"l":"78:14:1","w":"وَأَنزَلْنَا","q":"ﱴ"},{"l":"78:14:2","w":"مِنَ","q":"ﱵ"}]},{"line":8,"type":"text","vr":"78:14-78:16","words":[{"l":"78:14:3","w":"ٱلْمُعْصِرَٰتِ","q":"ﱶ"},{"l":"78:14:4","w":"مَآءًۭ","q":"ﱷ"},{"l":"78:14:5","w":"ثَجَّاجًۭا ١٤","q":"ﱸ ﱹ"},{"l":"78:15:1","w":"لِّنُخْرِجَ","q":"ﱺ"},{"l":"78:15:2","w":"بِهِۦ","q":"ﱻ"},{"l":"78:15:3","w":"حَبًّۭا","q":"ﱼ"},{"l":"78:15:4","w":"وَنَبَاتًۭا ١٥","q":"ﱽ ﱾ"},{"l":"78:16:1","w":"وَجَنَّـٰتٍ","q":"ﱿ"}]},{"line":9,"type":"text","vr":"78:16-78:18","words":[{"l":"78:16:2","w":"أَلْفَافًا ١٦","q":"ﲀ ﲁ"},{"l":"78:17:1","w":"إِنَّ","q":"ﲂ"},{"l":"78:17:2","w":"يَوْمَ","q":"ﲃ"},{"l":"78:17:3","w":"ٱلْفَصْلِ","q":"ﲄ"},{"l":"78:17:4","w":"كَانَ","q":"ﲅ"},{"l":"78:17:5","w":"مِيقَـٰتًۭا ١٧","q":"ﲆ ﲇ"},{"l":"78:18:1","w":"يَوْمَ","q":"ﲈ"},{"l":"78:18:2","w":"يُنفَخُ","q":"ﲉ"},{"l":"78:18:3","w":"فِى","q":"ﲊ"},{"l":"78:18:4","w":"ٱلصُّورِ","q":"ﲋ"}]},{"line":10,"type":"text","vr":"78:18-78:20","words":[{"l":"78:18:5","w":"فَتَأْتُونَ","q":"ﲌ"},{"l":"78:18:6","w":"أَفْوَاجًۭا ١٨","q":"ﲍ ﲎ"},{"l":"78:19:1","w":"وَفُتِحَتِ","q":"ﲏ"},{"l":"78:19:2","w":"ٱلسَّمَآءُ","q":"ﲐ"},{"l":"78:19:3","w":"فَكَانَتْ","q":"ﲑ"},{"l":"78:19:4","w":"أَبْوَٰبًۭا ١٩","q":"ﲒ ﲓ"},{"l":"78:20:1","w":"وَسُيِّرَتِ","q":"ﲔ"}]},{"line":11,"type":"text","vr":"78:20-78:22","words":[{"l":"78:20:2","w":"ٱلْجِبَالُ","q":"ﲕ"},{"l":"78:20:3","w":"فَكَانَتْ","q":"ﲖ"},{"l":"78:20:4","w":"سَرَابًا ٢٠","q":"ﲗ ﲘ"},{"l":"78:21:1","w":"إِنَّ","q":"ﲙ"},{"l":"78:21:2","w":"جَهَنَّمَ","q":"ﲚ"},{"l":"78:21:3","w":"كَانَتْ","q":"ﲛ"},{"l":"78:21:4","w":"مِرْصَادًۭا ٢١","q":"ﲜ ﲝ"},{"l":"78:22:1","w":"لِّلطَّـٰغِينَ","q":"ﲞ"}]},{"line":12,"type":"text","vr":"78:22-78:24","words":[{"l":"78:22:2","w":"مَـَٔابًۭا ٢٢","q":"ﲟ ﲠ"},{"l":"78:23:1","w":"لَّـٰبِثِينَ","q":"ﲡ"},{"l":"78:23:2","w":"فِيهَآ","q":"ﲢ"},{"l":"78:23:3","w":"أَحْقَابًۭا ٢٣","q":"ﲣ ﲤ"},{"l":"78:24:1","w":"لَّا","q":"ﲥ"},{"l":"78:24:2","w":"يَذُوقُونَ","q":"ﲦ"},{"l":"78:24:3","w":"فِيهَا","q":"ﲧ"},{"l":"78:24:4","w":"بَرْدًۭا","q":"ﲨ"},{"l":"78:24:5","w":"وَلَا","q":"ﲩ"},{"l":"78:24:6","w":"شَرَابًا","q":"ﲪ"}]},{"line":13,"type":"text","vr":"78:24-78:27","words":[{"l":"78:24:7","w":"٢٤","q":"ﲫ"},{"l":"78:25:1","w":"إِلَّا","q":"ﲬ"},{"l":"78:25:2","w":"حَمِيمًۭا","q":"ﲭ"},{"l":"78:25:3","w":"وَغَسَّاقًۭا ٢٥","q":"ﲮ ﲯ"},{"l":"78:26:1","w":"جَزَآءًۭ","q":"ﲰ"},{"l":"78:26:2","w":"وِفَاقًا ٢٦","q":"ﲱ ﲲ"},{"l":"78:27:1","w":"إِنَّهُمْ","q":"ﲳ"},{"l":"78:27:2","w":"كَانُوا۟","q":"ﲴ"}]},{"line":14,"type":"text","vr":"78:27-78:29","words":[{"l":"78:27:3","w":"لَا","q":"ﲵ"},{"l":"78:27:4","w":"يَرْجُونَ","q":"ﲶ"},{"l":"78:27:5","w":"حِسَابًۭا ٢٧","q":"ﲷ ﲸ"},{"l":"78:28:1","w":"وَكَذَّبُوا۟","q":"ﲹ"},{"l":"78:28:2","w":"بِـَٔايَـٰتِنَا","q":"ﲺ"},{"l":"78:28:3","w":"كِذَّابًۭا ٢٨","q":"ﲻ ﲼ"},{"l":"78:29:1","w":"وَكُلَّ","q":"ﲽ"},{"l":"78:29:2","w":"شَىْءٍ","q":"ﲾ"}]},{"line":15,"type":"text","vr":"78:29-78:30","words":[{"l":"78:29:3","w":"أَحْصَيْنَـٰهُ","q":"ﲿ"},{"l":"78:29:4","w":"كِتَـٰبًۭا ٢٩","q":"ﳀ ﳁ"},{"l":"78:30:1","w":"فَذُوقُوا۟","q":"ﳂ"},{"l":"78:30:2","w":"فَلَن","q":"ﳃ"},{"l":"78:30:3","w":"نَّزِيدَكُمْ","q":"ﳄ"},{"l":"78:30:4","w":"إِلَّا","q":"ﳅ"},{"l":"78:30:5","w":"عَذَابًا ٣٠","q":"ﳆ ﳇ"}]}]},"583":{"page":583,"lines":[{"line":1,"type":"text","vr":"78:31-78:34","words":[{"l":"78:31:1","w":"إِنَّ","q":"ﱁ"},{"l":"78:31:2","w":"لِلْمُتَّقِينَ","q":"ﱂ"},{"l":"78:31:3","w":"مَفَازًا ٣١","q":"ﱃ ﱄ"},{"l":"78:32:1","w":"حَدَآئِقَ","q":"ﱅ"},{"l":"78:32:2","w":"وَأَعْنَـٰبًۭا ٣٢","q":"ﱆ ﱇ"},{"l":"78:33:1","w":"وَكَوَاعِبَ","q":"ﱈ"},{"l":"78:33:2","w":"أَتْرَابًۭا ٣٣","q":"ﱉ ﱊ"},{"l":"78:34:1","w":"وَكَأْسًۭا","q":"ﱋ"}]},{"line":2,"type":"text","vr":"78:34-78:36","words":[{"l":"78:34:2","w":"دِهَاقًۭا ٣٤","q":"ﱌ ﱍ"},{"l":"78:35:1","w":"لَّا","q":"ﱎ"},{"l":"78:35:2","w":"يَسْمَعُونَ","q":"ﱏ"},{"l":"78:35:3","w":"فِيهَا","q":"ﱐ"},{"l":"78:35:4","w":"لَغْوًۭا","q":"ﱑ"},{"l":"78:35:5","w":"وَلَا","q":"ﱒ"},{"l":"78:35:6","w":"كِذَّٰبًۭا ٣٥","q":"ﱓ ﱔ"},{"l":"78:36:1","w":"جَزَآءًۭ","q":"ﱕ"},{"l":"78:36:2","w":"مِّن","q":"ﱖ"},{"l":"78:36:3","w":"رَّبِّكَ","q":"ﱗ"},{"l":"78:36:4","w":"عَطَآءً","q":"ﱘ"}]},{"line":3,"type":"text","vr":"78:36-78:37","words":[{"l":"78:36:5","w":"حِسَابًۭا ٣٦","q":"ﱙ ﱚ"},{"l":"78:37:1","w":"رَّبِّ","q":"ﱛ"},{"l":"78:37:2","w":"ٱلسَّمَـٰوَٰتِ","q":"ﱜ"},{"l":"78:37:3","w":"وَٱلْأَرْضِ","q":"ﱝ"},{"l":"78:37:4","w":"وَمَا","q":"ﱞ"},{"l":"78:37:5","w":"بَيْنَهُمَا","q":"ﱟ"},{"l":"78:37:6","w":"ٱلرَّحْمَـٰنِ ۖ","q":"ﱠﱡ"},{"l":"78:37:7","w":"لَا","q":"ﱢ"},{"l":"78:37:8","w":"يَمْلِكُونَ","q":"ﱣ"}]},{"line":4,"type":"text","vr":"78:37-78:38","words":[{"l":"78:37:9","w":"مِنْهُ","q":"ﱤ"},{"l":"78:37:10","w":"خِطَابًۭا ٣٧","q":"ﱥ ﱦ"},{"l":"78:38:1","w":"يَوْمَ","q":"ﱧ"},{"l":"78:38:2","w":"يَقُومُ","q":"ﱨ"},{"l":"78:38:3","w":"ٱلرُّوحُ","q":"ﱩ"},{"l":"78:38:4","w":"وَٱلْمَلَـٰٓئِكَةُ","q":"ﱪ"},{"l":"78:38:5","w":"صَفًّۭا ۖ","q":"ﱫﱬ"},{"l":"78:38:6","w":"لَّا","q":"ﱭ"},{"l":"78:38:7","w":"يَتَكَلَّمُونَ","q":"ﱮ"}]},{"line":5,"type":"text","vr":"78:38-78:39","words":[{"l":"78:38:8","w":"إِلَّا","q":"ﱯ"},{"l":"78:38:9","w":"مَنْ","q":"ﱰ"},{"l":"78:38:10","w":"أَذِنَ","q":"ﱱ"},{"l":"78:38:11","w":"لَهُ","q":"ﱲ"},{"l":"78:38:12","w":"ٱلرَّحْمَـٰنُ","q":"ﱳ"},{"l":"78:38:13","w":"وَقَالَ","q":"ﱴ"},{"l":"78:38:14","w":"صَوَابًۭا ٣٨","q":"ﱵ ﱶ"},{"l":"78:39:1","w":"ذَٰلِكَ","q":"ﱷ"},{"l":"78:39:2","w":"ٱلْيَوْمُ","q":"ﱸ"},{"l":"78:39:3","w":"ٱلْحَقُّ ۖ","q":"ﱹﱺ"},{"l":"78:39:4","w":"فَمَن","q":"ﱻ"}]},{"line":6,"type":"text","vr":"78:39-78:40","words":[{"l":"78:39:5","w":"شَآءَ","q":"ﱼ"},{"l":"78:39:6","w":"ٱتَّخَذَ","q":"ﱽ"},{"l":"78:39:7","w":"إِلَىٰ","q":"ﱾ"},{"l":"78:39:8","w":"رَبِّهِۦ","q":"ﱿ"},{"l":"78:39:9","w":"مَـَٔابًا ٣٩","q":"ﲀ ﲁ"},{"l":"78:40:1","w":"إِنَّآ","q":"ﲂ"},{"l":"78:40:2","w":"أَنذَرْنَـٰكُمْ","q":"ﲃ"},{"l":"78:40:3","w":"عَذَابًۭا","q":"ﲄ"},{"l":"78:40:4","w":"قَرِيبًۭا","q":"ﲅ"},{"l":"78:40:5","w":"يَوْمَ","q":"ﲆ"},{"l":"78:40:6","w":"يَنظُرُ","q":"ﲇ"}]},{"line":7,"type":"text","vr":"78:40-78:40","words":[{"l":"78:40:7","w":"ٱلْمَرْءُ","q":"ﲈ"},{"l":"78:40:8","w":"مَا","q":"ﲉ"},{"l":"78:40:9","w":"قَدَّمَتْ","q":"ﲊ"},{"l":"78:40:10","w":"يَدَاهُ","q":"ﲋ"},{"l":"78:40:11","w":"وَيَقُولُ","q":"ﲌ"},{"l":"78:40:12","w":"ٱلْكَافِرُ","q":"ﲍ"},{"l":"78:40:13","w":"يَـٰلَيْتَنِى","q":"ﲎ"},{"l":"78:40:14","w":"كُنتُ","q":"ﲏ"},{"l":"78:40:15","w":"تُرَٰبًۢا ٤٠","q":"ﲐ ﲑ"}]},{"line":8,"type":"hdr","text":"سورة النازعات","surah":"079"},{"line":9,"type":"bsm"},{"line":10,"type":"text","vr":"79:1-79:3","words":[{"l":"79:1:1","w":"وَٱلنَّـٰزِعَـٰتِ","q":"ﲒ"},{"l":"79:1:2","w":"غَرْقًۭا ١","q":"ﲓ ﲔ"},{"l":"79:2:1","w":"وَٱلنَّـٰشِطَـٰتِ","q":"ﲕ"},{"l":"79:2:2","w":"نَشْطًۭا ٢","q":"ﲖ ﲗ"},{"l":"79:3:1","w":"وَٱلسَّـٰبِحَـٰتِ","q":"ﲘ"},{"l":"79:3:2","w":"سَبْحًۭا ٣","q":"ﲙ ﲚ"}]},{"line":11,"type":"text","vr":"79:4-79:6","words":[{"l":"79:4:1","w":"فَٱلسَّـٰبِقَـٰتِ","q":"ﲛ"},{"l":"79:4:2","w":"سَبْقًۭا ٤","q":"ﲜ ﲝ"},{"l":"79:5:1","w":"فَٱلْمُدَبِّرَٰتِ","q":"ﲞ"},{"l":"79:5:2","w":"أَمْرًۭا ٥","q":"ﲟ ﲠ"},{"l":"79:6:1","w":"يَوْمَ","q":"ﲡ"},{"l":"79:6:2","w":"تَرْجُفُ","q":"ﲢ"},{"l":"79:6:3","w":"ٱلرَّاجِفَةُ ٦","q":"ﲣ ﲤ"}]},{"line":12,"type":"text","vr":"79:7-79:9","words":[{"l":"79:7:1","w":"تَتْبَعُهَا","q":"ﲥ"},{"l":"79:7:2","w":"ٱلرَّادِفَةُ ٧","q":"ﲦ ﲧ"},{"l":"79:8:1","w":"قُلُوبٌۭ","q":"ﲨ"},{"l":"79:8:2","w":"يَوْمَئِذٍۢ","q":"ﲩ"},{"l":"79:8:3","w":"وَاجِفَةٌ ٨","q":"ﲪ ﲫ"},{"l":"79:9:1","w":"أَبْصَـٰرُهَا","q":"ﲬ"},{"l":"79:9:2","w":"خَـٰشِعَةٌۭ ٩","q":"ﲭ ﲮ"}]},{"line":13,"type":"text","vr":"79:10-79:12","words":[{"l":"79:10:1","w":"يَقُولُونَ","q":"ﲯ"},{"l":"79:10:2","w":"أَءِنَّا","q":"ﲰ"},{"l":"79:10:3","w":"لَمَرْدُودُونَ","q":"ﲱ"},{"l":"79:10:4","w":"فِى","q":"ﲲ"},{"l":"79:10:5","w":"ٱلْحَافِرَةِ ١٠","q":"ﲳ ﲴ"},{"l":"79:11:1","w":"أَءِذَا","q":"ﲵ"},{"l":"79:11:2","w":"كُنَّا","q":"ﲶ"},{"l":"79:11:3","w":"عِظَـٰمًۭا","q":"ﲷ"},{"l":"79:11:4","w":"نَّخِرَةًۭ ١١","q":"ﲸ ﲹ"},{"l":"79:12:1","w":"قَالُوا۟","q":"ﲺ"}]},{"line":14,"type":"text","vr":"79:12-79:14","words":[{"l":"79:12:2","w":"تِلْكَ","q":"ﲻ"},{"l":"79:12:3","w":"إِذًۭا","q":"ﲼ"},{"l":"79:12:4","w":"كَرَّةٌ","q":"ﲽ"},{"l":"79:12:5","w":"خَاسِرَةٌۭ ١٢","q":"ﲾ ﲿ"},{"l":"79:13:1","w":"فَإِنَّمَا","q":"ﳀ"},{"l":"79:13:2","w":"هِىَ","q":"ﳁ"},{"l":"79:13:3","w":"زَجْرَةٌۭ","q":"ﳂ"},{"l":"79:13:4","w":"وَٰحِدَةٌۭ ١٣","q":"ﳃ ﳄ"},{"l":"79:14:1","w":"فَإِذَا","q":"ﳅ"},{"l":"79:14:2","w":"هُم","q":"ﳆ"},{"l":"79:14:3","w":"بِٱلسَّاهِرَةِ","q":"ﳇ"}]},{"line":15,"type":"text","vr":"79:14-79:16","words":[{"l":"79:14:4","w":"١٤","q":"ﳈ"},{"l":"79:15:1","w":"هَلْ","q":"ﳉ"},{"l":"79:15:2","w":"أَتَىٰكَ","q":"ﳊ"},{"l":"79:15:3","w":"حَدِيثُ","q":"ﳋ"},{"l":"79:15:4","w":"مُوسَىٰٓ ١٥","q":"ﳌ ﳍ"},{"l":"79:16:1","w":"إِذْ","q":"ﳎ"},{"l":"79:16:2","w":"نَادَىٰهُ","q":"ﳏ"},{"l":"79:16:3","w":"رَبُّهُۥ","q":"ﳐ"},{"l":"79:16:4","w":"بِٱلْوَادِ","q":"ﳑ"},{"l":"79:16:5","w":"ٱلْمُقَدَّسِ","q":"ﳒ"},{"l":"79:16:6","w":"طُوًى ١٦","q":"ﳓ ﳔ"}]}]},"584":{"page":584,"lines":[{"line":1,"type":"text","vr":"79:17-79:19","words":[{"l":"79:17:1","w":"ٱذْهَبْ","q":"ﱁ"},{"l":"79:17:2","w":"إِلَىٰ","q":"ﱂ"},{"l":"79:17:3","w":"فِرْعَوْنَ","q":"ﱃ"},{"l":"79:17:4","w":"إِنَّهُۥ","q":"ﱄ"},{"l":"79:17:5","w":"طَغَىٰ ١٧","q":"ﱅ ﱆ"},{"l":"79:18:1","w":"فَقُلْ","q":"ﱇ"},{"l":"79:18:2","w":"هَل","q":"ﱈ"},{"l":"79:18:3","w":"لَّكَ","q":"ﱉ"},{"l":"79:18:4","w":"إِلَىٰٓ","q":"ﱊ"},{"l":"79:18:5","w":"أَن","q":"ﱋ"},{"l":"79:18:6","w":"تَزَكَّىٰ ١٨","q":"ﱌ ﱍ"},{"l":"79:19:1","w":"وَأَهْدِيَكَ","q":"ﱎ"}]},{"line":2,"type":"text","vr":"79:19-79:22","words":[{"l":"79:19:2","w":"إِلَىٰ","q":"ﱏ"},{"l":"79:19:3","w":"رَبِّكَ","q":"ﱐ"},{"l":"79:19:4","w":"فَتَخْشَىٰ ١٩","q":"ﱑ ﱒ"},{"l":"79:20:1","w":"فَأَرَىٰهُ","q":"ﱓ"},{"l":"79:20:2","w":"ٱلْـَٔايَةَ","q":"ﱔ"},{"l":"79:20:3","w":"ٱلْكُبْرَىٰ ٢٠","q":"ﱕ ﱖ"},{"l":"79:21:1","w":"فَكَذَّبَ","q":"ﱗ"},{"l":"79:21:2","w":"وَعَصَىٰ ٢١","q":"ﱘ ﱙ"},{"l":"79:22:1","w":"ثُمَّ","q":"ﱚ"}]},{"line":3,"type":"text","vr":"79:22-79:25","words":[{"l":"79:22:2","w":"أَدْبَرَ","q":"ﱛ"},{"l":"79:22:3","w":"يَسْعَىٰ ٢٢","q":"ﱜ ﱝ"},{"l":"79:23:1","w":"فَحَشَرَ","q":"ﱞ"},{"l":"79:23:2","w":"فَنَادَىٰ ٢٣","q":"ﱟ ﱠ"},{"l":"79:24:1","w":"فَقَالَ","q":"ﱡ"},{"l":"79:24:2","w":"أَنَا۠","q":"ﱢ"},{"l":"79:24:3","w":"رَبُّكُمُ","q":"ﱣ"},{"l":"79:24:4","w":"ٱلْأَعْلَىٰ ٢٤","q":"ﱤ ﱥ"},{"l":"79:25:1","w":"فَأَخَذَهُ","q":"ﱦ"}]},{"line":4,"type":"text","vr":"79:25-79:26","words":[{"l":"79:25:2","w":"ٱللَّهُ","q":"ﱧ"},{"l":"79:25:3","w":"نَكَالَ","q":"ﱨ"},{"l":"79:25:4","w":"ٱلْـَٔاخِرَةِ","q":"ﱩ"},{"l":"79:25:5","w":"وَٱلْأُولَىٰٓ ٢٥","q":"ﱪ ﱫ"},{"l":"79:26:1","w":"إِنَّ","q":"ﱬ"},{"l":"79:26:2","w":"فِى","q":"ﱭ"},{"l":"79:26:3","w":"ذَٰلِكَ","q":"ﱮ"},{"l":"79:26:4","w":"لَعِبْرَةًۭ","q":"ﱯ"},{"l":"79:26:5","w":"لِّمَن","q":"ﱰ"},{"l":"79:26:6","w":"يَخْشَىٰٓ ٢٦","q":"ﱱ ﱲ"}]},{"line":5,"type":"text","vr":"79:27-79:28","words":[{"l":"79:27:1","w":"ءَأَنتُمْ","q":"ﱳ"},{"l":"79:27:2","w":"أَشَدُّ","q":"ﱴ"},{"l":"79:27:3","w":"خَلْقًا","q":"ﱵ"},{"l":"79:27:4","w":"أَمِ","q":"ﱶ"},{"l":"79:27:5","w":"ٱلسَّمَآءُ ۚ","q":"ﱷﱸ"},{"l":"79:27:6","w":"بَنَىٰهَا ٢٧","q":"ﱹ ﱺ"},{"l":"79:28:1","w":"رَفَعَ","q":"ﱻ"},{"l":"79:28:2","w":"سَمْكَهَا","q":"ﱼ"},{"l":"79:28:3","w":"فَسَوَّىٰهَا ٢٨","q":"ﱽ ﱾ"}]},{"line":6,"type":"text","vr":"79:29-79:30","words":[{"l":"79:29:1","w":"وَأَغْطَشَ","q":"ﱿ"},{"l":"79:29:2","w":"لَيْلَهَا","q":"ﲀ"},{"l":"79:29:3","w":"وَأَخْرَجَ","q":"ﲁ"},{"l":"79:29:4","w":"ضُحَىٰهَا ٢٩","q":"ﲂ ﲃ"},{"l":"79:30:1","w":"وَٱلْأَرْضَ","q":"ﲄ"},{"l":"79:30:2","w":"بَعْدَ","q":"ﲅ"},{"l":"79:30:3","w":"ذَٰلِكَ","q":"ﲆ"},{"l":"79:30:4","w":"دَحَىٰهَآ ٣٠","q":"ﲇ ﲈ"}]},{"line":7,"type":"text","vr":"79:31-79:33","words":[{"l":"79:31:1","w":"أَخْرَجَ","q":"ﲉ"},{"l":"79:31:2","w":"مِنْهَا","q":"ﲊ"},{"l":"79:31:3","w":"مَآءَهَا","q":"ﲋ"},{"l":"79:31:4","w":"وَمَرْعَىٰهَا ٣١","q":"ﲌ ﲍ"},{"l":"79:32:1","w":"وَٱلْجِبَالَ","q":"ﲎ"},{"l":"79:32:2","w":"أَرْسَىٰهَا ٣٢","q":"ﲏ ﲐ"},{"l":"79:33:1","w":"مَتَـٰعًۭا","q":"ﲑ"},{"l":"79:33:2","w":"لَّكُمْ","q":"ﲒ"}]},{"line":8,"type":"text","vr":"79:33-79:35","words":[{"l":"79:33:3","w":"وَلِأَنْعَـٰمِكُمْ ٣٣","q":"ﲓ ﲔ"},{"l":"79:34:1","w":"فَإِذَا","q":"ﲕ"},{"l":"79:34:2","w":"جَآءَتِ","q":"ﲖ"},{"l":"79:34:3","w":"ٱلطَّآمَّةُ","q":"ﲗ"},{"l":"79:34:4","w":"ٱلْكُبْرَىٰ ٣٤","q":"ﲘ ﲙ"},{"l":"79:35:1","w":"يَوْمَ","q":"ﲚ"},{"l":"79:35:2","w":"يَتَذَكَّرُ","q":"ﲛ"},{"l":"79:35:3","w":"ٱلْإِنسَـٰنُ","q":"ﲜ"}]},{"line":9,"type":"text","vr":"79:35-79:38","words":[{"l":"79:35:4","w":"مَا","q":"ﲝ"},{"l":"79:35:5","w":"سَعَىٰ ٣٥","q":"ﲞ ﲟ"},{"l":"79:36:1","w":"وَبُرِّزَتِ","q":"ﲠ"},{"l":"79:36:2","w":"ٱلْجَحِيمُ","q":"ﲡ"},{"l":"79:36:3","w":"لِمَن","q":"ﲢ"},{"l":"79:36:4","w":"يَرَىٰ ٣٦","q":"ﲣ ﲤ"},{"l":"79:37:1","w":"فَأَمَّا","q":"ﲥ"},{"l":"79:37:2","w":"مَن","q":"ﲦ"},{"l":"79:37:3","w":"طَغَىٰ ٣٧","q":"ﲧ ﲨ"},{"l":"79:38:1","w":"وَءَاثَرَ","q":"ﲩ"}]},{"line":10,"type":"text","vr":"79:38-79:40","words":[{"l":"79:38:2","w":"ٱلْحَيَوٰةَ","q":"ﲪ"},{"l":"79:38:3","w":"ٱلدُّنْيَا ٣٨","q":"ﲫ ﲬ"},{"l":"79:39:1","w":"فَإِنَّ","q":"ﲭ"},{"l":"79:39:2","w":"ٱلْجَحِيمَ","q":"ﲮ"},{"l":"79:39:3","w":"هِىَ","q":"ﲯ"},{"l":"79:39:4","w":"ٱلْمَأْوَىٰ ٣٩","q":"ﲰ ﲱ"},{"l":"79:40:1","w":"وَأَمَّا","q":"ﲲ"},{"l":"79:40:2","w":"مَنْ","q":"ﲳ"},{"l":"79:40:3","w":"خَافَ","q":"ﲴ"}]},{"line":11,"type":"text","vr":"79:40-79:41","words":[{"l":"79:40:4","w":"مَقَامَ","q":"ﲵ"},{"l":"79:40:5","w":"رَبِّهِۦ","q":"ﲶ"},{"l":"79:40:6","w":"وَنَهَى","q":"ﲷ"},{"l":"79:40:7","w":"ٱلنَّفْسَ","q":"ﲸ"},{"l":"79:40:8","w":"عَنِ","q":"ﲹ"},{"l":"79:40:9","w":"ٱلْهَوَىٰ ٤٠","q":"ﲺ ﲻ"},{"l":"79:41:1","w":"فَإِنَّ","q":"ﲼ"},{"l":"79:41:2","w":"ٱلْجَنَّةَ","q":"ﲽ"},{"l":"79:41:3","w":"هِىَ","q":"ﲾ"},{"l":"79:41:4","w":"ٱلْمَأْوَىٰ","q":"ﲿ"}]},{"line":12,"type":"text","vr":"79:41-79:43","words":[{"l":"79:41:5","w":"٤١","q":"ﳀ"},{"l":"79:42:1","w":"يَسْـَٔلُونَكَ","q":"ﳁ"},{"l":"79:42:2","w":"عَنِ","q":"ﳂ"},{"l":"79:42:3","w":"ٱلسَّاعَةِ","q":"ﳃ"},{"l":"79:42:4","w":"أَيَّانَ","q":"ﳄ"},{"l":"79:42:5","w":"مُرْسَىٰهَا ٤٢","q":"ﳅ ﳆ"},{"l":"79:43:1","w":"فِيمَ","q":"ﳇ"},{"l":"79:43:2","w":"أَنتَ","q":"ﳈ"},{"l":"79:43:3","w":"مِن","q":"ﳉ"}]},{"line":13,"type":"text","vr":"79:43-79:45","words":[{"l":"79:43:4","w":"ذِكْرَىٰهَآ ٤٣","q":"ﳊ ﳋ"},{"l":"79:44:1","w":"إِلَىٰ","q":"ﳌ"},{"l":"79:44:2","w":"رَبِّكَ","q":"ﳍ"},{"l":"79:44:3","w":"مُنتَهَىٰهَآ ٤٤","q":"ﳎ ﳏ"},{"l":"79:45:1","w":"إِنَّمَآ","q":"ﳐ"},{"l":"79:45:2","w":"أَنتَ","q":"ﳑ"},{"l":"79:45:3","w":"مُنذِرُ","q":"ﳒ"},{"l":"79:45:4","w":"مَن","q":"ﳓ"},{"l":"79:45:5","w":"يَخْشَىٰهَا","q":"ﳔ"}]},{"line":14,"type":"text","vr":"79:45-79:46","words":[{"l":"79:45:6","w":"٤٥","q":"ﳕ"},{"l":"79:46:1","w":"كَأَنَّهُمْ","q":"ﳖ"},{"l":"79:46:2","w":"يَوْمَ","q":"ﳗ"},{"l":"79:46:3","w":"يَرَوْنَهَا","q":"ﳘ"},{"l":"79:46:4","w":"لَمْ","q":"ﳙ"},{"l":"79:46:5","w":"يَلْبَثُوٓا۟","q":"ﳚ"},{"l":"79:46:6","w":"إِلَّا","q":"ﳛ"},{"l":"79:46:7","w":"عَشِيَّةً","q":"ﳜ"},{"l":"79:46:8","w":"أَوْ","q":"ﳝ"},{"l":"79:46:9","w":"ضُحَىٰهَا ٤٦","q":"ﳞ ﳟ"}]},{"line":15,"type":"hdr","text":"سورة عبس","surah":"080"}]}};
+const SURAHS=[[1,"Al-Faatiha","الفاتحة",7,1],[2,"Al-Baqara","البقرة",286,2],[3,"Aal-i-Imraan","آل عمران",200,50],[4,"An-Nisaa","النساء",176,77],[5,"Al-Maaida","المائدة",120,106],[6,"Al-An'aam","الأنعام",165,128],[7,"Al-A'raaf","الأعراف",206,151],[8,"Al-Anfaal","الأنفال",75,177],[9,"At-Tawba","التوبة",129,187],[10,"Yunus","يونس",109,208],[11,"Hud","هود",123,221],[12,"Yusuf","يوسف",111,235],[13,"Ar-Ra'd","الرعد",43,249],[14,"Ibrahim","ابراهيم",52,255],[15,"Al-Hijr","الحجر",99,262],[16,"An-Nahl","النحل",128,267],[17,"Al-Israa","الإسراء",111,282],[18,"Al-Kahf","الكهف",110,293],[19,"Maryam","مريم",98,305],[20,"Taa-Haa","طه",135,312],[21,"Al-Anbiyaa","الأنبياء",112,322],[22,"Al-Hajj","الحج",78,332],[23,"Al-Muminoon","المؤمنون",118,342],[24,"An-Noor","النور",64,350],[25,"Al-Furqaan","الفرقان",77,359],[26,"Ash-Shu'araa","الشعراء",227,367],[27,"An-Naml","النمل",93,377],[28,"Al-Qasas","القصص",88,385],[29,"Al-Ankaboot","العنكبوت",69,396],[30,"Ar-Room","الروم",60,404],[31,"Luqman","لقمان",34,411],[32,"As-Sajda","السجدة",30,415],[33,"Al-Ahzaab","الأحزاب",73,418],[34,"Saba","سبإ",54,428],[35,"Faatir","فاطر",45,434],[36,"Yaseen","يس",83,440],[37,"As-Saaffaat","الصافات",182,446],[38,"Saad","ص",88,453],[39,"Az-Zumar","الزمر",75,458],[40,"Al-Ghaafir","غافر",85,467],[41,"Fussilat","فصلت",54,477],[42,"Ash-Shura","الشورى",53,483],[43,"Az-Zukhruf","الزخرف",89,489],[44,"Ad-Dukhaan","الدخان",59,496],[45,"Al-Jaathiya","الجاثية",37,499],[46,"Al-Ahqaf","الأحقاف",35,502],[47,"Muhammad","محمد",38,507],[48,"Al-Fath","الفتح",29,511],[49,"Al-Hujuraat","الحجرات",18,515],[50,"Qaaf","ق",45,518],[51,"Adh-Dhaariyat","الذاريات",60,520],[52,"At-Tur","الطور",49,523],[53,"An-Najm","النجم",62,526],[54,"Al-Qamar","القمر",55,528],[55,"Ar-Rahmaan","الرحمن",78,531],[56,"Al-Waaqia","الواقعة",96,534],[57,"Al-Hadid","الحديد",29,537],[58,"Al-Mujaadila","المجادلة",22,542],[59,"Al-Hashr","الحشر",24,545],[60,"Al-Mumtahana","الممتحنة",13,549],[61,"As-Saff","الصف",14,551],[62,"Al-Jumu'a","الجمعة",11,553],[63,"Al-Munaafiqoon","المنافقون",11,554],[64,"At-Taghaabun","التغابن",18,556],[65,"At-Talaaq","الطلاق",12,558],[66,"At-Tahrim","التحريم",12,560],[67,"Al-Mulk","الملك",30,562],[68,"Al-Qalam","القلم",52,564],[69,"Al-Haaqqa","الحاقة",52,566],[70,"Al-Ma'aarij","المعارج",44,568],[71,"Nooh","نوح",28,570],[72,"Al-Jinn","الجن",28,572],[73,"Al-Muzzammil","المزمل",20,574],[74,"Al-Muddaththir","المدثر",56,575],[75,"Al-Qiyaama","القيامة",40,577],[76,"Al-Insaan","الانسان",31,578],[77,"Al-Mursalaat","المرسلات",50,580],[78,"An-Naba","النبإ",40,582],[79,"An-Naazi'aat","النازعات",46,583],[80,"Abasa","عبس",42,585],[81,"At-Takwir","التكوير",29,586],[82,"Al-Infitaar","الإنفطار",19,587],[83,"Al-Mutaffifin","المطففين",36,587],[84,"Al-Inshiqaaq","الإنشقاق",25,589],[85,"Al-Burooj","البروج",22,590],[86,"At-Taariq","الطارق",17,591],[87,"Al-A'laa","الأعلى",19,591],[88,"Al-Ghaashiya","الغاشية",26,592],[89,"Al-Fajr","الفجر",30,593],[90,"Al-Balad","البلد",20,594],[91,"Ash-Shams","الشمس",15,595],[92,"Al-Lail","الليل",21,595],[93,"Ad-Dhuhaa","الضحى",11,596],[94,"Ash-Sharh","الشرح",8,596],[95,"At-Tin","التين",8,597],[96,"Al-Alaq","العلق",19,597],[97,"Al-Qadr","القدر",5,598],[98,"Al-Bayyina","البينة",8,598],[99,"Az-Zalzala","الزلزلة",8,599],[100,"Al-Aadiyaat","العاديات",11,599],[101,"Al-Qaari'a","القارعة",11,600],[102,"At-Takaathur","التكاثر",8,600],[103,"Al-Asr","العصر",3,601],[104,"Al-Humaza","الهمزة",9,601],[105,"Al-Fil","الفيل",5,601],[106,"Quraish","قريش",4,602],[107,"Al-Maa'un","الماعون",7,602],[108,"Al-Kawthar","الكوثر",3,602],[109,"Al-Kaafiroon","الكافرون",6,603],[110,"An-Nasr","النصر",3,603],[111,"Al-Masad","المسد",5,603],[112,"Al-Ikhlaas","الإخلاص",4,604],[113,"Al-Falaq","الفلق",5,604],[114,"An-Naas","الناس",6,604]];
+const SURAH_PAGES=[[1,1],[2,49],[50,76],[76,106],[106,127],[128,150],[151,176],[177,186],[187,207],[207,221],[221,235],[235,248],[249,255],[255,261],[262,267],[267,281],[282,293],[293,304],[305,312],[312,321],[322,331],[331,341],[341,349],[349,359],[359,366],[366,376],[376,385],[385,396],[396,404],[404,410],[411,414],[414,417],[417,427],[428,434],[434,440],[440,445],[445,452],[452,458],[458,467],[467,476],[477,482],[483,489],[489,495],[496,498],[498,502],[502,506],[506,510],[511,515],[515,517],[518,520],[520,523],[523,525],[525,528],[528,531],[531,534],[534,537],[537,541],[542,545],[545,548],[548,551],[551,552],[553,554],[554,555],[555,557],[557,559],[560,561],[562,564],[564,566],[566,568],[568,570],[570,571],[572,573],[574,575],[575,577],[577,578],[578,580],[580,581],[582,583],[583,584],[584,586],[586,586],[587,587],[587,589],[589,590],[590,590],[591,591],[591,592],[592,593],[593,594],[594,595],[595,595],[595,596],[596,596],[596,597],[597,597],[597,598],[598,598],[598,599],[599,599],[599,600],[600,600],[600,600],[601,601],[601,601],[601,601],[602,602],[602,602],[602,602],[603,603],[603,603],[603,603],[604,604],[604,604],[604,604]];
+const BASMALA='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+const DATA_BASE='https://raw.githubusercontent.com/zonetecde/mushaf-layout/v2/mushaf/QPC2';
+const FONT_BASE='https://raw.githubusercontent.com/zonetecde/mushaf-layout/v2/fonts/QPC2';
+const RECITERS=[
+  ['Yasser_Ad-Dussary_128kbps','Yasser Ad-Dussary','ياسر الدوسري'],
+  ['Alafasy_128kbps','Mishary Alafasy','مشاري العفاسي'],
+  ['MaherAlMuaiqly128kbps','Maher Al-Muaiqly','ماهر المعيقلي'],
+  ['Abdul_Basit_Murattal_192kbps','Abdul Basit (Murattal)','عبد الباسط (مرتل)'],
+  ['Husary_128kbps','Mahmoud Al-Husary','محمود الحصري'],
+  ['Minshawy_Murattal_128kbps','Al-Minshawi','المنشاوي'],
+  ['Abu_Bakr_Ash_Shaatree_128kbps','Abu Bakr Ash-Shaatree','أبو بكر الشاطري'],
+];
+
+/* ---------- helpers ---------- */
+const pad2=n=>String(n).padStart(2,'0');
+const pad3=n=>String(n).padStart(3,'0');
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const fromYmd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const hhmm=iso=>{const d=new Date(iso);return pad2(d.getHours())+':'+pad2(d.getMinutes())};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayIdx=d=>(d.getDay()+6)%7;
+const LOCALE=()=>({en:'en-GB',fr:'fr-FR',ar:'ar-TN'}[LANG]||'en-GB');
+const capFirst=s=>s?s.charAt(0).toLocaleUpperCase(LOCALE())+s.slice(1):s;
+const dateShort=d=>capFirst(new Intl.DateTimeFormat(LOCALE(),{weekday:'short',day:'numeric',month:'short',numberingSystem:'latn'}).format(d));
+const dateLong=d=>capFirst(new Intl.DateTimeFormat(LOCALE(),{weekday:'long',day:'numeric',month:'long',numberingSystem:'latn'}).format(d));
+const wdShort=d=>new Intl.DateTimeFormat(LOCALE(),{weekday:'short'}).format(d);
+const JUZ_STARTS=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+const juzOf=p=>{let j=1;for(let i=0;i<JUZ_STARTS.length;i++)if(p>=JUZ_STARTS[i])j=i+1;return j};
+const AYA_NUM=/^[\u0660-\u0669]+$/;
+
+/* ---------- i18n ---------- */
+const LANGS=[['en','English'],['fr','Français'],['ar','العربية']];
+let LANG='en';
+try{LANG=localStorage.getItem(KEY+'_lang')||'en'}catch(e){}
+if(!['en','fr','ar'].includes(LANG))LANG='en';
+const TR={
+ "Memorize":{fr:"Mémoriser",ar:"الحفظ"},
+ "Revision":{fr:"Révision",ar:"المراجعة"},
+ "Teacher":{fr:"Enseignant",ar:"المعلّم"},
+ "Menu":{fr:"Menu",ar:"القائمة"},
+ "Loading page {p}…":{fr:"Chargement de la page {p}…",ar:"جارٍ تحميل الصفحة {p}…"},
+ "Could not load page {p} — {e}.":{fr:"Impossible de charger la page {p} — {e}.",ar:"تعذّر تحميل الصفحة {p} — {e}."},
+ "Retry":{fr:"Réessayer",ar:"إعادة المحاولة"},
+ "▶ Listen":{fr:"▶ Écouter",ar:"▶ استمع"},
+ "❚❚ Stop":{fr:"❚❚ Arrêter",ar:"❚❚ إيقاف"},
+ "Repeat the listened ayahs 10 times":{fr:"Répéter les versets écoutés 10 fois",ar:"تكرار الآيات المستمعة 10 مرات"},
+ "Repeat 10 times":{fr:"Répéter 10 fois",ar:"تكرار 10 مرات"},
+ "Show next":{fr:"Afficher le suivant",ar:"إظهار التالي"},
+ "Show all":{fr:"Tout afficher",ar:"إظهار الكل"},
+ "Hide all":{fr:"Tout masquer",ar:"إخفاء الكل"},
+ "Tap an ayah to hide or show it · Listen plays the shown ayahs":{fr:"Touchez un verset pour le masquer ou l'afficher · Écouter joue les versets affichés",ar:"اضغط على آية لإخفائها أو إظهارها · الاستماع يشغّل الآيات الظاهرة"},
+ "Page {p}":{fr:"Page {p}",ar:"صفحة {p}"},
+ "Juz {j}":{fr:"Juz {j}",ar:"الجزء {j}"},
+ "From":{fr:"De",ar:"من"},
+ "To":{fr:"À",ar:"إلى"},
+ "Reps":{fr:"Fois",ar:"مرات"},
+ "Log review":{fr:"Enregistrer la révision",ar:"تسجيل المراجعة"},
+ "Pre-filled from your last session (#{n}) — change if needed":{fr:"Pré-rempli depuis ta dernière séance (#{n}) — modifiable",ar:"معبّأة من جلستك الأخيرة (#{n}) — يمكن التعديل"},
+ "Last 7 days":{fr:"7 derniers jours",ar:"آخر 7 أيام"},
+ "Focus — mistakes from your teacher":{fr:"Focus — erreurs signalées par votre enseignant",ar:"تركيز — أخطاء حدّدها معلّمك"},
+ "Tap a word to open its page in the mushaf.":{fr:"Touchez un mot pour ouvrir sa page dans le mushaf.",ar:"اضغط على كلمة لفتح صفحتها في المصحف."},
+ "Review logged ✓":{fr:"Révision enregistrée ✓",ar:"تم تسجيل المراجعة ✓"},
+ "Invalid pages":{fr:"Pages invalides",ar:"صفحات غير صالحة"},
+ "Edit revision":{fr:"Modifier la révision",ar:"تعديل المراجعة"},
+ "Save changes":{fr:"Enregistrer les modifications",ar:"حفظ التعديلات"},
+ "Delete this revision":{fr:"Supprimer cette révision",ar:"حذف هذه المراجعة"},
+ "Revision updated ✓":{fr:"Révision modifiée ✓",ar:"تم تعديل المراجعة ✓"},
+ "Revision deleted":{fr:"Révision supprimée",ar:"تم حذف المراجعة"},
+ "All ayahs revealed":{fr:"Tous les versets sont affichés",ar:"كل الآيات ظاهرة"},
+ "Remove":{fr:"Retirer",ar:"إزالة"},
+ "Underline removed":{fr:"Soulignement retiré",ar:"تمت إزالة التسطير"},
+ "Progress":{fr:"Progression",ar:"التقدّم"},
+ "{m} of 604 pages · Juz {j}":{fr:"{m} sur 604 pages · Juz {j}",ar:"{m} من 604 صفحات · الجزء {j}"},
+ "/ 604 pages":{fr:"/ 604 pages",ar:"/ 604 صفحة"},
+ "Day streak":{fr:"Jours d'affilée",ar:"أيام متتالية"},
+ "This week":{fr:"Cette semaine",ar:"هذا الأسبوع"},
+ "Sessions":{fr:"Séances",ar:"الجلسات"},
+ "Memorized":{fr:"Mémorisé",ar:"المحفوظ"},
+ "{n} pages · Juz {j}":{fr:"{n} pages · Juz {j}",ar:"{n} صفحات · الجزء {j}"},
+ "Saved today":{fr:"Enregistré aujourd'hui",ar:"سُجّلت اليوم"},
+ "validated ✓":{fr:"validée ✓",ar:"محفوظة ✓"},
+ "needs more work":{fr:"à revoir",ar:"تحتاج مراجعة"},
+ "not validated":{fr:"non validée",ar:"غير محفوظة"},
+ "not graded":{fr:"sans note",ar:"بدون تقييم"},
+ "Revision {a} → {b} · {g}":{fr:"Révision {a} → {b} · {g}",ar:"المراجعة {a} إلى {b} · {g}"},
+ "New page":{fr:"Nouvelle page",ar:"الصفحة الجديدة"},
+ "Already memorized — open the new page in the Memorize tab.":{fr:"Déjà mémorisée — ouvrez la nouvelle page dans l'onglet Mémoriser.",ar:"محفوظة مسبقًا — افتح الصفحة الجديدة في تبويب الحفظ."},
+ "Go to new page · {p}":{fr:"Aller à la nouvelle page · {p}",ar:"الذهاب إلى الصفحة الجديدة · {p}"},
+ "Tap a word to flag it while listening — the flags are temporary":{fr:"Touchez un mot pour le signaler pendant l'écoute — les marques sont temporaires",ar:"اضغط على كلمة لتعليمها أثناء الاستماع — العلامات مؤقتة"},
+ "Memorization quality":{fr:"Qualité de la mémorisation",ar:"جودة الحفظ"},
+ "Good":{fr:"Bien",ar:"جيد"},
+ "Average":{fr:"Moyen",ar:"متوسط"},
+ "Needs work":{fr:"À revoir",ar:"يحتاج تحسين"},
+ "Weak":{fr:"Faible",ar:"ضعيف"},
+ "The page stays unvalidated — the student retries it.":{fr:"La page reste non validée — l'élève la reprend.",ar:"تبقى الصفحة غير محفوظة — يعيدها الطالب."},
+ "Good or Average validates the page and moves it to memorized.":{fr:"Bien ou Moyen valide la page et la passe en mémorisé.",ar:"جيد أو متوسط يحفظ الصفحة ويضيفها إلى المحفوظ."},
+ "Pick a grade after listening.":{fr:"Choisissez une note après l'écoute.",ar:"اختر التقييم بعد الاستماع."},
+ "{n} temporary flag — tell the student at the end of the page; not saved":{fr:"{n} marque temporaire — à dire à l'élève en fin de page ; non enregistrée",ar:"{n} علامة مؤقتة — أخبر الطالب في نهاية الصفحة؛ لا تُحفظ"},
+ "{n} temporary flags — tell the student at the end of the page; not saved":{fr:"{n} marques temporaires — à dire à l'élève en fin de page ; non enregistrées",ar:"{n} علامات مؤقتة — أخبر الطالب في نهاية الصفحة؛ لا تُحفظ"},
+ "Revision recitation":{fr:"Récitation de révision",ar:"تلاوة المراجعة"},
+ "{n} word underlined — the student sees it in Revision":{fr:"{n} mot souligné — l'élève le voit dans Révision",ar:"{n} كلمة مسطّرة — يراها الطالب في المراجعة"},
+ "{n} words underlined — the student sees them in Revision":{fr:"{n} mots soulignés — l'élève les voit dans Révision",ar:"{n} كلمات مسطّرة — يراها الطالب في المراجعة"},
+ "{n} underlined word — mistakes marked by your teacher":{fr:"{n} mot souligné — erreurs marquées par votre enseignant",ar:"{n} كلمة مسطّرة — أخطاء حدّدها معلّمك"},
+ "{n} underlined words — mistakes marked by your teacher":{fr:"{n} mots soulignés — erreurs marquées par votre enseignant",ar:"{n} كلمات مسطّرة — أخطاء حدّدها معلّمك"},
+ "Save session":{fr:"Enregistrer la séance",ar:"حفظ الجلسة"},
+ "Last session · {d} · page {p} · {s}":{fr:"Dernière séance · {d} · page {p} · {s}",ar:"آخر جلسة · {d} · صفحة {p} · {s}"},
+ "Session saved · page {p} validated ✓":{fr:"Séance enregistrée · page {p} validée ✓",ar:"تم حفظ الجلسة · الصفحة {p} محفوظة ✓"},
+ "Session saved · page needs more work":{fr:"Séance enregistrée · page à revoir",ar:"تم حفظ الجلسة · الصفحة تحتاج مراجعة"},
+ "Session already saved today":{fr:"Séance déjà enregistrée aujourd'hui",ar:"تم حفظ جلسة اليوم مسبقًا"},
+ "Choose the memorization quality first":{fr:"Choisissez d'abord la qualité de la mémorisation",ar:"اختر جودة الحفظ أولًا"},
+ "Page {p} is already memorized — open the new page in the Memorize tab.":{fr:"La page {p} est déjà mémorisée — ouvrez la nouvelle page dans l'onglet Mémoriser.",ar:"الصفحة {p} محفوظة مسبقًا — افتح الصفحة الجديدة في تبويب الحفظ."},
+ "Loading page…":{fr:"Chargement de la page…",ar:"جارٍ تحميل الصفحة…"},
+ "Could not load page {p}":{fr:"Impossible de charger la page {p}",ar:"تعذّر تحميل الصفحة {p}"},
+ "Go to":{fr:"Aller à",ar:"الانتقال إلى"},
+ "From — choose page":{fr:"De — choisir la page",ar:"من — اختر الصفحة"},
+ "To — choose page":{fr:"À — choisir la page",ar:"إلى — اختر الصفحة"},
+ "Use page":{fr:"Choisir cette page",ar:"استخدام الصفحة"},
+ "Open page":{fr:"Ouvrir la page",ar:"فتح الصفحة"},
+ "My new page · {p}":{fr:"Ma nouvelle page · {p}",ar:"صفحتي الجديدة · {p}"},
+ "Search surah — name, number, page…":{fr:"Chercher une sourate — nom, numéro, page…",ar:"ابحث عن سورة — الاسم، الرقم، الصفحة…"},
+ "p.{p}":{fr:"p.{p}",ar:"ص.{p}"},
+ "Settings":{fr:"Réglages",ar:"الإعدادات"},
+ "Reciter":{fr:"Récitant",ar:"القارئ"},
+ "Hidden ayahs":{fr:"Versets masqués",ar:"إخفاء الآيات"},
+ "Blur":{fr:"Flou",ar:"ضبابي"},
+ "Blank":{fr:"Vide",ar:"فارغ"},
+ "Language":{fr:"Langue",ar:"اللغة"},
+ "Date":{fr:"Date",ar:"التاريخ"},
+ "Pages a day":{fr:"Pages par jour",ar:"صفحات في اليوم"},
+ "Memorized pages":{fr:"Pages mémorisées",ar:"الصفحات المحفوظة"},
+ "My memorized ranges":{fr:"Mes plages mémorisées",ar:"نطاقاتي المحفوظة"},
+ "Add a range":{fr:"Ajouter une plage",ar:"إضافة نطاق"},
+ "These pages drive the revision wheel, Progress and the new page.":{fr:"Ces pages alimentent le roulement de révision, la progression et la nouvelle page.",ar:"هذه الصفحات تُغذّي ورد المراجعة والتقدّم والصفحة الجديدة."},
+ "Keep at least one range":{fr:"Gardez au moins une plage",ar:"أبقِ نطاقًا واحدًا على الأقل"},
+ "Next revision":{fr:"Révision suivante",ar:"المراجعة القادمة"},
+ "History":{fr:"Historique",ar:"السجلّ"},
+ "Next: {a} → {b}":{fr:"Suivant : {a} → {b}",ar:"التالي: {a} إلى {b}"},
+ "set by teacher":{fr:"fixé par le maître",ar:"حدّدها المعلّم"},
+ "Welcome":{fr:"Bienvenue",ar:"مرحبًا"},
+ "Set the pages you have memorized and your daily pace. You can change this later in Menu.":{fr:"Indiquez les pages que vous avez mémorisées et votre rythme quotidien. Modifiable plus tard dans Menu.",ar:"حدّد الصفحات التي حفظتها وإيقاعك اليومي. يمكن تغييرها لاحقًا من القائمة."},
+ "Start":{fr:"Commencer",ar:"ابدأ"},
+ "Skip":{fr:"Passer",ar:"تخطّي"},
+ "Saved ✓":{fr:"Enregistré ✓",ar:"تم الحفظ ✓"},
+ "Revision pages":{fr:"Pages de révision",ar:"صفحات المراجعة"},
+ "Revision ranges":{fr:"Plages de révision",ar:"نطاقات المراجعة"},
+ "The pages you revise (murajaa) — not the new page you are learning.":{fr:"Les pages que vous révisez (murajaa) — pas la nouvelle page en cours.",ar:"الصفحات التي تراجعها (المراجعة) — وليس الصفحة الجديدة التي تحفظها."},
+ "Pick the pages you revise (murajaa) — your memorized pages, not the new page you are learning.":{fr:"Choisissez les pages que vous révisez (murajaa) — vos pages mémorisées, pas la nouvelle page en cours.",ar:"اختر الصفحات التي تراجعها (المراجعة) — محفوظك، وليس الصفحة الجديدة التي تحفظها."},
+ "Choose pages":{fr:"Choisir les pages",ar:"اختر الصفحات"},
+ "Choose the pages you revise — surahs, juz or single pages.":{fr:"Choisissez les pages que vous révisez — sourates, juz ou pages seules.",ar:"اختر الصفحات التي تراجعها — سورًا أو أجزاءً أو صفحات."},
+ "Whole Quran":{fr:"Tout le Coran",ar:"المصحف كله"},
+ "Surah":{fr:"Sourate",ar:"سورة"},
+ "Juz":{fr:"Juz",ar:"جزء"},
+ "{n} pages · {r} ranges":{fr:"{n} pages · {r} plages",ar:"{n} صفحة · {r} نطاقات"},
+ "Done":{fr:"Terminé",ar:"تم"},
+ "Clear":{fr:"Effacer",ar:"مسح"},
+ "{n} pages selected":{fr:"{n} pages sélectionnées",ar:"{n} صفحة محددة"},
+ "Suggested":{fr:"Suggéré",ar:"مقترح"},
+ "Also selected: {s} — they share a page":{fr:"Aussi sélectionné : {s} — ils partagent une page.",ar:"تم أيضًا اختيار: {s} — يشتركون في نفس الصفحة"},
+ "shared":{fr:"partagée",ar:"مشتركة"},
+ "Tap a Juz to see its pages; tick the box to select the whole Juz.":{fr:"Touchez un Juz pour voir ses pages ; cochez la case pour sélectionner le juz entier.",ar:"اضغط على الجزء لعرض صفحاته؛ وضع علامة في المربع لاختيار الجزء كاملًا."},
+ "Search juz — number, page…":{fr:"Chercher un juz — numéro, page…",ar:"ابحث عن جزء — الرقم، الصفحة…"},
+ "edited":{fr:"modifié",ar:"معدّل"},
+ "Tap a surah to see its pages; tick the box to select the whole surah.":{fr:"Touchez une sourate pour voir ses pages ; cochez la case pour sélectionner toute la sourate.",ar:"اضغط على السورة لعرض صفحاتها؛ وضع علامة في المربع لاختيار السورة كاملة."},
+ "By surah":{fr:"Par sourate",ar:"حسب السورة"},
+ "By Juz":{fr:"Par Juz",ar:"حسب الجزء"},
+ "Tap the pages you have memorized — tap a surah name to select the whole surah.":{fr:"Touchez les pages que vous avez mémorisées — touchez le nom d'une sourate pour la sélectionner en entier.",ar:"اضغط على الصفحات التي حفظتها — واضغط اسم السورة لاختيارها كاملة."},
+ "Tap the pages you memorize — tap a surah name for the whole surah, or tap a Juz number for a whole juz.":{fr:"Touchez les pages que vous mémorisez — touchez le nom d'une sourate pour la sélectionner en entier, ou un numéro de Juz pour un juz entier.",ar:"اضغط على الصفحات التي تحفظها — واضغط اسم السورة لاختيارها كاملة، أو رقم الجزء لاختيار جزء كامل."},
+ "{r} ranges":{fr:"{r} plages",ar:"{r} نطاقات"},
+ "{n} pages · 1 range":{fr:"{n} pages · 1 plage",ar:"{n} صفحة · نطاق واحد"},
+ "Part {i} of {n}":{fr:"Partie {i} sur {n}",ar:"الجزء {i} من {n}"},
+ "Revision part":{fr:"Partie de révision",ar:"ورد المراجعة"},
+ "Tap a surah to show its pages":{fr:"Touchez une sourate pour voir ses pages",ar:"اضغط على سورة لعرض صفحاتها"},
+ "Hide":{fr:"Masquer",ar:"إخفاء"},
+ "All":{fr:"Tout",ar:"الكل"},
+ "Next":{fr:"Suivant",ar:"التالي"},
+ "Progress restored ✓":{fr:"Progression restaurée ✓",ar:"تمت استعادة التقدّم ✓"},
+ "Show next":{fr:"Afficher le suivant",ar:"أظهر التالية"},
+ "Show all":{fr:"Tout afficher",ar:"إظهار الكل"},
+ "Hide all":{fr:"Tout masquer",ar:"إخفاء الكل"},
+ "Mark today's revision done":{fr:"Valider la révision du jour",ar:"تأكيد مراجعة اليوم"},
+ "Today's revision":{fr:"Révision du jour",ar:"مراجعة اليوم"},
+ "Your {n} memorized pages are split into {t} parts — one part a day.":{fr:"Vos {n} pages mémorisées sont réparties en {t} parties — une partie par jour.",ar:"صفحاتك المحفوظة ({n}) مقسّمة إلى {t} أجزاء — جزء واحد في اليوم."},
+ "Tap any ayah to hide it — recite from memory, then tap Next ayah.":{fr:"Touchez un verset pour le masquer — récitez de mémoire, puis touchez Verset suivant.",ar:"اضغط على الآية لإخفائها — ثم استرجعها من حفظك واضغط «الآية التالية»."},
+ "The teacher uses this tab on the student’s phone: listen, tap a word to flag a mistake, then grade and save.":{fr:"L’enseignant utilise cet onglet sur le téléphone de l’élève : il écoute, touche un mot pour signaler une faute, puis note et enregistre.",ar:"يستخدم المعلّم هذا التبويب على هاتف الطالب: يستمع، يضغط على الكلمة لتسجيل الخطأ، ثم يقيّم ويحفظ."},
+ "New page evaluation":{fr:"Évaluation de la nouvelle page",ar:"تقييم الصفحة الجديدة"},
+ "Revision evaluation":{fr:"Évaluation de la révision",ar:"تقييم المراجعة"},
+ "Other mistakes":{fr:"Autres fautes",ar:"أخطاء أخرى"},
+ "From other pages — not in today’s revision.":{fr:"D’autres pages — hors révision du jour.",ar:"من صفحات أخرى — ليست ضمن مراجعة اليوم."},
+ "No teacher mistakes in today’s revision pages.":{fr:"Aucune faute de l’enseignant dans les pages de révision du jour.",ar:"لا توجد أخطاء من المعلّم في صفحات مراجعة اليوم."},
+ "Tap a surah to open its pages · tick the box for the whole surah · tap pages one by one":{fr:"Touchez une sourate pour ouvrir ses pages · cochez la case pour toute la sourate · touchez les pages une par une",ar:"اضغط على السورة لفتح صفحاتها · ضع علامة في المربع لاختيار السورة كاملة · اضغط على الصفحات واحدة تلو الأخرى"},
+ "Tap a Juz to open its pages · tick the box for the whole Juz · tap pages one by one":{fr:"Touchez un Juz pour ouvrir ses pages · cochez la case pour le Juz entier · touchez les pages une par une",ar:"اضغط على الجزء لفتح صفحاته · ضع علامة في المربع لاختيار الجزء كاملًا · اضغط على الصفحات واحدة تلو الأخرى"},
+ "Next ayah":{fr:"Verset suivant",ar:"الآية التالية"},
+ "tap a word to underline a mistake":{fr:"touchez un mot pour souligner une erreur",ar:"اضغط على كلمة لتسطير خطأ"}
+};
+function t(s){const r=TR[s];return r&&r[LANG]!==undefined?r[LANG]:s}
+function tf(s,v){let r=t(s);if(v)for(const k in v)r=r.split('{'+k+'}').join(v[k]);return r}
+const arw=()=>LANG==='ar'?'←':'→';
+function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr'}
+
+/* ---------- seed ---------- */
+function seed(){
+  const T0=sod(new Date());
+  const ti=dayIdx(T0);
+  const sinceThu=(ti-3+7)%7||7;
+  const lastThu=addDays(T0,-sinceThu);
+  const prev2Thu=addDays(lastThu,-14);
+  const iso=(d,hh,mm)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh,mm).toISOString();
+  const reviews=[];let n=0;
+  const rev=(d,from,to,hh,mm)=>reviews.push({id:'r'+(++n),ymd:ymd(d),from,to,reps:1,at:iso(d,hh,mm)});
+  for(let d=addDays(T0,-8);d<T0;d=addDays(d,1)){
+    const before=d<=lastThu;
+    rev(d,before?562:574,before?573:581,5,42+((d.getDate()*7)%9));
+  }
+  const sessions=[
+    {id:'x1',no:32,date:ymd(prev2Thu),page:579,grade:'good',  validated:true,revFrom:562,revTo:573,revGrade:'good'},
+    {id:'x2',no:33,date:ymd(lastThu), page:581,grade:'average',validated:true,revFrom:574,revTo:581,revGrade:'good'},
+  ];
+  return {
+    student:{name:'Ahmed',memorized:[[562,581]],portion:[574,581]},
+    reviews,sessions,
+    marks:[
+      {l:'76:27:5',v:'76:27',p:580,w:'وَيَذَرُونَ',at:new Date(iso(lastThu,18,40)).getTime()},
+      {l:'77:15:3',v:'77:15',p:580,w:'لِّلْمُكَذِّبِينَ',at:new Date(iso(lastThu,18,40)).getTime()},
+    ],
+    ui:{tab:'memorize',page:582,revealed:{},veil:'blur',rep:1,reciter:'Yasser_Ad-Dussary_128kbps'},
+    savedAt:0
+  };
+}
+let state;
+try{state=JSON.parse(localStorage.getItem(LSKEY))||null}catch(e){state=null}
+if(!state||!state.student)state=seed();
+function freshUi(){const m=state.student.memorized;return {tab:'memorize',page:m.length?Math.min(604,m[m.length-1][1]+1):1,revealed:{},veil:'blur',rep:1,reciter:'Yasser_Ad-Dussary_128kbps'}}
+if(!state.ui)state.ui=freshUi();
+if(!state.ui.revealed||typeof state.ui.revealed!=='object')state.ui.revealed={};
+if(!state.ui.reciter)state.ui.reciter='Yasser_Ad-Dussary_128kbps';
+if(!state.ui.veil||state.ui.veil==='solid')state.ui.veil='blur';
+if(state.savedAt===undefined)state.savedAt=0;
+if(!Array.isArray(state.marks))state.marks=[];
+if(!Array.isArray(state.sessions))state.sessions=[];
+if(!Array.isArray(state.reviews))state.reviews=[];
+if(!state.student||!Array.isArray(state.student.memorized)||!state.student.memorized.length)state.student={name:(state.student&&state.student.name)||'Student',memorized:[[562,581]],portion:[574,581]};
+if(state.ui.rep10===undefined)state.ui.rep10=false;
+if(!['memorize','revision','progress','teacher'].includes(state.ui.tab))state.ui.tab='memorize';
+if(!state.plan){state.plan={size:3};state.ui.revDraft=null;state.ui.wheelI=0}
+if(!state.plan.size)state.plan.size=3;
+if(state.ui.wheelI===undefined)state.ui.wheelI=0;
+let pushT=null;
+function save(){state.savedAt=Date.now();localStorage.setItem(LSKEY,JSON.stringify(state));clearTimeout(pushT);pushT=setTimeout(pushNow,300)}
+function pushNow(){pushT=null;try{fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)}).catch(()=>{})}catch(e){}}
+async function pullState(){
+  try{
+    const r=await fetch(API,{cache:'no-store'});
+    if(r.status!==200)return;
+    const rem=await r.json();
+    if(!rem||!rem.student)return;
+    if((rem.savedAt||0)>(state.savedAt||0)){
+      state=rem;
+      if(!state.ui)state.ui=freshUi();
+      if(state.ui.veil==='solid')state.ui.veil='blur';
+      localStorage.setItem(LSKEY,JSON.stringify(state));
+      render();toast('Progress restored ✓');
+    }
+  }catch(e){}
+}
+window.addEventListener('pagehide',()=>{if(pushT){clearTimeout(pushT);pushT=null;try{navigator.sendBeacon(API,new Blob([JSON.stringify(state)],{type:'application/json'}))}catch(e){}}});
+window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&pushT)pushNow()});
+
+/* ---------- derived ---------- */
+const memCount=s=>s.memorized.reduce((a,[x,y])=>a+(y-x+1),0);
+const lastMem=s=>s.memorized[s.memorized.length-1][1];
+const firstMem=s=>s.memorized[0][0];
+const isMemorized=(s,p)=>s.memorized.some(([a,b])=>p>=a&&p<=b);
+function reviewsOn(d){return state.reviews.filter(r=>r.ymd===ymd(d)).sort((a,b)=>a.at.localeCompare(b.at))}
+function calcStreak(){let n=0,d=sod(new Date());if(!reviewsOn(d).length)d=addDays(d,-1);while(reviewsOn(d).length){n++;d=addDays(d,-1)}return n}
+function batchFlag(list){const a=[...list].sort((x,y)=>x.at.localeCompare(y.at));for(let i=1;i<a.length;i++)if(new Date(a[i].at)-new Date(a[i-1].at)<10*60*1000)return true;return false}
+const GRADES={good:'Good',average:'Average',needs:'Needs work',weak:'Weak'};
+const marksSet=()=>new Set(state.marks.map(m=>m.l));
+
+/* ---------- mushaf page data ---------- */
+const FETCHED={},FETCHING={},FERR={},fonts={};
+function pageData(p){return PAGES[p]||FETCHED[p]||null}
+function normalizePage(d){
+  return {page:d.page,lines:(d.lines||[]).map(ln=>{
+    if(ln.type==='text')return {line:ln.line,type:'text',vr:ln.verseRange,words:(ln.words||[]).map(w=>({l:w.location,w:w.word,q:w.qpcV2}))};
+    if(ln.type==='surah-header')return {line:ln.line,type:'hdr',text:ln.text,surah:ln.surah};
+    if(ln.type==='basmala')return {line:ln.line,type:'bsm'};
+    return {line:ln.line,type:ln.type};
+  })};
+}
+async function ensurePage(p){
+  if(pageData(p)||FETCHING[p])return;
+  FETCHING[p]=1;delete FERR[p];render();
+  try{
+    const r=await fetch(`${DATA_BASE}/page-${pad3(p)}.json`,{cache:'force-cache'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    FETCHED[p]=normalizePage(await r.json());
+  }catch(e){FERR[p]=String((e&&e.message)||e)}
+  delete FETCHING[p];render();
+}
+function ensureFont(p){
+  if(fonts[p])return;
+  fonts[p]='loading';
+  try{
+    const ff=new FontFace('qpc2_'+p,`url(${FONT_BASE}/p${pad3(p)}.woff2)`);
+    ff.load().then(f=>{document.fonts.add(f);fonts[p]='ok';render()}).catch(()=>{fonts[p]='err'});
+  }catch(e){fonts[p]='err'}
+}
+function pageLabel(data){
+  const nums=[...new Set(data.lines.filter(l=>l.type==='text').flatMap(l=>l.words.map(w=>+w.l.split(':')[0])))];
+  return nums.map(n=>(SURAHS[n-1]?(LANG==='ar'?SURAHS[n-1][2]:SURAHS[n-1][1]):'Surah '+n)).join(' · ');
+}
+function isBareNum(w){return w.w.split(' ').length===1&&AYA_NUM.test(w.w)}
+function allLocs(data){return data.lines.filter(l=>l.type==='text').flatMap(l=>l.words).filter(w=>!isBareNum(w)).map(w=>w.l)}
+function verseKeys(data){
+  const out=[];
+  for(const ln of data.lines){if(ln.type!=='text')continue;
+    for(const w of ln.words){const k=w.l.split(':').slice(0,2).join(':');if(out[out.length-1]!==k)out.push(k)}}
+  return out;
+}
+function verseLocs(data,v){
+  return data.lines.filter(l=>l.type==='text').flatMap(l=>l.words).filter(w=>!isBareNum(w)&&w.l.split(':').slice(0,2).join(':')===v).map(w=>w.l);
+}
+function wordHtml(w,hid,mk,act,tmp){
+  act=act||'ayah';
+  const v=w.l.split(':').slice(0,2).join(':');
+  if(isBareNum(w))return `<span class="vn" data-act="${act}" data-v="${v}"><span class="g">${w.q}</span><span class="u">${esc(w.w)}</span></span>`;
+  const toks=w.w.split(' ');
+  const isEnd=toks.length>1&&AYA_NUM.test(toks[toks.length-1]);
+  let uText=w.w,gText=w.q,uNum=null,gNum=null;
+  if(isEnd){
+    uNum=toks.pop();uText=toks.join(' ');
+    const gt=w.q.split(' ');
+    if(gt.length>1){gNum=gt.pop();gText=gt.join(' ')}
+  }
+  let html=`<span class="w${hid?' hid':''}${mk?' marked':''}${tmp?' tmp':''}" data-act="${act}" data-v="${v}" data-l="${w.l}"><span class="g">${gText}</span><span class="u">${esc(uText)}</span></span>`;
+  if(isEnd&&uNum){
+    html+=`<span class="vn" data-act="${act}" data-v="${v}">${gNum?`<span class="g">${gNum}</span>`:''}<span class="u">${esc(uNum)}</span></span>`;
+  }
+  return html;
+}
+function renderMushaf(data,p,revealed,veil,mset,act,tset){
+  const q=fonts[p]==='ok';
+  const rev=revealed||[];
+  let html=`<div class="mpage veil-${veil}${q?' qpc':''}" data-page="${p}"${q?` style="font-family:'qpc2_${p}'"`:''}>`;
+  for(const ln of data.lines){
+    if(ln.type==='hdr'){html+=`<div class="shead"><span>${esc(ln.text)}</span></div>`;continue}
+    if(ln.type==='bsm'){html+=`<div class="bln">${BASMALA}</div>`;continue}
+    if(ln.type!=='text')continue;
+    html+=`<div class="ln${ln.words.length<=4?' short':''}">`;
+    for(const w of ln.words){
+      const v=w.l.split(':').slice(0,2).join(':');
+      html+=wordHtml(w,!rev.includes(v),mset&&mset.has(w.l),act,tset&&tset.has(w.l));
+    }
+    html+='</div>';
+  }
+  html+='</div>';
+  return html;
+}
+
+/* ---------- audio ---------- */
+const audio=new Audio();audio.preload='none';
+const P={list:[],idx:0,repLeft:0,cur:null,playing:false};
+function audioUrl(key){const[s,a]=key.split(':').map(Number);return `https://everyayah.com/data/${state.ui.reciter}/${pad3(s)}${pad3(a)}.mp3`}
+function playList(ns,reps){if(!ns.length)return;P.list=ns;P.idx=0;P.repLeft=Math.max(1,reps);P.playing=true;loadCur()}
+function loadCur(){const k=P.list[P.idx];P.cur=k;audio.src=audioUrl(k);const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>{});syncAudio()}
+function stopAudio(){P.playing=false;P.cur=null;P.list=[];try{audio.pause()}catch(e){};syncAudio()}
+audio.addEventListener('ended',()=>{
+  if(!P.playing)return;
+  P.idx++;
+  if(P.idx>=P.list.length){P.idx=0;P.repLeft--}
+  if(P.repLeft<=0){stopAudio();return}
+  loadCur();
+});
+function syncAudio(){
+  document.querySelectorAll('.mpage .w[data-v]').forEach(el=>el.classList.toggle('playing',P.playing&&el.dataset.v===P.cur));
+  document.querySelectorAll('.mpage .vn[data-v]').forEach(el=>el.classList.toggle('playing',P.playing&&el.dataset.v===P.cur));
+  const b=document.getElementById('listenBtn');if(b)b.textContent=P.playing?t('❚❚ Stop'):t('▶ Listen');
+}
+
+/* ---------- render ---------- */
+let flashL=null;
+function barHtml(){
+  if(state.ui.tab==='memorize'){
+    const data=pageData(state.ui.page);
+    const keys=data?verseKeys(data):[];
+    const rev=revealedKeys(state.ui.page);
+    const allShown=data?rev.length>=keys.length:true;
+    return `<div class="abgrp">
+        <button id="listenBtn" class="abtn pri" data-act="listen"${rev.length?'':' disabled'}>${P.playing?t('❚❚ Stop'):t('▶ Listen')}</button>
+        <button class="abtn rep${state.ui.rep10?' on':''}" data-act="rep10" title="${t('Repeat the listened ayahs 10 times')}" aria-label="${t('Repeat 10 times')}"${rev.length?'':' disabled'}>↻ ×10</button>
+      </div>
+      <button class="abtn" data-act="revealAll"${allShown?' disabled':''}>${t('Show all')}</button>
+      <button class="abtn" data-act="hideAll"${rev.length?'':' disabled'}>${t('Hide all')}</button>
+      <button class="abtn" data-act="revealNext"${allShown?' disabled':''}>${t('Next ayah')}</button>`;
+  }
+  if(state.ui.tab==='revision')return `<button class="abtn pri" data-act="logRevision">${t("Mark today's revision done")}</button>`;
+  if(state.ui.tab==='teacher')return `<button class="abtn pri" data-act="saveSession">${t('Save session')}</button>`;
+  return '';
+}
+function render(){
+  const bar=barHtml();
+  document.getElementById('app').innerHTML=`<div class="frame"><main>${view()}</main>
+    <div class="dock">${bar?`<div class="actionbar">${bar}</div>`:''}<nav class="tabs"><div class="tabs-in">${nav()}</div></nav></div></div>`;
+  syncAudio();
+  const need=[];
+  if(state.ui.tab==='memorize')need.push(state.ui.page);
+  if(state.ui.tab==='teacher'){need.push(state.ui.page);need.push(teacherRevPage())}
+  for(const p of need){
+    if(pageData(p))ensureFont(p);
+    else if(!FETCHING[p]&&!FERR[p])ensurePage(p);
+  }
+  if(state.ui.focus){flashL=state.ui.focus;state.ui.focus=null}
+  if(flashL){
+    const el=document.querySelector(`.mpage .w[data-l="${flashL}"]`);
+    if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');const k=flashL;setTimeout(()=>{if(flashL===k)flashL=null;el.classList.remove('flash')},1700)}
+  }
+  widgetSync();
+}
+/* ---------- Android app hooks (no-ops in the browser) ---------- */
+function widgetSnapshot(){
+  const w=wheelInfo(),dr=revDraft();
+  const custom=!!(state.ui.revDraft&&(state.ui.revDraft.from||state.ui.revDraft.to)&&(dr.from!==w.from||dr.to!==w.to));
+  const pg=state.ui.page;
+  const doneToday=reviewsOn(sod(new Date())).length>0;
+  const sub=custom?(state.ui.revDraft&&state.ui.revDraft.src==='teacher'?t('set by teacher'):t('edited')):tf('Part {i} of {n}',{i:w.i+1,n:w.total});
+  return {lang:LANG,memTitle:t('Memorize'),memLine1:tf('Page {p}',{p:pg}),memLine2:(pageSurahLabel(pg)||'')+' · '+tf('Juz {j}',{j:juzOf(pg)}),revTitle:t("Today's revision"),revLine1:tf('Page {p}',{p:dr.from})+' '+arw()+' '+tf('Page {p}',{p:dr.to}),revLine2:sub+(doneToday?' ✓':'')};
+}
+function widgetSync(){try{if(window.AyatNative&&window.AyatNative.update)window.AyatNative.update(JSON.stringify(widgetSnapshot()))}catch(e){}}
+window.__gotoTab=function(tab){try{if(tab==='memorize'||tab==='revision'||tab==='teacher'){stopAudio();state.ui.tab=tab;save();render()}}catch(e){}};
+const TABS=[['memorize','Memorize','book'],['revision','Revision','refresh'],['teacher','Teacher','check']];
+const ICONS={
+  book:'<path d="M12 6c-2-1.4-4.4-2-7-2v14c2.6 0 5 .6 7 2 2-1.4 4.4-2 7-2V4c-2.6 0-5 .6-7 2z"/><path d="M12 6v14"/>',
+  refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>',
+  chart:'<path d="M4 20V12M10 20V6M16 20v-8M2 20h20"/>',
+  check:'<path d="M5 4h11a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M9 9h6M9 13h4"/>',
+  more:'<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>'
+};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+const nav=()=>TABS.map(([k,l,i])=>`<div class="tab ${state.ui.tab===k?'on':''}" data-act="tab" data-v="${k}">${ic(i)}<span>${t(l)}</span></div>`).join('')+`<div class="tab" data-act="menu">${ic('more')}<span>${t('Menu')}</span></div>`;
+function view(){
+  switch(state.ui.tab){
+    case 'memorize':return viewMemorize();
+    case 'revision':return viewRevision();
+    case 'progress':return viewProgress();
+    case 'teacher':return viewTeacher();
+    default:return viewMemorize();
+  }
+}
+
+/* ================= MEMORIZE ================= */
+function pnavHtml(){
+  const p=state.ui.page,data=pageData(p);
+  const label=data?pageLabel(data):'';
+  return `<div class="pnav">
+      <button class="navbtn" data-act="page" data-d="1" aria-label="next">‹</button>
+      <button class="pnum" dir="auto" data-act="pickPage"><b>${tf('Page {p}',{p})}</b><span>${label?esc(label)+' · ':''}${tf('Juz {j}',{j:juzOf(p)})}</span></button>
+      <button class="navbtn" data-act="page" data-d="-1" aria-label="previous">›</button>
+    </div>`;
+}
+function viewMemorize(){
+  const p=state.ui.page;
+  const data=pageData(p);
+  const mset=marksSet(),nm=state.marks.filter(m=>m.p===p).length;
+  if(!data){
+    return `<div class="card"><div class="muted">${FERR[p]?tf('Could not load page {p} — {e}.',{p,e:FERR[p]}):tf('Loading page {p}…',{p})}</div>
+      ${FERR[p]?`<button class="cta" data-act="retryPage">${t('Retry')}</button>`:''}</div>`+pnavHtml();
+  }
+  const keys=verseKeys(data);
+  const rev=revealedKeys(p);
+  const allShown=rev.length>=keys.length;
+  return `<div class="pagewrap">${renderMushaf(data,p,rev,state.ui.veil,mset)}</div>
+  ${nm?`<div class="hintline" style="color:var(--danger);margin-bottom:0">${tf(nm>1?'{n} underlined words — mistakes marked by your teacher':'{n} underlined word — mistakes marked by your teacher',{n:nm})}</div>`:''}
+  ${pnavHtml()}
+  <div class="hintline" style="margin-top:6px">${t('Tap an ayah to hide or show it · Listen plays the shown ayahs')}</div>
+  ${state.ui.tipHide===false?'':`<div class="tip"><span>${t('Tap any ayah to hide it — recite from memory, then tap Next ayah.')}</span><button data-act="tipHide" aria-label="${t('Hide')}">✕</button></div>`}`;
+}
+
+/* ================= REVISION ================= */
+function wheelPages(){const out=[];for(const [a,b] of state.student.memorized)for(let p=a;p<=b;p++)out.push(p);return out}
+function wheelInfo(){
+  const pages=wheelPages();
+  const size=Math.max(1,Math.min(60,(state.plan&&state.plan.size)||3));
+  const total=Math.max(1,Math.ceil(pages.length/size));
+  const i=((state.ui.wheelI|0)%total+total)%total;
+  const from=pages[i*size]||1,to=pages[Math.min(pages.length,(i+1)*size)-1]||from;
+  return {pages,size,total,i,from,to};
+}
+function revDraft(){
+  const w=wheelInfo();
+  const d=state.ui.revDraft||{};
+  return {from:d.from||w.from,to:d.to||w.to,reps:d.reps||1,date:d.date||ymd(new Date()),src:d.src||null};
+}
+function viewRevision(){
+  const s=state.student,T0=sod(new Date());
+  const dr=revDraft();
+  const w=wheelInfo();
+  const custom=!!(state.ui.revDraft&&(state.ui.revDraft.from||state.ui.revDraft.to)&&(dr.from!==w.from||dr.to!==w.to));
+  const D=fromYmd(dr.date);
+  const today=reviewsOn(D);
+  const lastS=state.sessions[state.sessions.length-1];
+  const days=[...Array(7)].map((_,i)=>{const d=addDays(T0,-(6-i));return {d,list:reviewsOn(d)}});
+  const rows=days.map(({d,list})=>{
+    const isToday=ymd(d)===ymd(T0);
+    return `<div class="day-row ${isToday?'today':''}">
+      <div class="day-lbl"><b>${esc(wdShort(d))}</b><span>${d.getDate()}</span></div>
+      <div style="flex:1">
+        ${list.length?list.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${tf('Page {p}',{p:r.from})} ${arw()} ${tf('Page {p}',{p:r.to})}</b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join(''):'<span class="empty-lbl">—</span>'}
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="card">
+      <div class="daterow">
+        <div class="h2" style="margin:0">${dateLong(D)}</div>
+        <input type="date" id="rdate" class="datein" value="${dr.date}" max="${ymd(T0)}" aria-label="${t('Date')}">
+      </div>
+      <div class="wrow"><span class="h2" style="margin:0">${custom?t('Revision'):t("Today's revision")}</span><span class="muted" style="font-size:11.5px">${custom?(state.ui.revDraft&&state.ui.revDraft.src==='teacher'?t('set by teacher'):t('edited')):tf('Part {i} of {n}',{i:w.i+1,n:w.total})}</span></div>
+      ${custom?'':`<div class="wseg">${Array.from({length:w.total},(_,k)=>`<i class="${k<w.i?'done':k===w.i?'cur':''}"></i>`).join('')}</div>
+      <div class="muted" style="font-size:11.5px;margin:-2px 0 8px">${tf('Your {n} memorized pages are split into {t} parts — one part a day.',{n:w.pages.length,t:w.total})}</div>`}
+      <div class="logform">
+        <div class="lf"><label>${t('From')}</label><button class="pickfld" data-act="pickFor" data-t="rfrom"><b>${tf('Page {p}',{p:dr.from})}</b><span>${esc(surahByPage(dr.from)[LANG==='ar'?2:1])}</span></button></div>
+        <div class="arr">${LANG==='ar'?'←':'→'}</div>
+        <div class="lf"><label>${t('To')}</label><button class="pickfld" data-act="pickFor" data-t="rto"><b>${tf('Page {p}',{p:dr.to})}</b><span>${esc(surahByPage(dr.to)[LANG==='ar'?2:1])}</span></button></div>
+      </div>
+      ${today.length?`<div class="todaylist">${today.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${tf('Page {p}',{p:r.from})} ${arw()} ${tf('Page {p}',{p:r.to})}</b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join('')}</div>`:''}
+    </div>
+    ${marksCard()}
+    <div class="card">
+      <div class="h2">${t('Last 7 days')}</div>
+      ${rows}
+    </div>
+    ${otherMarksCard()}`;
+}
+
+/* ================= PROGRESS ================= */
+function viewProgress(){
+  const s=state.student,m=memCount(s),lm=lastMem(s),pct=m/604*100;
+  const streak=calcStreak();
+  const T0=sod(new Date()),mon=addDays(T0,-dayIdx(T0));
+  let dw=0;for(let i=0;i<=dayIdx(T0);i++)if(reviewsOn(addDays(mon,i)).length)dw++;
+  const elapsed=dayIdx(T0)+1;
+  const ranges=s.memorized.map(([a,b])=>`<div class="range-row"><b>${a} – ${b}</b><span class="muted">${tf('{n} pages · Juz {j}',{n:b-a+1,j:juzOf(a)})}</span></div>`).join('');
+  return `<div class="pnav">
+      <button class="navbtn" data-act="backTab">${LANG==='ar'?'›':'‹'}</button>
+      <div class="pnum" dir="auto"><b>${t('Progress')}</b><span>${tf('{m} of 604 pages · Juz {j}',{m,j:juzOf(lm)})}</span></div>
+      <div class="navbtn" style="visibility:hidden">›</div>
+    </div>
+    <div class="card">
+      <div class="hero-num">${m}<span>${t('/ 604 pages')}</span></div>
+      <div class="bar"><i style="width:${Math.max(1.5,pct)}%"></i></div>
+      <div class="hero-meta"><span>${tf('Juz {j}',{j:juzOf(lm)})}</span><span>${tf('Page {p}',{p:lm})}</span><span>${pct.toFixed(1)}%</span></div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><b>${streak}</b><span>${t('Day streak')}</span></div>
+      <div class="tile"><b>${dw}/${elapsed}</b><span>${t('This week')}</span></div>
+      <div class="tile"><b>${state.sessions.length}</b><span>${t('Sessions')}</span></div>
+    </div>
+    <div class="card">
+      <div class="h2">${t('Memorized')}</div>
+      ${ranges}
+    </div>`;
+}
+
+/* ================= TEACHER ================= */
+let tform={newGrade:null,revGrade:null};
+let tmpMarks=new Set();
+const gLabel=g=>g?t(GRADES[g]):t('not graded');
+function teacherRevPage(){
+  const dr=revDraft(),a=Math.min(dr.from,dr.to),b=Math.max(dr.from,dr.to);
+  return Math.min(b,Math.max(a,state.ui.revPage||a));
+}
+function viewTeacher(){
+  const s=state.student,T0=sod(new Date());
+  const np=state.ui.page;
+  const d=pageData(np);
+  const drr=revDraft(),rf=Math.min(drr.from,drr.to),rt=Math.max(drr.from,drr.to);
+  const rp=teacherRevPage(),rd=pageData(rp);
+  const nx=state.ui.nextRange||{};
+  const npNote=isMemorized(s,np)
+    ? `${t('Already memorized — open the new page in the Memorize tab.')}${lastMem(s)<604?` <button class="linkbtn" style="display:inline;margin:0" data-act="useNewPage">${tf('Go to new page · {p}',{p:lastMem(s)+1})}</button>`:''}`
+    : t('Tap a word to flag it while listening — the flags are temporary');
+  const nt=tform.newGrade==='needs'?t('The page stays unvalidated — the student retries it.'):tform.newGrade?t('Good or Average validates the page and moves it to memorized.'):t('Pick a grade after listening.');
+  const hist=state.sessions.slice(-8).reverse().map(x=>`<div class="hrow${x.date===ymd(T0)?' today':''}">
+      <div class="hdate">${dateShort(fromYmd(x.date))} · #${x.no}</div>
+      <div class="hmain">${tf('Page {p}',{p:x.page})} · ${x.validated?t('validated ✓'):t('needs more work')} · ${gLabel(x.grade)}</div>
+      <div class="hsub muted">${tf('Revision {a} → {b} · {g}',{a:x.revFrom,b:x.revTo,g:gLabel(x.revGrade)})}${x.nextFrom?` · ${tf('Next: {a} → {b}',{a:x.nextFrom,b:x.nextTo})}`:''}</div>
+    </div>`).join('');
+  return `<div class="card">
+      <div class="h2">${t('New page evaluation')}</div>
+      <div class="np-row"><b>${tf('Page {p}',{p:np})}</b><span>${esc(pageSurahLabel(np))} · ${tf('Juz {j}',{j:juzOf(np)})}</span></div>
+      <div class="muted" style="margin:-8px 0 10px;font-size:12px">${npNote}</div>
+      ${d?`<div class="pagewrap">${renderMushaf(d,np,verseKeys(d),state.ui.veil,marksSet(),'tmpmark',tmpMarks)}</div>
+        ${tmpMarks.size?`<div class="hintline" style="color:var(--gold);margin-top:-4px">${tf(tmpMarks.size>1?'{n} temporary flags — tell the student at the end of the page; not saved':'{n} temporary flag — tell the student at the end of the page; not saved',{n:tmpMarks.size})}</div>`:''}`
+        :`<div class="muted">${FERR[np]?tf('Could not load page {p}',{p:np}):t('Loading page…')}</div>`}
+      <div class="lbl">${t('Memorization quality')}</div>
+      <div class="seg3">
+        ${['good','average','needs'].map(g=>`<button class="${tform.newGrade===g?'on':''}" data-act="tgrade" data-k="newGrade" data-v="${g}">${t(GRADES[g])}</button>`).join('')}
+      </div>
+      <div class="note">${nt}</div>
+    </div>
+    <div class="card">
+      <div class="h2">${t('Revision evaluation')}</div>
+      <div class="logform" style="margin-bottom:10px">
+        <div class="lf"><button class="pickfld" data-act="pickFor" data-t="rfrom"><b>${tf('Page {p}',{p:rf})}</b><span>${esc(surahName(rf))}</span></button></div>
+        <div class="arr">${arw()}</div>
+        <div class="lf"><button class="pickfld" data-act="pickFor" data-t="rto"><b>${tf('Page {p}',{p:rt})}</b><span>${esc(surahName(rt))}</span></button></div>
+      </div>
+      <div class="muted" style="margin:-4px 0 8px;font-size:12px">${t('tap a word to underline a mistake')}</div>
+      ${rd?`<div class="pagewrap">${renderMushaf(rd,rp,verseKeys(rd),state.ui.veil,marksSet(),'markword')}</div>`
+        :`<div class="muted">${FERR[rp]?tf('Could not load page {p}',{p:rp}):tf('Loading page {p}…',{p:rp})}</div>`}
+      <div class="pnav">
+        <button class="navbtn" data-act="rpage" data-d="1"${rp>=rt?' disabled':''}>‹</button>
+        <div class="pnum" dir="auto"><b>${tf('Page {p}',{p:rp})}</b><span>${rd?esc(pageLabel(rd))+' · ':''}${tf('Juz {j}',{j:juzOf(rp)})}</span></div>
+        <button class="navbtn" data-act="rpage" data-d="-1"${rp<=rf?' disabled':''}>›</button>
+      </div>
+      <div class="lbl">${t('Revision recitation')}</div>
+      <div class="seg3">
+        ${[['good','Good'],['average','Average'],['weak','Weak']].map(([g,l])=>`<button class="${tform.revGrade===g?'on':''}" data-act="tgrade" data-k="revGrade" data-v="${g}">${t(l)}</button>`).join('')}
+      </div>
+      ${state.marks.length?`<div class="note">${tf(state.marks.length>1?'{n} words underlined — the student sees them in Revision':'{n} word underlined — the student sees it in Revision',{n:state.marks.length})}</div>`:''}
+      <div class="mrow" style="padding:10px 0 0;margin-top:8px;border-top:1px dashed var(--line)">
+        <span class="lbl" style="margin:0">${t('Next revision')}</span>
+        <span style="display:flex;align-items:center;gap:6px">
+          <button class="nbtn" data-act="pickNext" data-t="nfrom">${nx.from||'—'} ▾</button>
+          <span class="arr" style="padding:0;font-size:14px">${arw()}</span>
+          <button class="nbtn" data-act="pickNext" data-t="nto">${nx.to||'—'} ▾</button>
+          ${(nx.from||nx.to)?`<button class="nbtn" data-act="clearNext" aria-label="${t('Remove')}">✕</button>`:''}
+        </span>
+      </div>
+    </div>
+    ${state.sessions.length?`<div class="card">
+      <div class="h2">${t('History')}</div>
+      ${hist}
+    </div>`:''}`;
+}
+function surahByPage(p){let row=SURAHS[0];for(const r of SURAHS){if(r[4]<=p)row=r;else break}return row}
+function surahName(p){const r=surahByPage(p);return r[LANG==='ar'?2:1]}
+function surahEnd(p){const i=SURAHS.indexOf(surahByPage(p));return SURAH_PAGES[i]?SURAH_PAGES[i][1]:604}
+function pageSurahLabel(p){const d=pageData(p);if(d){const l=pageLabel(d);if(l)return l}return surahName(p)}
+function surahOfPage(p){
+  const d=pageData(p);
+  if(d){const m=d.lines.filter(l=>l.type==='text').flatMap(l=>l.words.map(w=>+w.l.split(':')[0]));if(m.length)return m[0]}
+  return 0;
+}
+
+/* ================= SHEET (page picker) ================= */
+let pickFor=null;
+function openPicker(target){
+  pickFor=(target&&target!=='ui')?target:null;
+  const dr=revDraft(),nx=state.ui.nextRange||{};
+  const cur=pickFor==='rfrom'?dr.from:pickFor==='rto'?dr.to:pickFor==='nfrom'?(nx.from||dr.from):pickFor==='nto'?(nx.to||dr.to):state.ui.page;
+  const el=document.getElementById('sheet');
+  el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>${pickFor?t((pickFor==='rfrom'||pickFor==='nfrom')?'From — choose page':'To — choose page'):t('Go to')}</h3>
+    <div class="gorow">
+      <input class="inp" id="pgval" type="number" inputmode="numeric" min="1" max="604" value="${cur}">
+      <button class="pill" data-act="goPage">${pickFor?t('Use page'):t('Open page')}</button>
+    </div>
+    <div class="searchbox"><input id="ssearch" placeholder="${t('Search surah — name, number, page…')}" autocomplete="off"></div>
+    <div class="muted" style="font-size:11px;margin:7px 2px 0">${t('Tap a surah to show its pages')}</div>
+    <div class="slist" id="slist">
+      ${SURAHS.map(([n,tr,ar,ac,sp],i)=>{
+        const pp=SURAH_PAGES[i]||[sp,sp],ps=pp[0],pe=pp[1];
+        const nm=LANG==='ar'?ar:tr;
+        let chips='';for(let q=ps;q<=pe;q++)chips+=`<button class="pgchip" data-act="goPage" data-v="${q}">${q}</button>`;
+        return `<div class="sitem" data-a="${ps}" data-b="${pe}" data-name="${n} ${esc(tr.toLowerCase())} ${esc(ar)} p.${ps} ${ps} ${pe}">
+          <div class="srow" data-act="pickSurah">
+            <span class="snum">${n}</span><span class="sname">${esc(nm)}${LANG==='ar'?'':`<i class="ar">${esc(ar)}</i>`}</span><span class="smeta">${ac} · ${tf('p.{p}',{p:ps})}${pe>ps?'–'+pe:''}</span><span class="sch">▾</span></div>
+          <div class="spages" hidden>${chips}</div>
+        </div>`}).join('')}
+    </div>
+  </div>`;
+  el.classList.add('open');
+}
+function closeSheet(){pickFor=null;selState=null;const el=document.getElementById('sheet');el.classList.remove('open');el.innerHTML=''}
+function setRevPage(which,val){
+  const p=Math.max(1,Math.min(604,parseInt(val,10)||1));
+  const d=revDraft();
+  if(which==='rfrom')d.from=p;else d.to=p;
+  d.src='user';
+  state.ui.revDraft=d;save();closeSheet();render();
+  if(which==='rfrom')openPicker('rto');
+}
+function setNextPage(which,val){
+  const p=Math.max(1,Math.min(604,parseInt(val,10)||1));
+  const nx=Object.assign({},state.ui.nextRange||{});
+  if(which==='nfrom')nx.from=p;else nx.to=p;
+  state.ui.nextRange=nx;save();closeSheet();render();
+  if(which==='nfrom')openPicker('nto');
+}
+function goPage(p){
+  p=Math.max(1,Math.min(604,parseInt(p,10)||1));
+  state.ui.page=p;save();closeSheet();render();
+  if(!pageData(p))ensurePage(p);
+}
+
+/* ================= LOGIC ================= */
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2000)}
+function revealedKeys(p){
+  const d=pageData(p);if(!d)return [];
+  const keys=verseKeys(d);
+  const rv=state.ui.revealed[p];
+  return rv===undefined?keys:rv.filter(k=>keys.includes(k));
+}
+function toggleReveal(v){
+  const p=state.ui.page;
+  let arr=revealedKeys(p).slice();
+  const i=arr.indexOf(v);
+  if(i>=0)arr.splice(i,1);else arr.push(v);
+  state.ui.revealed[p]=arr;save();render();
+}
+function toggleMark(l,page){
+  const i=state.marks.findIndex(m=>m.l===l);
+  if(i>=0){state.marks.splice(i,1);save();render();return}
+  const p=page||state.ui.page;
+  const d=pageData(p);let found=null;
+  if(d)for(const ln of d.lines){if(ln.type!=='text')continue;for(const w of ln.words)if(w.l===l){found=w;break}}
+  if(!found)return;
+  const toks=(found.w||'').split(' ');if(toks.length>1&&AYA_NUM.test(toks[toks.length-1]))toks.pop();
+  state.marks.push({l,v:l.split(':').slice(0,2).join(':'),p,w:toks.join(' '),at:Date.now()});
+  save();render();
+}
+function markRowHtml(m){
+  const sn=SURAHS[+m.v.split(':')[0]-1];
+  return `<div class="mark-row" data-act="openMark" data-l="${esc(m.l)}">
+    <span class="mw">${esc(m.w||'')}</span>
+    <span class="mr"><b>${esc(sn?(LANG==='ar'?sn[2]:sn[1]):'Surah '+m.v.split(':')[0])} ${esc(m.v)}</b><span>${tf('Page {p}',{p:m.p})}</span></span>
+    <button class="mx" data-act="unmark" data-l="${esc(m.l)}" aria-label="${t('Remove')}">✕</button>
+  </div>`;
+}
+function marksRange(){const dr=revDraft();return [Math.min(dr.from,dr.to),Math.max(dr.from,dr.to)]}
+function marksCmp(a,b){return (a.p-b.p)||a.v.localeCompare(b.v,undefined,{numeric:true})||(a.l<b.l?-1:a.l>b.l?1:0)}
+function marksCard(){
+  if(!state.marks.length)return '';
+  const [a,b]=marksRange();
+  const inR=state.marks.filter(m=>m.p>=a&&m.p<=b).sort(marksCmp);
+  if(!inR.length)return `<div class="card"><div class="h2">${t('Focus — mistakes from your teacher')}</div><div class="muted" style="font-size:12px">${t('No teacher mistakes in today’s revision pages.')}</div></div>`;
+  return `<div class="card">
+    <div class="h2">${t('Focus — mistakes from your teacher')}</div>
+    ${inR.map(markRowHtml).join('')}
+    <div class="muted" style="font-size:11.5px;margin-top:8px">${t('Tap a word to open its page in the mushaf.')}</div>
+  </div>`;
+}
+function otherMarksCard(){
+  if(!state.marks.length)return '';
+  const [a,b]=marksRange();
+  const out=state.marks.filter(m=>m.p<a||m.p>b).sort(marksCmp);
+  if(!out.length)return '';
+  return `<div class="card">
+    <div class="h2">${t('Other mistakes')}</div>
+    <div class="muted" style="font-size:11.5px;margin:-2px 0 6px">${t('From other pages — not in today’s revision.')}</div>
+    ${out.map(markRowHtml).join('')}
+  </div>`;
+}
+function openMark(l){
+  const m=state.marks.find(x=>x.l===l);if(!m)return;
+  state.ui.tab='memorize';state.ui.focus=l;
+  goPage(m.p);
+}
+function revealNext(){
+  const p=state.ui.page;
+  const keys=verseKeys(pageData(p));
+  const arr=revealedKeys(p).slice();
+  const next=keys.find(k=>!arr.includes(k));
+  if(!next){toast(t('All ayahs revealed'));return}
+  arr.push(next);state.ui.revealed[p]=arr;save();render();
+}
+function logRevision(){
+  const d=revDraft();
+  const {from,to}=d;
+  if(!(from>=1&&to<=604&&from<=to)){toast(t('Invalid pages'));return}
+  const day=fromYmd(d.date),now=new Date();
+  state.reviews.push({id:'r'+Date.now(),ymd:d.date,from,to,reps:1,at:new Date(day.getFullYear(),day.getMonth(),day.getDate(),now.getHours(),now.getMinutes()).toISOString()});
+  const w=wheelInfo();
+  if(from===w.from&&to===w.to){state.ui.wheelI=(w.i+1)%w.total;state.ui.revDraft=null}
+  else state.ui.revDraft={...d,date:ymd(new Date())};
+  save();render();toast(t('Review logged ✓'));
+}
+function toggleTmpMark(l){if(tmpMarks.has(l))tmpMarks.delete(l);else tmpMarks.add(l);render()}
+function openMenu(){
+  const m=memCount(state.student);
+  const el=document.getElementById('sheet');
+  el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>${t('Menu')}</h3>
+    <div class="mrow" data-act="openSelector" data-mode="memo" style="cursor:pointer">
+      <span><b style="font-size:14px;font-weight:650">${t('Revision pages')}</b></span><b>${m} / 604</b>
+    </div>
+    <div class="muted" style="font-size:11px;margin:-6px 0 4px">${t('The pages you revise (murajaa) — not the new page you are learning.')}</div>
+    <div class="mrow"><span>${t('Pages a day')}</span>
+      <input id="wsize" class="sel" style="max-width:22%;text-align:center" type="number" inputmode="numeric" min="1" max="60" value="${(state.plan&&state.plan.size)||3}"></div>
+    <div class="mrow" data-act="openProgress" style="cursor:pointer">
+      <span style="display:flex;align-items:center;gap:9px">${ic('chart')} ${t('Progress')}</span><b>${m} / 604</b>
+    </div>
+    <div class="mhead">${t('Settings')}</div>
+    <div class="mrow"><span>${t('Reciter')}</span>
+      <select id="mreciter" class="sel" style="max-width:62%">${RECITERS.map(([id,nm,arnm])=>`<option value="${id}"${state.ui.reciter===id?' selected':''}>${LANG==='ar'?arnm:nm}</option>`).join('')}</select></div>
+    <div class="mrow"><span>${t('Hidden ayahs')}</span>
+      <div class="seg">${[['blur','Blur'],['blank','Blank']].map(([k,l])=>`<button class="${state.ui.veil===k?'on':''}" data-act="mveil" data-v="${k}">${t(l)}</button>`).join('')}</div></div>
+    <div class="mrow"><span>${t('Language')}</span>
+      <div class="seg">${LANGS.map(([k,l])=>`<button class="${LANG===k?'on':''}" data-act="mlang" data-v="${k}">${l}</button>`).join('')}</div></div>
+    <div class="credit" style="margin-top:10px">AyatPage · Mushaf: zonetecde/mushaf-layout (QPC2 · KFGQPC fonts) · Surah index: risan/quran-json · Audio: everyayah.com</div>
+  </div>`;
+  el.classList.add('open');
+}
+function openRevSheet(id){
+  const r=state.reviews.find(x=>x.id===id);if(!r)return;
+  const el=document.getElementById('sheet');
+  el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>${t('Edit revision')}</h3>
+    <div class="muted" style="margin:0 0 8px">${dateShort(fromYmd(r.ymd))} · ${hhmm(r.at)}</div>
+    <div class="lf" style="margin-bottom:12px"><label>${t('Date')}</label><input id="erdate" class="datein" type="date" value="${r.ymd}" max="${ymd(new Date())}"></div>
+    <div class="logform">
+      <div class="lf"><label>${t('From')}</label><input id="erfrom" type="number" inputmode="numeric" min="1" max="604" value="${r.from}"></div>
+      <div class="arr">${LANG==='ar'?'←':'→'}</div>
+      <div class="lf"><label>${t('To')}</label><input id="erto" type="number" inputmode="numeric" min="1" max="604" value="${r.to}"></div>
+    </div>
+    <button class="cta" data-act="saveRevEdit" data-id="${r.id}">${t('Save changes')}</button>
+    <button class="cta" style="background:#fff;color:var(--danger);border:1.5px solid #f0d3ce;margin-top:8px" data-act="delRev" data-id="${r.id}">${t('Delete this revision')}</button>
+  </div>`;
+  el.classList.add('open');
+}
+function saveRevEdit(id){
+  const r=state.reviews.find(x=>x.id===id);if(!r)return;
+  const from=parseInt(document.getElementById('erfrom').value,10);
+  const to=parseInt(document.getElementById('erto').value,10);
+  if(!(from>=1&&to<=604&&from<=to)){toast(t('Invalid pages'));return}
+  const dsel=document.getElementById('erdate');
+  if(dsel&&dsel.value){
+    const day=fromYmd(dsel.value),prev=new Date(r.at);
+    r.ymd=dsel.value;
+    r.at=new Date(day.getFullYear(),day.getMonth(),day.getDate(),prev.getHours(),prev.getMinutes()).toISOString();
+  }
+  r.from=from;r.to=to;
+  save();closeSheet();render();toast(t('Revision updated ✓'));
+}
+function delRev(id){
+  state.reviews=state.reviews.filter(x=>x.id!==id);
+  save();closeSheet();render();toast(t('Revision deleted'));
+}
+function addMemorized(s,page){
+  for(const r of s.memorized)if(page>=r[0]&&page<=r[1])return;
+  if(page===lastMem(s)+1)s.memorized[s.memorized.length-1][1]=page;
+  else{s.memorized.push([page,page]);s.memorized.sort((a,b)=>a[0]-b[0])}
+}
+function saveSession(){
+  const s=state.student,T0=sod(new Date());
+  const last=state.sessions[state.sessions.length-1];
+  if(last&&last.date===ymd(T0)){toast(t('Session already saved today'));return}
+  const np=state.ui.page;
+  if(isMemorized(s,np)){toast(tf('Page {p} is already memorized — open the new page in the Memorize tab.',{p:np}));return}
+  if(!tform.newGrade){toast(t('Choose the memorization quality first'));return}
+  const validated=tform.newGrade!=='needs';
+  const drs=revDraft(),rf=Math.min(drs.from,drs.to),rt=Math.max(drs.from,drs.to);
+  const no=(last?last.no:0)+1;
+  const nxr=state.ui.nextRange||{};let nf=null,ntq=null;
+  if(nxr.from||nxr.to){nf=Math.min(nxr.from||nxr.to,nxr.to||nxr.from);ntq=Math.max(nxr.from||nxr.to,nxr.to||nxr.from)}
+  state.sessions.push({id:'x'+Date.now(),no,date:ymd(T0),page:np,grade:tform.newGrade,validated,revFrom:rf,revTo:rt,revGrade:tform.revGrade,nextFrom:nf,nextTo:ntq});
+  if(validated)addMemorized(s,np);
+  tform={newGrade:null,revGrade:null};
+  tmpMarks.clear();
+  state.ui.revDraft=nf?{from:nf,to:ntq,reps:1,date:ymd(new Date()),src:'teacher'}:null;state.ui.revPage=null;state.ui.nextRange=null;
+  state.ui.page=Math.min(604,lastMem(s)+1);
+  save();render();toast(validated?tf('Session saved · page {p} validated ✓',{p:np}):t('Session saved · page needs more work'));
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('change',e=>{
+  if(e.target&&e.target.id==='mreciter'){state.ui.reciter=e.target.value;save();if(P.playing)stopAudio();render();openMenu()}
+  if(e.target&&e.target.id==='rdate'){const d=revDraft();d.date=e.target.value||ymd(new Date());state.ui.revDraft=d;save();render()}
+  if(e.target&&e.target.id==='wsize'){state.plan.size=Math.max(1,Math.min(60,parseInt(e.target.value,10)||3));state.ui.wheelI=0;state.ui.revDraft=null;save();render();openMenu()}
+});
+document.addEventListener('input',e=>{
+  if(e.target&&e.target.id==='selsearch'){selQ=e.target.value;selFilter()}
+  if(e.target&&e.target.id==='obsize'){obSize=Math.max(1,Math.min(60,parseInt(e.target.value,10)||3))}
+  if(e.target&&e.target.id==='ssearch'){
+    const q=e.target.value.toLowerCase().trim();
+    const qn=/^\d+$/.test(q)?+q:null;
+    document.querySelectorAll('#slist .sitem').forEach(r=>{
+      let ok=!q||r.dataset.name.includes(q);
+      if(!ok&&qn!==null&&qn>=+r.dataset.a&&qn<=+r.dataset.b)ok=true;
+      r.style.display=ok?'':'none';
+    });
+  }
+});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,v=el.dataset.v;
+  if(a==='tab'){if(v!=='memorize')stopAudio();state.ui.tab=v;save();render()}
+  else if(a==='rep10'){state.ui.rep10=!state.ui.rep10;save();render()}
+  else if(a==='veil'){state.ui.veil=v;save();render()}
+  else if(a==='listen'){if(P.playing)stopAudio();else{const rev=revealedKeys(state.ui.page);if(rev.length)playList(rev,state.ui.rep10?10:1)}}
+  else if(a==='ayah'){if(state.ui.tipHide!==false)state.ui.tipHide=false;toggleReveal(el.dataset.v)}
+  else if(a==='markword'){if(el.dataset.l)toggleMark(el.dataset.l,teacherRevPage())}
+  else if(a==='rpage'){state.ui.revPage=teacherRevPage()+parseInt(el.dataset.d,10);save();render()}
+  else if(a==='revealNext'){revealNext()}
+  else if(a==='revealAll'){const d=pageData(state.ui.page);if(d){state.ui.revealed[state.ui.page]=verseKeys(d);save();render()}}
+  else if(a==='hideAll'){state.ui.revealed[state.ui.page]=[];if(state.ui.tipHide!==false)state.ui.tipHide=false;save();render()}
+  else if(a==='tipHide'){state.ui.tipHide=false;save();render()}
+  else if(a==='page'){state.ui.focus=null;goPage(state.ui.page+parseInt(el.dataset.d,10))}
+  else if(a==='pickPage'){openPicker()}
+  else if(a==='goPage'){const pv=v||document.getElementById('pgval').value;
+    if(pickFor){if(pickFor==='nfrom'||pickFor==='nto')setNextPage(pickFor,pv);else setRevPage(pickFor,pv)}
+    else{state.ui.focus=null;goPage(pv)}}
+  else if(a==='pickFor'){openPicker(el.dataset.t)}
+  else if(a==='pickNext'){openPicker(el.dataset.t)}
+  else if(a==='clearNext'){state.ui.nextRange=null;save();render()}
+  else if(a==='obChoose'){openSelector('onboard')}
+  else if(a==='obchip'){obSize=+el.dataset.v;renderOnboard()}
+  else if(a==='obSave'){const szEl=document.getElementById('obsize');const sz=Math.max(1,Math.min(60,parseInt((szEl&&szEl.value)||obSize||3,10)||3));
+    const rs=(obRanges&&obRanges.length)?obRanges:state.student.memorized;
+    if(!rs||!rs.length){toast(t('Choose pages'));return}
+    state.student.memorized=rs.map(r=>r.slice());state.ui.memoTicks=null;state.plan.size=sz;state.ui.wheelI=0;state.ui.revDraft=null;state.onboarded=true;obRanges=null;obSize=null;
+    save();closeSheet();render();toast(t('Saved ✓'))}
+  else if(a==='obSkip'){state.onboarded=true;save();closeSheet()}
+  else if(a==='openSelector'){openSelector(el.dataset.mode||'memo')}
+  else if(a==='selMode'){selState.tab=v;selState.open=new Set();selState.resetScroll=true;selQ='';renderSelector()}
+  else if(a==='selFold'){const k=el.dataset.k;if(selState.open.has(k))selState.open.delete(k);else selState.open.add(k);renderSelector()}
+  else if(a==='selClose'){if(selState&&selState.ctx==='onboard'){selState=null;renderOnboard()}else closeSheet()}
+  else if(a==='selAll'){if(selUnion().size>=604){selState.sur=new Set();selState.pgs=new Set()}else{const al=new Set();for(let q=1;q<=604;q++)al.add(q);const c=canonSel(al);selState.sur=c.sur;selState.pgs=c.pgs}renderSelector()}
+  else if(a==='selSurah'){const i=+el.dataset.i,r=SURAH_PAGES[i];let pc=0;for(let q=r[0];q<=r[1];q++)if(selState.pgs.has(q))pc++;const on=selState.sur.has(i)||pc===r[1]-r[0]+1;if(on)selState.sur.delete(i);else selState.sur.add(i);for(let q=r[0];q<=r[1];q++)selState.pgs.delete(q);renderSelector()}
+  else if(a==='selJuz'){const i=+el.dataset.i,jr=juzRange(i);let all=true;for(let q=jr[0];q<=jr[1];q++)if(!selUnion().has(q)){all=false;break}if(all){for(let q=jr[0];q<=jr[1];q++)if(selUnion().has(q))selRemovePage(q)}else{for(let q=jr[0];q<=jr[1];q++)selState.pgs.add(q)}renderSelector()}
+  else if(a==='selPage'){const q=+el.dataset.v;if(selUnion().has(q))selRemovePage(q);else selState.pgs.add(q);renderSelector()}
+  else if(a==='selDone'){const rs2=rangesFromPages(selUnion());if(!rs2.length){toast(t('Choose pages'));return}
+    const mode=selState.ctx,ticks=[...selState.sur];selState=null;
+    if(mode==='memo'){state.ui.memoTicks=ticks;state.student.memorized=rs2;state.ui.wheelI=0;state.ui.revDraft=null;save();closeSheet();render()}
+    else{obRanges=rs2;renderOnboard()}}
+  else if(a==='pickSurah'){const box=el.parentElement.querySelector('.spages');const was=!box.hasAttribute('hidden');document.querySelectorAll('#slist .spages').forEach(s=>s.setAttribute('hidden',''));document.querySelectorAll('#slist .srow').forEach(r=>r.classList.remove('open'));if(!was){box.removeAttribute('hidden');el.classList.add('open')}}
+  else if(a==='openRev'){openRevSheet(el.dataset.id)}
+  else if(a==='saveRevEdit'){saveRevEdit(el.dataset.id)}
+  else if(a==='delRev'){delRev(el.dataset.id)}
+  else if(a==='openMark'){openMark(el.dataset.l)}
+  else if(a==='unmark'){state.marks=state.marks.filter(m=>m.l!==el.dataset.l);save();render();toast(t('Underline removed'))}
+  else if(a==='retryPage'){const p=state.ui.page;delete FERR[p];ensurePage(p)}
+  else if(a==='tmpmark'){if(el.dataset.l)toggleTmpMark(el.dataset.l)}
+  else if(a==='menu'){openMenu()}
+  else if(a==='mveil'){state.ui.veil=v;save();render();openMenu()}
+  else if(a==='openProgress'){state.ui.backTab=(state.ui.tab==='progress')?'memorize':state.ui.tab;state.ui.tab='progress';closeSheet();save();render()}
+  else if(a==='backTab'){state.ui.tab=state.ui.backTab||'memorize';save();render()}
+  else if(a==='closeSheet'){closeSheet()}
+  else if(a==='logRevision'){logRevision()}
+  else if(a==='tgrade'){tform[el.dataset.k]=v;render()}
+  else if(a==='saveSession'){saveSession()}
+  else if(a==='useNewPage'){state.ui.page=Math.min(604,lastMem(state.student)+1);save();render()}
+  else if(a==='mlang'){LANG=v;try{localStorage.setItem(KEY+'_lang',v)}catch(err){}applyLang();render();openMenu()}
+});
+
+let selState=null,selQ='',obRanges=null,obSize=null;
+function juzRange(i){return [JUZ_STARTS[i],i+1<JUZ_STARTS.length?JUZ_STARTS[i+1]-1:604]}
+function pagesFromRanges(rs){const s=new Set();for(const r of rs||[])for(let p=r[0];p<=r[1];p++)s.add(p);return s}
+function rangesFromPages(set){const a=[...set].sort((x,y)=>x-y),out=[];let st=null,pr=null;for(const p of a){if(pr===null||p!==pr+1){if(st!==null)out.push([st,pr]);st=p}pr=p}if(st!==null)out.push([st,pr]);return out}
+function canonSel(ps){
+  const sur=new Set(),lastOf={};
+  if(ps.size>=604){for(let i=0;i<SURAHS.length;i++)if(SURAH_PAGES[i])sur.add(i);return {sur,pgs:new Set()}}
+  for(let i=0;i<SURAHS.length;i++){const r=SURAH_PAGES[i];if(r)lastOf[r[0]+'-'+r[1]]=i}
+  for(let i=0;i<SURAHS.length;i++){
+    const r=SURAH_PAGES[i];if(!r)continue;
+    let full=true;for(let q=r[0];q<=r[1];q++)if(!ps.has(q)){full=false;break}
+    if(full&&lastOf[r[0]+'-'+r[1]]===i)sur.add(i);
+  }
+  const used=new Set();
+  for(const i of sur){const r=SURAH_PAGES[i];for(let q=r[0];q<=r[1];q++)used.add(q)}
+  const pgs=new Set();for(const p of ps)if(!used.has(p))pgs.add(p);
+  return {sur,pgs};
+}
+function selUnion(st){st=st||selState;const s=new Set(st.pgs);for(const i of st.sur){const r=SURAH_PAGES[i];if(r)for(let q=r[0];q<=r[1];q++)s.add(q)}return s}
+function selRemovePage(p){
+  const st=selState,before=selUnion();
+  st.pgs.delete(p);
+  for(const i of [...st.sur]){const r=SURAH_PAGES[i];if(r&&p>=r[0]&&p<=r[1])st.sur.delete(i)}
+  for(const q of before){if(q===p)continue;let cov=false;for(const i of st.sur){const r=SURAH_PAGES[i];if(r&&q>=r[0]&&q<=r[1]){cov=true;break}}if(!cov)st.pgs.add(q)}
+}
+function openSelector(mode){
+  const cur=mode==='memo'?state.student.memorized:(obRanges&&obRanges.length?obRanges:state.student.memorized);
+  const ps=pagesFromRanges(cur);
+  let c=null;
+  if(mode==='memo'&&Array.isArray(state.ui.memoTicks)){
+    const sur=new Set(state.ui.memoTicks.filter(i=>{const r=SURAH_PAGES[i];if(!r)return false;for(let q=r[0];q<=r[1];q++)if(!ps.has(q))return false;return true}));
+    const used=new Set();for(const i of sur){const r=SURAH_PAGES[i];for(let q=r[0];q<=r[1];q++)used.add(q)}
+    const pgs=new Set();for(const p of ps)if(!used.has(p))pgs.add(p);
+    c={sur,pgs};
+  }
+  if(!c)c=canonSel(ps);
+  selState={ctx:mode,tab:'surah',sur:c.sur,pgs:c.pgs,open:new Set(),scroll:0};selQ='';
+  renderSelector();
+}
+function selFilter(){
+  const q=(selQ||'').toLowerCase().trim();
+  const qn=/^\d+$/.test(q)?+q:null;
+  document.querySelectorAll('#slistsel .sitem').forEach(r=>{
+    let ok=!q||r.dataset.name.includes(q);
+    if(!ok&&qn!==null&&qn>=+r.dataset.a&&qn<=+r.dataset.b)ok=true;
+    r.style.display=ok?'':'none';
+  });
+}
+function renderSelector(){
+  const prev=document.getElementById('slistsel');
+  if(prev&&!selState.resetScroll)selState.scroll=prev.scrollTop;
+  if(selState.resetScroll)selState.scroll=0;
+  selState.resetScroll=false;
+  const st=selState,U=selUnion(st),n=U.size,rs=rangesFromPages(U);
+  let list='';
+  if(st.tab!=='juz'){
+    list=SURAHS.map(([num,tr,ar,ac,sp],i)=>{
+      const pp=SURAH_PAGES[i]||[sp,sp],ps=pp[0],pe=pp[1];
+      let pcnt=0;for(let q=ps;q<=pe;q++)if(st.pgs.has(q))pcnt++;
+      const ticked=st.sur.has(i)||pcnt===pe-ps+1;
+      const dash=!ticked&&pcnt>0;
+      const nm=LANG==='ar'?ar:tr,open=st.open.has('s'+i);
+      let tiles='';if(open)for(let q=ps;q<=pe;q++)tiles+=`<button class="ptile${U.has(q)?' on':''}" data-act="selPage" data-v="${q}">${q}</button>`;
+      return `<div class="sitem" data-a="${ps}" data-b="${pe}" data-name="${num} ${esc(tr.toLowerCase())} ${esc(ar)} ${ps} ${pe} juz${juzOf(ps)}">
+        <div class="srow" data-act="selFold" data-k="s${i}">
+          <button class="schk2${ticked?' on':dash?' part':''}" data-act="selSurah" data-i="${i}">${ticked?'✓':dash?'–':''}</button>
+          <span class="snum">${num}</span>
+          <span class="sname">${esc(nm)}${LANG==='ar'?'':`<i class="ar">${esc(ar)}</i>`}</span>
+          <span class="smeta">${tf('p.{p}',{p:ps})}${pe>ps?'–'+pe:''}</span>
+          <span class="sch${open?' open':''}">▾</span>
+        </div>
+        ${open?`<div class="pgrid">${tiles}</div>`:''}
+      </div>`}).join('');
+  }else{
+    list=JUZ_STARTS.map((s,i)=>{
+      const jr=juzRange(i),a=jr[0],b=jr[1];
+      let cnt=0,pcn=0;for(let q=a;q<=b;q++){if(U.has(q))cnt++;if(st.pgs.has(q))pcn++}
+      const all=cnt===b-a+1,dash=!all&&pcn>0;
+      const open=st.open.has('j'+i);
+      let tiles='';if(open)for(let q=a;q<=b;q++)tiles+=`<button class="ptile${U.has(q)?' on':''}" data-act="selPage" data-v="${q}">${q}</button>`;
+      return `<div class="sitem" data-a="${a}" data-b="${b}" data-name="juz ${i+1} الجزء ${i+1} ${a} ${b}">
+        <div class="srow" data-act="selFold" data-k="j${i}">
+          <button class="schk2${all?' on':dash?' part':''}" data-act="selJuz" data-i="${i}">${all?'✓':dash?'–':''}</button>
+          <span class="snum">${i+1}</span>
+          <span class="sname">${tf('Juz {j}',{j:i+1})}</span>
+          <span class="smeta">${tf('p.{p}',{p:a})}${b>a?'–'+b:''}</span>
+          <span class="sch${open?' open':''}">▾</span>
+        </div>
+        ${open?`<div class="pgrid">${tiles}</div>`:''}
+      </div>`}).join('');
+  }
+  const el=document.getElementById('sheet');
+  el.innerHTML=`<div class="sheet-bg" data-act="selClose"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>${t('Revision pages')}</h3>
+    <div class="muted" style="font-size:12px;margin:0 0 8px">${st.tab==='juz'?t('Tap a Juz to open its pages · tick the box for the whole Juz · tap pages one by one'):t('Tap a surah to open its pages · tick the box for the whole surah · tap pages one by one')}</div>
+    <div class="selbar">
+      <b style="font-size:13px;font-variant-numeric:tabular-nums">${tf('{n} pages selected',{n})}${rs.length>1?' · '+tf('{r} ranges',{r:rs.length}):''}</b>
+      <span style="flex:1"></span>
+      <button class="pill ghost${n===604?' on':''}" data-act="selAll">${n===604?t('Clear'):t('Whole Quran')}</button>
+    </div>
+    <div class="seg" style="align-self:flex-start;margin-bottom:6px"><button class="${st.tab!=='juz'?'on':''}" data-act="selMode" data-v="surah">${t('By surah')}</button><button class="${st.tab==='juz'?'on':''}" data-act="selMode" data-v="juz">${t('By Juz')}</button></div>
+    <div class="searchbox" style="margin-top:4px"><input id="selsearch" placeholder="${st.tab==='juz'?t('Search juz — number, page…'):t('Search surah — name, number, page…')}" autocomplete="off"></div>
+    <div class="slist" id="slistsel">${list}</div>
+    <button class="cta" data-act="selDone" style="margin-top:8px">${t('Done')}</button>
+  </div>`;
+  el.classList.add('open');
+  const inp=document.getElementById('selsearch');if(inp)inp.value=selQ;
+  selFilter();
+  const nl=document.getElementById('slistsel');if(nl&&st.scroll)nl.scrollTop=st.scroll;
+}
+function openOnboard(){obRanges=state.student.memorized.map(r=>r.slice());obSize=null;renderOnboard()}
+function renderOnboard(){
+  const el=document.getElementById('sheet');
+  const rs=obRanges||[];
+  const pages=rs.reduce((a,r)=>a+(r[1]-r[0]+1),0);
+  const sum=rs.length?rs.map(([a,b])=>a===b?`${a}`:`${a}–${b}`).join(', '):'—';
+  const cur=obSize||(state.plan&&state.plan.size)||3;
+  el.innerHTML=`<div class="sheet-bg"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>${t('Welcome')}</h3>
+    <div class="muted" style="margin:0 0 10px">${t('Pick the pages you revise (murajaa) — your memorized pages, not the new page you are learning.')}</div>
+    <div class="card" style="margin:0 0 10px;border-radius:14px;padding:12px">
+      <div class="h2" style="margin-bottom:4px">${t('Revision pages')}</div>
+      <div style="font-size:14.5px;font-weight:650">${sum}</div>
+      <div class="muted" style="font-size:11.5px">${tf('{n} pages selected',{n:pages})}</div>
+      <button class="cta" style="background:#fff;color:var(--green);border:1.5px solid #cfe2d5;margin-top:10px" data-act="obChoose">${t('Choose pages')}</button>
+    </div>
+    <div class="mrow"><span>${t('Pages a day')}</span>
+      <input id="obsize" class="sel" style="max-width:22%;text-align:center" type="number" inputmode="numeric" min="1" max="60" value="${cur}"></div>
+    <div class="mrow" style="padding-top:0"><span class="muted" style="font-size:12px">${t('Suggested')}</span>
+      <span style="display:flex;gap:6px">${[3,5,7,10].map(n=>`<button class="nbtn" data-act="obchip" data-v="${n}">${n}</button>`).join('')}</span></div>
+    <button class="cta" data-act="obSave">${t('Start')}</button>
+    <button class="cta" style="background:#fff;color:var(--muted);border:1.5px solid var(--line);margin-top:8px" data-act="obSkip">${t('Skip')}</button>
+  </div>`;
+  el.classList.add('open');
+}
+
+/* ---------- boot ---------- */
+applyLang();
+render();
+pullState();
+if(!state.onboarded)setTimeout(()=>{if(!state.onboarded)openOnboard()},350);
+</script>
+</body>
+</html>

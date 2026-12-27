@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AyatPage</string>
+    <string name="widget_memorize_name">AyatPage — Memorize</string>
+    <string name="widget_revision_name">AyatPage — Revision</string>
+    <string name="widget_memorize_desc">Your new page (what you are memorizing now)</string>
+    <string name="widget_revision_desc">Today\'s revision range</string>
+</resources>
