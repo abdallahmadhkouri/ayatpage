@@ -50,8 +50,7 @@
         android:textSize="11sp"
         android:textStyle="bold"
         android:textColor="@color/green"
-        android:visibility="gone"
-        android:text="REPETITION · Page 581 · 12/30"/>
+        android:text="Repetition · Page 581 · 12/30"/>
 
     <ProgressBar
         android:id="@+id/w_prog"
@@ -61,8 +60,7 @@
         android:layout_marginTop="4dp"
         android:max="30"
         android:progress="0"
-        android:progressDrawable="@drawable/wprog"
-        android:visibility="gone"/>
+        android:progressDrawable="@drawable/wprog"/>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -90,14 +88,12 @@
         <TextView
             android:id="@+id/w_btn3"
             style="@style/WidgetBtn"
-            android:text="−"
-            android:visibility="gone"/>
+            android:text="−"/>
 
         <TextView
             android:id="@+id/w_btn4"
             style="@style/WidgetBtn"
             android:layout_width="54dp"
-            android:text="+1"
-            android:visibility="gone"/>
+            android:text="+1"/>
     </LinearLayout>
 </LinearLayout>

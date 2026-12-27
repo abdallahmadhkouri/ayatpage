@@ -536,6 +536,8 @@ const TR={
  "Tick page {p}":{fr:"Cocher page {p}",ar:"أكمل صفحة {p}"},
  "Tick each page once you have revised it — the day is logged when every page is ticked.":{fr:"Cochez chaque page après l'avoir révisée — la journée est validée quand toutes les pages sont cochées.",ar:"أكمل كل صفحة بعد مراجعتها — تُسجَّل مراجعة اليوم عند إكمال كل الصفحات."},
  "Revision logged ✓":{fr:"Révision validée ✓",ar:"تمت المراجعة ✓"},
+ "Revision done":{fr:"Révision faite",ar:"تمت المراجعة"},
+ "No repetition — tap +1 to start":{fr:"Aucune répétition — touchez +1 pour commencer",ar:"لا تكرار — اضغط +1 للبدء"},
  "tap a word to underline a mistake":{fr:"touchez un mot pour souligner une erreur",ar:"اضغط على كلمة لتسطير خطأ"}
 };
 function t(s){const r=TR[s];return r&&r[LANG]!==undefined?r[LANG]:s}
@@ -761,26 +763,34 @@ function widgetSnapshot(){
   const doneToday=reviewsOn(sod(new Date())).length>0;
   const sub=custom?(state.ui.revDraft&&state.ui.revDraft.src==='teacher'?t('set by teacher'):t('edited')):tf('Part {i} of {n}',{i:w.i+1,n:w.total});
   const hasMem=state.student.memorized.length>0;
-  const tk=hasMem?revTickState():{pages:[],ticked:[]};
-  const revLine1=hasMem?tf('Page {p}',{p:dr.from})+' '+arw()+' '+dr.to:t('Choose your pages');
-  const revLine2=hasMem?(doneToday?sub+' ✓':sub+' · '+tk.ticked.length+'/'+Math.max(1,tk.pages.length)):'';
-  let revNext=null;
-  if(!doneToday&&state.student.memorized.length){
-    let l1=revLine1,l2;
-    if(dr.from===w.from&&dr.to===w.to&&w.total>1&&w.pages.length){
-      const j=(w.i+1)%w.total;
-      const f2=w.pages[j*w.size],t2=w.pages[Math.min(w.pages.length,(j+1)*w.size)-1];
-      l1=tf('Page {p}',{p:f2})+' '+arw()+' '+t2;
-      l2=tf('Part {i} of {n}',{i:j+1,n:w.total})+' ✓';
-    } else l2=sub+' ✓';
-    revNext={line1:l1,line2:l2};
-  }
+  let revPages=[],revTicked=[],revLine1='',revLine2='',revSub='';
+  if(hasMem){
+    if(doneToday){
+      const list=reviewsOn(sod(new Date())),last=list[list.length-1];
+      for(let p=last.from;p<=last.to;p++)revPages.push(p);
+      revTicked=revPages.slice();
+      revLine1=tf('Page {p}',{p:last.from})+' '+arw()+' '+last.to;
+      let s2='';
+      const wi=w.pages.indexOf(last.from);
+      if(wi>=0){
+        const j=Math.floor(wi/w.size);
+        if(w.pages[Math.min(w.pages.length,(j+1)*w.size)-1]===last.to)s2=tf('Part {i} of {n}',{i:j+1,n:w.total});
+      }
+      revSub=s2;
+      revLine2=(s2||t('Revision done'))+' ✓';
+    } else {
+      const tk=revTickState();
+      revPages=tk.pages;revTicked=tk.ticked;
+      revLine1=tf('Page {p}',{p:dr.from})+' '+arw()+' '+dr.to;
+      revSub=sub;
+      revLine2=sub+' · '+tk.ticked.length+'/'+Math.max(1,tk.pages.length);
+    }
+  } else { revLine1=t('Choose your pages'); revLine2=''; }
   const pp=t('Page {p}').split('{p}'),jp=t('Juz {j}').split('{j}');
   const rp=state.student.repetition||null;
   return {lang:LANG,memTitle:t('Memorize'),memLine1:tf('Page {p}',{p:pg}),memLine2:(pageSurahLabel(pg)||'')+' · '+tf('Juz {j}',{j:juzOf(pg)}),memPage:pg,
-    revTitle:t("Today's revision"),revLine1,revLine2,revFrom:hasMem?dr.from:0,revTo:hasMem?dr.to:0,revDate:dr.date,doneToday,revNext,
-    revSub:sub,revPages:tk.pages,revTicked:tk.ticked,
-    repTitle:t('Repetition'),repPage:rp?(rp.page|0):0,repN:rp?(rp.n|0):0,repTotal:30,
+    revTitle:t("Today's revision"),revLine1,revLine2,revSub,revPages,revTicked,doneToday,
+    repTitle:t('Repetition'),repNone:t('No repetition — tap +1 to start'),repPage:rp?(rp.page|0):0,repN:rp?(rp.n|0):0,repTotal:30,
     pagePre:pp[0]||'',pageSuf:pp[1]||'',juzPre:jp[0]||'',juzSuf:jp[1]||'',
     surahNames:SURAHS.map(s=>LANG==='ar'?s[2]:s[1]),surahFirst:SURAHS.map(s=>s[4]),juzStarts:JUZ_STARTS};
 }
@@ -801,9 +811,10 @@ function widgetApplyPending(){
         const p=parseInt(c.p,10)||0;
         if(p){revTickToggle(p,true);changed=false}
       } else if(c.cmd==='rep'){
-        const d=parseInt(c.delta,10)|0;
-        const r=state.student.repetition;
-        if(r&&d&&(!c.page||(r.page|0)===parseInt(c.page,10))){
+        const d=parseInt(c.delta,10)|0, p=parseInt(c.page,10)||0;
+        if(d&&p){
+          let r=state.student.repetition;
+          if(!r||(r.page|0)!==p){ if(d<0)continue; state.student.repetition={page:p,n:0}; r=state.student.repetition }
           const n=Math.max(0,Math.min(30,(r.n|0)+d));
           if(n!==(r.n|0)){r.n=n;changed=true}
         }

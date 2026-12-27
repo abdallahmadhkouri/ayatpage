@@ -32,31 +32,39 @@ public class WidgetActionReceiver extends BroadcastReceiver {
                 if (snap.optBoolean("doneToday", false)) return;
                 JSONArray ticked = snap.optJSONArray("revTicked");
                 if (ticked == null) ticked = new JSONArray();
-                if (contains(ticked, p)) return;
-                ticked.put(p);
-                snap.put("revTicked", ticked);
-                int n = ticked.length(), total = pages.length();
+                JSONArray nt = new JSONArray();
+                boolean had = contains(ticked, p);
+                for (int i = 0; i < ticked.length(); i++) {
+                    int v = ticked.optInt(i, -1);
+                    if (v != p) nt.put(v);
+                }
+                if (!had) nt.put(p);
+                snap.put("revTicked", nt);
+                int n = nt.length(), total = pages.length();
                 if (n >= total) {
-                    JSONObject nx = snap.optJSONObject("revNext");
-                    if (nx != null) {
-                        snap.put("revLine1", nx.optString("line1", snap.optString("revLine1")));
-                        snap.put("revLine2", nx.optString("line2", snap.optString("revLine2")));
-                    }
+                    snap.put("revLine2", snap.optString("revSub", "") + " ✓");
                     snap.put("doneToday", true);
-                    snap.put("revNext", JSONObject.NULL);
                 } else {
                     snap.put("revLine2", snap.optString("revSub", "") + " · " + n + "/" + total);
+                    snap.put("doneToday", false);
                 }
                 q.put("cmd", "tickPage").put("p", p);
             } else if ("rep".equals(cmd)) {
                 int delta = it.getIntExtra("delta", 0);
-                int page = snap.optInt("repPage", 0);
-                if (page < 1 || delta == 0) return;
+                if (delta == 0) return;
+                int rp = snap.optInt("repPage", 0);
+                if (rp < 1) {
+                    if (delta < 0) return;
+                    rp = snap.optInt("memPage", 0);
+                    if (rp < 1) return;
+                    snap.put("repPage", rp);
+                    snap.put("repN", 0);
+                }
                 int n = snap.optInt("repN", 0), total = snap.optInt("repTotal", 30);
                 int n2 = Math.max(0, Math.min(total, n + delta));
                 if (n2 == n) return;
                 snap.put("repN", n2);
-                q.put("cmd", "rep").put("delta", delta).put("page", page);
+                q.put("cmd", "rep").put("delta", delta).put("page", rp);
             } else {
                 return;
             }
