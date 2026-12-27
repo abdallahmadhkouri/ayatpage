@@ -691,7 +691,19 @@ function render(){
     const el=document.querySelector(`.mpage .w[data-l="${flashL}"]`);
     if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');const k=flashL;setTimeout(()=>{if(flashL===k)flashL=null;el.classList.remove('flash')},1700)}
   }
+  widgetSync();
 }
+/* ---------- Android app hooks (no-ops in the browser) ---------- */
+function widgetSnapshot(){
+  const w=wheelInfo(),dr=revDraft();
+  const custom=!!(state.ui.revDraft&&(state.ui.revDraft.from||state.ui.revDraft.to)&&(dr.from!==w.from||dr.to!==w.to));
+  const pg=state.ui.page;
+  const doneToday=reviewsOn(sod(new Date())).length>0;
+  const sub=custom?(state.ui.revDraft&&state.ui.revDraft.src==='teacher'?t('set by teacher'):t('edited')):tf('Part {i} of {n}',{i:w.i+1,n:w.total});
+  return {lang:LANG,memTitle:t('Memorize'),memLine1:tf('Page {p}',{p:pg}),memLine2:(pageSurahLabel(pg)||'')+' · '+tf('Juz {j}',{j:juzOf(pg)}),revTitle:t("Today's revision"),revLine1:tf('Page {p}',{p:dr.from})+' '+arw()+' '+tf('Page {p}',{p:dr.to}),revLine2:sub+(doneToday?' ✓':'')};
+}
+function widgetSync(){try{if(window.AyatNative&&window.AyatNative.update)window.AyatNative.update(JSON.stringify(widgetSnapshot()))}catch(e){}}
+window.__gotoTab=function(tab){try{if(tab==='memorize'||tab==='revision'||tab==='teacher'){stopAudio();state.ui.tab=tab;save();render()}}catch(e){}};
 const TABS=[['memorize','Memorize','book'],['revision','Revision','refresh'],['teacher','Teacher','check']];
 const ICONS={
   book:'<path d="M12 6c-2-1.4-4.4-2-7-2v14c2.6 0 5 .6 7 2 2-1.4 4.4-2 7-2V4c-2.6 0-5 .6-7 2z"/><path d="M12 6v14"/>',
