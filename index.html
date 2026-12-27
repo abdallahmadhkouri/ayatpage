@@ -519,6 +519,7 @@ const TR={
  "No memorized pages yet — choose the pages you want to revise.":{fr:"Aucune page mémorisée pour l'instant — choisissez les pages à réviser.",ar:"لا توجد صفحات محفوظة بعد — اختر الصفحات التي تريد مراجعتها."},
  "No pages yet":{fr:"Aucune page",ar:"لا صفحات بعد"},
  "Your {n} memorized pages — one part a day.":{fr:"Vos {n} pages mémorisées — une partie par jour.",ar:"صفحاتك المحفوظة ({n}) — جزء واحد في اليوم."},
+ "Choose your pages":{fr:"Choisissez vos pages",ar:"اختر صفحاتك"},
  "tap a word to underline a mistake":{fr:"touchez un mot pour souligner une erreur",ar:"اضغط على كلمة لتسطير خطأ"}
 };
 function t(s){const r=TR[s];return r&&r[LANG]!==undefined?r[LANG]:s}
@@ -735,8 +736,9 @@ function widgetSnapshot(){
   const pg=state.ui.page;
   const doneToday=reviewsOn(sod(new Date())).length>0;
   const sub=custom?(state.ui.revDraft&&state.ui.revDraft.src==='teacher'?t('set by teacher'):t('edited')):tf('Part {i} of {n}',{i:w.i+1,n:w.total});
-  const revLine1=tf('Page {p}',{p:dr.from})+' '+arw()+' '+dr.to;
-  const revLine2=sub+(doneToday?' ✓':'');
+  const hasMem=state.student.memorized.length>0;
+  const revLine1=hasMem?tf('Page {p}',{p:dr.from})+' '+arw()+' '+dr.to:t('Choose your pages');
+  const revLine2=hasMem?sub+(doneToday?' ✓':''):'';
   let revNext=null;
   if(!doneToday&&state.student.memorized.length){
     let l1=revLine1,l2;
@@ -750,7 +752,7 @@ function widgetSnapshot(){
   }
   const pp=t('Page {p}').split('{p}'),jp=t('Juz {j}').split('{j}');
   return {lang:LANG,memTitle:t('Memorize'),memLine1:tf('Page {p}',{p:pg}),memLine2:(pageSurahLabel(pg)||'')+' · '+tf('Juz {j}',{j:juzOf(pg)}),memPage:pg,
-    revTitle:t("Today's revision"),revLine1,revLine2,revFrom:dr.from,revTo:dr.to,revDate:dr.date,doneToday,revNext,
+    revTitle:t("Today's revision"),revLine1,revLine2,revFrom:hasMem?dr.from:0,revTo:hasMem?dr.to:0,revDate:dr.date,doneToday,revNext,
     pagePre:pp[0]||'',pageSuf:pp[1]||'',juzPre:jp[0]||'',juzSuf:jp[1]||'',
     surahNames:SURAHS.map(s=>LANG==='ar'?s[2]:s[1]),surahFirst:SURAHS.map(s=>s[4]),juzStarts:JUZ_STARTS};
 }
