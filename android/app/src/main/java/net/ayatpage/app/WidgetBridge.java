@@ -19,4 +19,10 @@ public class WidgetBridge {
             Widgets.refreshAll(ctx);
         } catch (Exception ignored) { }
     }
+
+    /** Widget buttons queue commands here; the page applies them (widgetApplyPending) and we clear them. */
+    @JavascriptInterface
+    public String takeCommands() {
+        return WidgetData.takeQueue(ctx);
+    }
 }

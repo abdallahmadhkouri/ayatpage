@@ -3,6 +3,7 @@ package net.ayatpage.app;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 final class WidgetData {
@@ -21,5 +22,25 @@ final class WidgetData {
 
     static void save(Context c, String json) {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, json).apply();
+    }
+
+    /* ---- command queue: widget buttons -> page (window.AyatNative.takeCommands) ---- */
+    static final String QKEY = "queue";
+
+    static synchronized String takeQueue(Context c) {
+        android.content.SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String q = sp.getString(QKEY, "[]");
+        sp.edit().putString(QKEY, "[]").apply();
+        return q;
+    }
+
+    static synchronized void addCommand(Context c, String cmdJson) {
+        android.content.SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String q = sp.getString(QKEY, "[]");
+        try {
+            JSONArray a = new JSONArray(q);
+            a.put(new JSONObject(cmdJson));
+            sp.edit().putString(QKEY, a.toString()).apply();
+        } catch (Exception ignored) { }
     }
 }

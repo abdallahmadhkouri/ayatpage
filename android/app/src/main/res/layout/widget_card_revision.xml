@@ -3,43 +3,55 @@
     android:id="@+id/w_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
+    android:orientation="horizontal"
     android:gravity="center_vertical"
     android:padding="12dp"
     android:background="@drawable/widget_bg">
 
-    <TextView
-        android:id="@+id/w_title"
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textSize="10sp"
-        android:textStyle="bold"
-        android:letterSpacing="0.08"
-        android:textColor="@color/gold"
-        android:text="TODAY'S REVISION"/>
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/w_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.08"
+            android:textColor="@color/gold"
+            android:text="TODAY’S REVISION"/>
+
+        <TextView
+            android:id="@+id/w_line1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/ink"
+            android:layout_marginTop="1dp"
+            android:text="AyatPage"/>
+
+        <TextView
+            android:id="@+id/w_line2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="11sp"
+            android:textColor="@color/muted"
+            android:text="Tap to open"/>
+    </LinearLayout>
 
     <TextView
-        android:id="@+id/w_line1"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textSize="17sp"
-        android:textStyle="bold"
-        android:textColor="@color/ink"
-        android:layout_marginTop="1dp"
-        android:text="AyatPage"/>
-
-    <TextView
-        android:id="@+id/w_line2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textSize="12sp"
-        android:textColor="@color/muted"
-        android:text="Tap to open"/>
+        android:id="@+id/w_btn1"
+        style="@style/WidgetBtn"
+        android:text="✓"/>
 
 </LinearLayout>
