@@ -33,8 +33,9 @@ works; progress just stays in the browser (localStorage).
 ## What's inside (mini version)
 
 - **Memorize** — the real Madinah page (15 lines, per-page mushaf font) fills the screen.
-  A **fixed action bar** sits above the bottom tabs: a joined `▶ Listen | ↻ ×10` group, then
-  **Show all · Hide all · Next ayah** (rightmost). Tap an ayah — or its ayah number — to hide
+  A **fixed action bar** sits above the bottom tabs: a joined `▶ Listen | ↻ ×N` group
+  (long-press ↻ to set how many times it repeats — or ∞), then three icon buttons: hide all
+  (crossed eye), show next (green chevron), show all (eye). Tap an ayah — or its ayah number — to hide
   or show it; a first-use yellow tip explains it and disappears after the first tap.
   Below the page: the page arrows (‹ = next page, › = previous — the mushaf reads right to
   left) with the surah/page/juz chip. A page you have never opened shows only its first ayah —
@@ -69,13 +70,16 @@ works; progress just stays in the browser (localStorage).
   a **tick box** (select the whole surah or juz) and a chevron; tap the row to unfold it and
   see its **page numbers as tiles** to pick single pages. **Whole Quran** selects all, and
   selections merge into one or several ranges (`21 pages selected · 2 ranges`). Then **Pages
-  a day** (any number 1–60), then Progress, Settings (reciter, hidden ayahs, language),
-  credits.
-- **First run** — a Welcome sheet asks what you revise: **Choose pages** opens the page
-  selector described above (nothing is pre-selected), **Pages a day** defaults to 5 and is
-  editable, then Start (needs at least one page). The wording makes clear this is your
-  revision (murajaa), not the new page you are memorizing. Everything stays editable in
-  Menu → Revision pages. Dark mode and the app language follow the phone.
+  a day** (any number 1–60), then Progress, Settings (theme, accent colour, mushaf print, reciter,
+  hidden ayahs, language), About, credits.
+- **First run** — a welcome sheet explains how it works (hide the ayahs → recite from memory →
+  reveal & check), then asks **Which pages have you memorized?** (opens the page selector; nothing
+  is pre-selected) and **Pages to revise per day** (defaults to 5, editable), then Start.
+  Everything stays editable in Menu → Revision pages. Menu → About → **Reset all data** brings the
+  welcome sheet back (Back up / Restore move your data as a text code).
+- **Look & language** — Theme defaults to Light (Menu → Theme: System / Light / Dark), accent colour
+  (5 choices), Mushaf print: Clear (Madinah 1421 print — the current print, default) or Classic
+  (Madinah 1405 print). Language follows the phone unless set in the Menu.
 
 Pages 582–584 are embedded so the app starts offline-ish; any other page is fetched on
 demand automatically. Page fonts, extra pages and audio need an internet connection.
@@ -97,7 +101,7 @@ build notes: `android/README.md`).
 ## Data & credits
 
 - Mushaf page layout + QPC glyphs: [zonetecde/mushaf-layout](https://github.com/zonetecde/mushaf-layout)
-  (QPC2, `v2` branch). QPC fonts © King Fahd Glorious Qur'an Printing Complex.
+  (`v2` branch — QPC1 1405H and QPC2 1421H editions). QPC fonts © King Fahd Glorious Qur'an Printing Complex.
 - Surah index: [risan/quran-json](https://github.com/risan/quran-json) (CC BY-SA 4.0) and
   [Mushaf-Learning/quran-text](https://github.com/Mushaf-Learning/quran-text) (MIT).
 - Recitation audio: [everyayah.com](https://everyayah.com) (per-ayah MP3, streamed).
