@@ -41,8 +41,7 @@ works; progress just stays in the browser (localStorage).
   the rest waits hidden (Blur or Blank, Menu → Settings). Listen plays the shown ayahs.
   Tapping the chip opens the surah picker: tap a surah to unfold its **page numbers** and tap
   the page — or simply **swipe left/right** on the page to flip pages. **Show all / Hide all**
-  stays in effect as you change page (a fresh page otherwise shows only its first ayah). After the teacher validates a new page, a **Repetition** card appears at the top:
-  30 boxes and a +1 button to count your 30 repetitions of that page.
+  stays in effect as you change page (a fresh page otherwise shows only its first ayah).
 - **Revision** — the date (editable — log a past day), then **Today's revision**: the app
   cuts your memorized pages into daily parts (5 a day by default, Menu → Pages a day) and
   shows **Part i of n** with a small strip and the line "Your N memorized pages are split
@@ -60,7 +59,9 @@ works; progress just stays in the browser (localStorage).
   pick Good / Average / Needs work **under the page**. **Revision evaluation** is the same
   range as the student's Revision tab (editable there too, same picker), page by page with
   ‹ › arrows inside it: tap a word to underline a mistake (red, saved — the student sees it
-  in Memorize and in the Focus list), then grade Good / Average / Weak. **Next revision**
+  in Memorize and in the Focus list), then grade Good / Average / Weak. Under **Memorization
+  quality** sits the **Repetition** counter (0–30, `−`/`+1`, `✕` to clear) for the page being
+  evaluated — no validation needed. **Next revision**
   sets the range the student will get for next time. **History** lists the past sessions at
   the bottom (#no, date, page + grade, revision + grade, next range).
 - **Menu** (last tab) — **Revision pages** first (the pages you revise — *murajaa*). It
@@ -84,11 +85,10 @@ demand automatically. Page fonts, extra pages and audio need an internet connect
 An Android wrapper of the same page lives in [`android/`](android/): same `index.html` (shared HTML),
 plus two interactive 4×2 home-screen widgets:
 
-- **Memorize** — your new page (surah · juz), the **first ayah of the page** in Arabic, `‹ ›` to
-  change the page, and a repetition counter: `−` / `+1` with a 0–30 bar ("No repetition — tap +1 to
-  start" when none is running).
-- **Revision** — today's range and part, with a **tick box per page** (`☐ 565`, `☐ 566`, …): tap a
-  chip to tick that page (`✓ 565`), tap again to untick. When every page is ticked the day is logged.
+- **Memorize** — your new page (surah · juz), the **first ayah of the page** in Arabic (large), and
+  `‹ ›` to change the page.
+- **Revision** — today's range and part, with a **tappable chip per page** (`565`, `566`, …): tap
+  a chip to tick it (`✓ 565`, green), tap again to untick. When every page is ticked the day is logged.
 - Both widgets rearrange themselves when resized — dragged small they switch to a compact layout.
 
 Release builds are signed (`v0.2.0` is the first public release — download link above; source and

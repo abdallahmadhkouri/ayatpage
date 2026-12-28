@@ -22,30 +22,21 @@
             android:ellipsize="end"
             android:textSize="10sp"
             android:textStyle="bold"
-            android:letterSpacing="0.08"
+            android:letterSpacing="0.05"
             android:textColor="@color/green"
-            android:text="MEMORIZE"/>
+            android:text="MEMORIZE · PAGE 19"/>
 
         <TextView
-            android:id="@+id/w_line1"
+            android:id="@+id/w_ayah"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:maxLines="1"
             android:ellipsize="end"
-            android:textSize="17sp"
-            android:textStyle="bold"
+            android:textSize="15sp"
             android:textColor="@color/ink"
-            android:text="AyatPage"/>
-
-        <TextView
-            android:id="@+id/w_line2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:textSize="11sp"
-            android:textColor="@color/muted"
-            android:text=""/>
+            android:textDirection="rtl"
+            android:gravity="end"
+            android:text="إِنَّ لِلْمُتَّقِينَ مَفَازًا"/>
     </LinearLayout>
 
     <TextView
