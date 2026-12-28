@@ -39,6 +39,7 @@
         android:textSize="11sp"
         android:textColor="@color/muted"
         android:text="Tap to open"/>
+
     <LinearLayout
         android:id="@+id/w_row1"
         android:layout_width="match_parent"
@@ -48,29 +49,40 @@
         <TextView
             android:id="@+id/w_t1"
             style="@style/WidgetChip"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:visibility="gone"
             android:text=""/>
         <TextView
             android:id="@+id/w_t2"
             style="@style/WidgetChip"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:visibility="gone"
             android:text=""/>
         <TextView
             android:id="@+id/w_t3"
             style="@style/WidgetChip"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:visibility="gone"
             android:text=""/>
         <TextView
             android:id="@+id/w_t4"
             style="@style/WidgetChip"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:visibility="gone"
             android:text=""/>
         <TextView
             android:id="@+id/w_t5"
             style="@style/WidgetChip"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:visibility="gone"
             android:text=""/>
     </LinearLayout>
+
     <LinearLayout
         android:id="@+id/w_row2"
         android:layout_width="match_parent"
@@ -80,26 +92,36 @@
         <TextView
             android:id="@+id/w_t6"
             style="@style/WidgetChip"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:visibility="gone"
             android:text=""/>
         <TextView
             android:id="@+id/w_t7"
             style="@style/WidgetChip"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:visibility="gone"
             android:text=""/>
         <TextView
             android:id="@+id/w_t8"
             style="@style/WidgetChip"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:visibility="gone"
             android:text=""/>
         <TextView
             android:id="@+id/w_t9"
             style="@style/WidgetChip"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:visibility="gone"
             android:text=""/>
         <TextView
             android:id="@+id/w_t10"
             style="@style/WidgetChip"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:visibility="gone"
             android:text=""/>
     </LinearLayout>
