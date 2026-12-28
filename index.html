@@ -1372,9 +1372,12 @@ function revealedKeys(p){
   const d=pageData(p);if(!d)return [];
   const keys=verseKeys(d);
   const rv=state.ui.revealed[p];
+  const dflt=()=>state.ui.revealMode==='all'?keys:state.ui.revealMode==='none'?[]:keys.slice(0,1);
   /* untouched page: follow the persisted Show all / Hide all mode (default: first ayah only) */
-  if(rv===undefined)return state.ui.revealMode==='all'?keys:state.ui.revealMode==='none'?[]:keys.slice(0,1);
-  return rv.filter(k=>keys.includes(k));
+  if(rv===undefined)return dflt();
+  const out=rv.filter(k=>keys.includes(k));
+  /* stored reveals that all belong to the other mushaf print (edition switch): fall back to the mode */
+  return (rv.length&&!out.length)?dflt():out;
 }
 function toggleReveal(v){
   const p=state.ui.page;
