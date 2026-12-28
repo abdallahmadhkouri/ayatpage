@@ -261,6 +261,12 @@ html[dir="rtl"] .linkbtn{display:inline}
 .rcell.on{background:var(--green);border-color:var(--green);color:var(--on)}
 .rcell.cur{border-color:var(--green);color:var(--green)}
 .repbox{border-top:1px dashed var(--line);margin-top:10px;padding:10px 0 0}
+.selist{max-height:170px;overflow-y:auto;margin:4px 0 2px;padding-inline-end:5px}
+.selrow{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.selrow:last-child{border-bottom:0}
+.selnum{flex:none;min-width:20px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.selname{font-weight:650;color:var(--ink)}
+.selmeta{margin-inline-start:auto;color:var(--muted);font-size:11px;text-align:end;white-space:nowrap}
 .ta{width:100%;height:130px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);font-size:11.5px;font-family:ui-monospace,Menlo,Consolas,monospace;padding:10px;resize:vertical;margin:0 0 8px}
 /* ---------- theme: dark (html[data-theme] set by JS from the Theme setting) ---------- */
 html[data-theme="light"]{color-scheme:light}
@@ -648,7 +654,11 @@ const TR={
  "Paste your backup text below, then Restore. This replaces the data on this device.":{fr:"Collez le texte de votre sauvegarde ci-dessous, puis touchez Restaurer. Cela remplace les données de cet appareil.",ar:"الصق نص النسخة الاحتياطية أدناه ثم اضغط استعادة. سيستبدل ذلك بيانات هذا الجهاز."},
  "Copy this text and keep it somewhere safe (notes, email). Paste it later in Restore to get your pages and revisions back.":{fr:"Copiez ce texte et gardez-le en lieu sûr (notes, e-mail). Collez-le plus tard dans Restaurer pour retrouver vos pages et révisions.",ar:"انسخ هذا النص واحفظه في مكان آمن (ملاحظات، بريد). الصقه لاحقًا في استعادة لترجع صفحاتك ومراجعاتك."},
  "Invalid backup text":{fr:"Sauvegarde invalide",ar:"نسخة احتياطية غير صالحة"},
- "No pages yet — choose the pages you have memorized.":{fr:"Aucune page — choisissez les pages que vous avez mémorisées.",ar:"لا صفحات بعد — اختر الصفحات التي حفظتها."}
+ "No pages yet — choose the pages you have memorized.":{fr:"Aucune page — choisissez les pages que vous avez mémorisées.",ar:"لا صفحات بعد — اختر الصفحات التي حفظتها."},
+ "You'll repeat this many pages each day in revision.":{fr:"Vous répéterez ce nombre de pages chaque jour en révision.",ar:"ستكرّر هذا العدد من الصفحات في المراجعة كل يوم."},
+ "pages {x}":{fr:"pages {x}",ar:"صفحات {x}"},
+ "verses {a}–{b}":{fr:"versets {a}–{b}",ar:"الآيات {a}–{b}"},
+ "verse {a}":{fr:"verset {a}",ar:"الآية {a}"}
 };
 function t(s){const r=TR[s];return r&&r[LANG]!==undefined?r[LANG]:s}
 function tf(s,v){let r=t(s);if(v)for(const k in v)r=r.split('{'+k+'}').join(v[k]);return r}
@@ -1900,6 +1910,31 @@ function renderSelector(){
   selFilter();
   const nl=document.getElementById('slistsel');if(nl&&st.scroll)nl.scrollTop=st.scroll;
 }
+function selPageSummary(rs){
+  const sel=new Set();for(const [a,b] of rs||[])for(let p=a;p<=b;p++)sel.add(p);
+  const rows=[];
+  for(let i=0;i<114;i++){
+    const r=SURAH_PAGES[i];if(!r)continue;
+    const pages=[];for(let p=r[0];p<=r[1];p++)if(sel.has(p))pages.push(p);
+    if(!pages.length)continue;
+    const rg=[];let st=pages[0],pr=pages[0];
+    for(const p of pages.slice(1)){if(p===pr+1){pr=p;continue}rg.push(st===pr?`${st}`:`${st}–${pr}`);st=p;pr=p}
+    rg.push(st===pr?`${st}`:`${st}–${pr}`);
+    const contiguous=(pages[pages.length-1]-pages[0]+1===pages.length);
+    let verses='';
+    if(contiguous){
+      const fa=PAGE_FIRST_AYAH,mn=pages[0],mx=pages[pages.length-1];
+      const [s0,a0]=fa[mn-1].split(':').map(Number);
+      const startV=(s0===i+1)?a0:1;
+      let endV;
+      if(mx>=r[1])endV=SURAHS[i][3];
+      else{const [s1,a1]=fa[mx].split(':').map(Number);endV=(s1===i+1)?a1-1:SURAHS[i][3]}
+      if(endV>=startV)verses=startV===endV?tf('verse {a}',{a:startV}):tf('verses {a}–{b}',{a:startV,b:endV});
+    }
+    rows.push({i,pages:rg.join(', '),verses});
+  }
+  return rows;
+}
 function openOnboard(){obRanges=state.student.memorized.map(r=>r.slice());obSize=null;renderOnboard()}
 function renderOnboard(){
   const el=document.getElementById('sheet');
@@ -1922,12 +1957,19 @@ function renderOnboard(){
     </div>
     <div class="card" style="margin:0 0 10px;border-radius:14px;padding:12px">
       <div class="h2" style="margin-bottom:4px">${t('Which pages have you memorized?')}</div>
-      ${rs.length?`<div style="font-size:14.5px;font-weight:650">${sum}</div>
-      <div class="muted" style="font-size:11.5px">${tf('{n} pages selected',{n:pages})}</div>`:`<div class="muted" style="font-size:12px">${t('No pages yet — choose the pages you have memorized.')}</div>`}
+      ${rs.length?`<div class="selist">${selPageSummary(rs).map(x=>`<div class="selrow"><span class="selnum">${x.i+1}</span><span class="selname">${esc(SURAHS[x.i][LANG==='ar'?2:1])}</span><span class="selmeta">${x.verses?esc(x.verses)+' · ':''}${tf('pages {x}',{x:x.pages})}</span></div>`).join('')}</div>
+      <div class="muted" style="font-size:11.5px;margin-top:6px">${tf('{n} pages selected',{n:pages})}</div>`:`<div class="muted" style="font-size:12px">${t('No pages yet — choose the pages you have memorized.')}</div>`}
       <button class="cta ghost" style="margin-top:10px" data-act="obChoose">${t('Choose your pages')}</button>
     </div>
-    <div class="mrow" style="border-top:0"><span>${t('Pages to revise per day')}</span>
-      <input id="obsize" class="sel" style="max-width:22%;text-align:center" type="number" inputmode="numeric" min="1" max="60" value="${cur}"></div>
+    <div class="card" style="margin:0 0 10px;border-radius:14px;padding:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div style="min-width:0">
+          <div class="h2" style="margin:0">${t('Pages to revise per day')}</div>
+          <div class="muted" style="font-size:11.5px;margin-top:3px">${t("You'll repeat this many pages each day in revision.")}</div>
+        </div>
+        <input id="obsize" class="sel" style="max-width:24%;text-align:center;flex:none" type="number" inputmode="numeric" min="1" max="60" value="${cur}">
+      </div>
+    </div>
     <button class="cta" data-act="obSave">${t('Start')}</button>
     <button class="cta soft" data-act="obSkip">${t('Skip for now')}</button>
   </div>`;
