@@ -84,10 +84,12 @@ demand automatically. Page fonts, extra pages and audio need an internet connect
 An Android wrapper of the same page lives in [`android/`](android/): same `index.html` (shared HTML),
 plus two interactive 4×2 home-screen widgets:
 
-- **Memorize** — your new page (surah · juz), `‹ ›` to change the page, and a repetition counter:
-  `−` / `+1` with a 0–30 bar ("No repetition — tap +1 to start" when none is running).
-- **Revision** — today's range and part, with a **chip per page** (`565`, `566`, …): tap a chip to
-  tick that page, tap again to untick. When every page is ticked the day is logged.
+- **Memorize** — your new page (surah · juz), the **first ayah of the page** in Arabic, `‹ ›` to
+  change the page, and a repetition counter: `−` / `+1` with a 0–30 bar ("No repetition — tap +1 to
+  start" when none is running).
+- **Revision** — today's range and part, with a **tick box per page** (`☐ 565`, `☐ 566`, …): tap a
+  chip to tick that page (`✓ 565`), tap again to untick. When every page is ticked the day is logged.
+- Both widgets rearrange themselves when resized — dragged small they switch to a compact layout.
 
 Release builds are signed (`v0.2.0` is the first public release — download link above; source and
 build notes: `android/README.md`).

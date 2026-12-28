@@ -543,6 +543,27 @@ const TR={
 function t(s){const r=TR[s];return r&&r[LANG]!==undefined?r[LANG]:s}
 function tf(s,v){let r=t(s);if(v)for(const k in v)r=r.split('{'+k+'}').join(v[k]);return r}
 const arw=()=>LANG==='ar'?'←':'→';
+/* first ayah text (Uthmani, standard script) for the widget — fetched once per page and cached in state.ui.ayahText */
+const BASMALA_TXT="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+const AYAH_FETCH={};
+function ensureAyahText(p){
+  const d=pageData(p);if(!d)return;
+  const keys=verseKeys(d);if(!keys.length)return;
+  const key=keys[0],cur=state.ui.ayahText;
+  if(cur&&cur.p===p&&cur.key===key)return;
+  if(AYAH_FETCH[p])return;AYAH_FETCH[p]=true;
+  try{
+    fetch('https://api.alquran.cloud/v1/ayah/'+encodeURIComponent(key)+'/quran-uthmani')
+      .then(r=>r.json()).then(j=>{
+        let txt=(j&&j.data&&j.data.text)||'';if(!txt)return;
+        const surah=parseInt(key.split(':')[0],10);
+        if(/:1$/.test(key)&&surah!==1&&surah!==9&&txt.startsWith(BASMALA_TXT))txt=txt.slice(BASMALA_TXT.length).trim();
+        state.ui.ayahText={p,key,text:txt};
+        save();
+        if(state.ui.page===p)render();else widgetSync();
+      }).catch(()=>{});
+  }catch(e){}
+}
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr'}
 
 /* ---------- seed ---------- */
@@ -573,6 +594,7 @@ if(!('portion' in state.student))state.student.portion=null;
 if(!('repetition' in state.student))state.student.repetition=null;
 if(state.ui.rep10===undefined)state.ui.rep10=false;
 if(!['first','all','none'].includes(state.ui.revealMode))state.ui.revealMode='first';
+if(!('ayahText' in state.ui))state.ui.ayahText=null;
 if(!['memorize','revision','progress','teacher'].includes(state.ui.tab))state.ui.tab='memorize';
 if(!state.plan){state.plan={size:5};state.ui.revDraft=null;state.ui.wheelI=0}
 if(!state.plan.size)state.plan.size=5;
@@ -749,6 +771,7 @@ function render(){
     if(pageData(p))ensureFont(p);
     else if(!FETCHING[p]&&!FERR[p])ensurePage(p);
   }
+  if(state.ui.tab==='memorize')ensureAyahText(state.ui.page);
   if(state.ui.focus){flashL=state.ui.focus;state.ui.focus=null}
   if(flashL){
     const el=document.querySelector(`.mpage .w[data-l="${flashL}"]`);
@@ -789,7 +812,8 @@ function widgetSnapshot(){
   } else { revLine1=t('Choose your pages'); revLine2=''; }
   const pp=t('Page {p}').split('{p}'),jp=t('Juz {j}').split('{j}');
   const rp=state.student.repetition||null;
-  return {lang:LANG,memTitle:t('Memorize'),memLine1:tf('Page {p}',{p:pg}),memLine2:(pageSurahLabel(pg)||'')+' · '+tf('Juz {j}',{j:juzOf(pg)}),memPage:pg,
+  const ay=(state.ui.ayahText&&state.ui.ayahText.p===pg)?state.ui.ayahText.text:'';
+  return {lang:LANG,memTitle:t('Memorize'),memLine1:tf('Page {p}',{p:pg}),memLine2:(pageSurahLabel(pg)||'')+' · '+tf('Juz {j}',{j:juzOf(pg)}),memPage:pg,memAyah:ay,
     revTitle:t("Today's revision"),revLine1,revLine2,revSub,revPages,revTicked,doneToday,
     repTitle:t('Repetition'),repNone:t('No repetition — tap +1 to start'),repPage:rp?(rp.page|0):0,repN:rp?(rp.n|0):0,repTotal:30,
     pagePre:pp[0]||'',pageSuf:pp[1]||'',juzPre:jp[0]||'',juzSuf:jp[1]||'',

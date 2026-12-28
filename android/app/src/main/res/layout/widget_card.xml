@@ -41,6 +41,19 @@
         android:text="Tap to open"/>
 
     <TextView
+        android:id="@+id/w_ayah"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:maxLines="3"
+        android:ellipsize="end"
+        android:textSize="17sp"
+        android:textColor="@color/ink"
+        android:textDirection="rtl"
+        android:gravity="end"
+        android:text=""/>
+
+    <TextView
         android:id="@+id/w_rep"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
