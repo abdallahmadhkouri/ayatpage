@@ -658,7 +658,10 @@ const TR={
  "You'll repeat this many pages each day in revision.":{fr:"Vous répéterez ce nombre de pages chaque jour en révision.",ar:"ستكرّر هذا العدد من الصفحات في المراجعة كل يوم."},
  "pages {x}":{fr:"pages {x}",ar:"صفحات {x}"},
  "verses {a}–{b}":{fr:"versets {a}–{b}",ar:"الآيات {a}–{b}"},
- "verse {a}":{fr:"verset {a}",ar:"الآية {a}"}
+ "verse {a}":{fr:"verset {a}",ar:"الآية {a}"},
+ "Recitation speed":{fr:"Vitesse de récitation",ar:"سرعة التلاوة"},
+ "Hadr":{fr:"Hadr",ar:"حدر"},
+ "Hadr — faster recitation for revision.":{fr:"Hadr — récitation plus rapide pour la révision.",ar:"الحدر — تلاوة أسرع للمراجعة."}
 };
 function t(s){const r=TR[s];return r&&r[LANG]!==undefined?r[LANG]:s}
 function tf(s,v){let r=t(s);if(v)for(const k in v)r=r.split('{'+k+'}').join(v[k]);return r}
@@ -726,6 +729,7 @@ if(state.ui.rep10===undefined)state.ui.rep10=false;
 if(typeof state.ui.repN!=='number'||isNaN(state.ui.repN)||state.ui.repN<0||state.ui.repN>99)state.ui.repN=5;
 if(state.ui.repN===10&&!state.ui.repNv2){state.ui.repN=5;state.ui.repNv2=1}
 if(!state.ui.repNv2)state.ui.repNv2=1;
+if(![1,1.25,1.5,1.75,2].includes(state.ui.rate))state.ui.rate=1;
 if(!['system','light','dark'].includes(state.ui.theme))state.ui.theme='light';
 if(state.ui.theme==='system'&&!state.ui.themev2)state.ui.theme='light';
 if(!state.ui.themev2)state.ui.themev2=1;
@@ -882,7 +886,7 @@ function repCount(){return state.ui.repN===0?Infinity:Math.max(1,parseInt(state.
 function repLabel(){return state.ui.repN===0?'∞':String(state.ui.repN)}
 function audioUrl(key){const[s,a]=key.split(':').map(Number);return `https://everyayah.com/data/${state.ui.reciter}/${pad3(s)}${pad3(a)}.mp3`}
 function playList(ns,reps,page){if(!ns.length)return;P.list=ns.slice();P.idx=0;P.repLeft=Math.max(1,reps);P.page=page===undefined?state.ui.page:page;P.playing=true;loadCur()}
-function loadCur(){const k=P.list[P.idx];P.cur=k;audio.src=audioUrl(k);const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>{});syncAudio()}
+function loadCur(){const k=P.list[P.idx];P.cur=k;audio.src=audioUrl(k);audio.playbackRate=state.ui.rate||1;const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>{});syncAudio()}
 function stopAudio(){P.playing=false;P.cur=null;P.list=[];P.page=null;try{audio.pause()}catch(e){};syncAudio()}
 /* after a verse ends: move on to the next verse that is STILL REVEALED — hidden verses are skipped */
 audio.addEventListener('ended',()=>{
@@ -1493,6 +1497,9 @@ function openMenu(){
     <div class="muted" style="font-size:11px;line-height:1.45;margin:-6px 0 4px">${t('Classic — Madinah 1405 print (standard page breaks). Clear — Madinah 1421 print, lighter letters; 36 pages break at a different verse.')}</div>
     <div class="mrow"><span>${t('Reciter')}</span>
       <select id="mreciter" class="sel" style="max-width:62%">${RECITERS.map(([id,nm,arnm])=>`<option value="${id}"${state.ui.reciter===id?' selected':''}>${LANG==='ar'?arnm:nm}</option>`).join('')}</select></div>
+    <div class="mrow"><span>${t('Recitation speed')}</span>
+      <select id="mrate" class="sel" style="max-width:45%">${[[1,'1×'],[1.25,'1.25×'],[1.5,'1.5× · '+t('Hadr')],[1.75,'1.75×'],[2,'2×']].map(([r,l])=>`<option value="${r}"${(Number(state.ui.rate||1)===r)?' selected':''}>${l}</option>`).join('')}</select></div>
+    <div class="muted" style="font-size:11px;margin:-6px 0 4px">${t('Hadr — faster recitation for revision.')}</div>
     <div class="mrow"><span>${t('Hidden ayahs')}</span>
       <div class="seg">${[['blur','Blur'],['blank','Blank']].map(([k,l])=>`<button class="${state.ui.veil===k?'on':''}" data-act="mveil" data-v="${k}">${t(l)}</button>`).join('')}</div></div>
     <div class="mrow"><span>${t('Language')}</span>
@@ -1675,6 +1682,7 @@ function saveSession(){
 /* ================= EVENTS ================= */
 document.addEventListener('change',e=>{
   if(e.target&&e.target.id==='mreciter'){state.ui.reciter=e.target.value;save();if(P.playing)stopAudio();render();openMenu()}
+  if(e.target&&e.target.id==='mrate'){state.ui.rate=parseFloat(e.target.value)||1;save();audio.playbackRate=state.ui.rate}
   if(e.target&&e.target.id==='rdate'){const d=revDraft();d.date=e.target.value||ymd(new Date());state.ui.revDraft=d;save();render()}
   if(e.target&&e.target.id==='wsize'){state.plan.size=Math.max(1,Math.min(60,parseInt(e.target.value,10)||5));state.ui.wheelI=0;state.ui.revDraft=null;state.plan.parts=null;save();render();openMenu()}
 });
