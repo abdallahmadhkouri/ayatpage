@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 input,select{font:inherit;color:inherit}
 #app{display:flex;justify-content:center}
 .frame{width:100%;max-width:440px;min-height:100vh;display:flex;flex-direction:column;position:relative}
-main{flex:1;padding:10px 9px 172px}
+main{flex:1;padding:10px 9px 194px}
 .title{font-size:28px;font-weight:750;letter-spacing:-.6px;margin:0}
 .sub{color:var(--muted);font-size:13.5px;margin:4px 0 16px}
 .h2{font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
@@ -41,6 +41,10 @@ main{flex:1;padding:10px 9px 172px}
 .abtn.pri{background:var(--green);color:#fff;border-color:var(--green)}
 .abtn.on{background:var(--green-soft);border-color:var(--green-line)}
 .abtn[disabled]{opacity:.35}
+.abcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.abrow{display:flex;gap:6px;min-width:0}
+.abtop{display:flex;align-items:center;gap:8px;min-width:0}
+.abyahs{flex:1;text-align:end;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .abgrp{display:flex;flex:1.75;min-width:0;border-radius:11px;overflow:hidden;border:1.5px solid var(--green)}
 .abgrp .abtn{border:0;border-radius:0;flex:1;padding:9px 2px;background:#fff;color:var(--green)}
 .abgrp .abtn.pri{background:var(--green);color:#fff;flex:1.35}
@@ -360,7 +364,7 @@ html[data-theme="dark"] .sheet .card{background:#24211A;border-color:#332E25}
 .abgrp.narrow .abtn .ic{width:20px;height:20px}
 .abgrp.narrow .abtn.rep .ic{width:22px;height:22px;stroke-width:2}
 .abgrp.narrow .abtn .rp{font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums}
-.abtn.lab{font-size:11.5px;padding:9px 3px}
+.abtn.lab{font-size:11px;padding:9px 3px}
 /* ---------- revision suggestions + history ---------- */
 .sugg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
 .sglbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
@@ -391,7 +395,7 @@ html[data-theme="dark"] .sheet .card{background:#24211A;border-color:#332E25}
    Audio: everyayah.com per-ayah MP3 (default reciter: Yasser Ad-Dussary)
    ============================================================ */
 const KEY='ayatpage_v1';
-const APPVER='0.3.0';
+const APPVER='0.3.1';
 function deviceKey(){
   try{
     const u=new URLSearchParams(location.search).get('s');
@@ -466,9 +470,9 @@ const TR={
  "❚❚ Stop":{fr:"❚❚ Arrêter",ar:"❚❚ إيقاف"},
  "Repeat the listened ayahs 10 times":{fr:"Répéter les versets écoutés 10 fois",ar:"تكرار الآيات المستمعة 10 مرات"},
  "Repeat 10 times":{fr:"Répéter 10 fois",ar:"تكرار 10 مرات"},
- "Show next":{fr:"Suivant",ar:"أظهر التالية"},
- "Show all":{fr:"Tout afficher",ar:"إظهار الكل"},
- "Hide all":{fr:"Tout masquer",ar:"إخفاء الكل"},
+ "Show next ayah":{fr:"Verset suivant",ar:"الآية التالية"},
+ "Show all ayahs":{fr:"Tous les versets",ar:"إظهار كل الآيات"},
+ "Hide all ayahs":{fr:"Masquer les versets",ar:"إخفاء كل الآيات"},
  "Tap an ayah to hide or show it · Listen plays the shown ayahs":{fr:"Touchez un verset pour le masquer ou l'afficher · Écouter joue les versets affichés",ar:"اضغط على آية لإخفائها أو إظهارها · الاستماع يشغّل الآيات الظاهرة"},
  "Page {p}":{fr:"Page {p}",ar:"صفحة {p}"},
  "Juz {j}":{fr:"Juz {j}",ar:"الجزء {j}"},
@@ -701,6 +705,8 @@ const TR={
  "Hadr — faster recitation for revision.":{fr:"Hadr — récitation plus rapide pour la révision.",ar:"الحدر — تلاوة أسرع للمراجعة."},
  "Listen":{"fr": "Écouter", "ar": "استمع"},
  "Tap a revision to edit it.":{"fr": "Touchez une révision pour la modifier.", "ar": "اضغط على مراجعة لتعديلها."},
+ "Ayahs on this page":{"fr": "Versets de cette page", "ar": "آيات هذه الصفحة"},
+ "{a} of {b} shown":{"fr": "{a} sur {b} affichés", "ar": "{a} من {b} ظاهرة"},
  "Stop":{"fr": "Arrêter", "ar": "إيقاف"},
  "Common mistakes":{"fr": "Erreurs fréquentes", "ar": "الأخطاء الشائعة"},
  "Recent":{"fr": "Récent", "ar": "حديثة"},
@@ -717,7 +723,7 @@ const TR={
  "Session updated ✓":{"fr": "Séance modifiée ✓", "ar": "تم تعديل الجلسة ✓"},
  "Session deleted":{"fr": "Séance supprimée", "ar": "تم حذف الجلسة"},
  "Delete this session":{"fr": "Supprimer cette séance", "ar": "حذف هذه الجلسة"},
- "Ayahs are hidden so you can recite from memory — tap Show next to reveal the next one, or tap a hidden ayah.":{"fr": "Les versets sont masqués pour la récitation de mémoire — touchez « Suivant » pour révéler le suivant, ou touchez un verset masqué.", "ar": "الآيات مخفية لتتلو من حفظك — اضغط «التالية» لكشف التالية، أو اضغط آية مخفية."}
+ "Ayahs are hidden so you can recite from memory — tap Show next ayah to reveal the next one, or tap a hidden ayah.":{"fr": "Les versets sont masqués pour la récitation de mémoire — touchez « Suivant » pour révéler le suivant, ou touchez un verset masqué.", "ar": "الآيات مخفية لتتلو من حفظك — اضغط «التالية» لكشف التالية، أو اضغط آية مخفية."}
 };
 function t(s){const r=TR[s];return r&&r[LANG]!==undefined?r[LANG]:s}
 function tf(s,v){let r=t(s);if(v)for(const k in v)r=r.split('{'+k+'}').join(v[k]);return r}
@@ -1012,13 +1018,19 @@ function barHtml(){
     const keys=data?verseKeys(data):[];
     const rev=revealedKeys(state.ui.page);
     const allShown=data?rev.length>=keys.length:true;
-    return `<div class="abgrp narrow">
-        <button id="listenBtn" class="abtn pri" data-act="listen" title="${P.playing?t('Stop'):t('Listen')}" aria-label="${P.playing?t('Stop'):t('Listen')}"${(rev.length||P.playing)?'':' disabled'}>${ic(P.playing?'pause':'play')}</button>
-        <button class="abtn rep${(P.playing?P.repLeft>1:state.ui.rep10)?' on':''}" data-act="rep10" title="${tf('Repeat {n} times — long-press to change',{n:repLabel()})}" aria-label="${t('Repeat')}"${(rev.length||P.playing)?'':' disabled'}>${ic('repeat')}<span class="rp">×${repLabel()}</span></button>
+    return `<div class="abcol">
+      <div class="abtop">
+        <div class="abgrp narrow">
+          <button id="listenBtn" class="abtn pri" data-act="listen" title="${P.playing?t('Stop'):t('Listen')}" aria-label="${P.playing?t('Stop'):t('Listen')}"${(rev.length||P.playing)?'':' disabled'}>${ic(P.playing?'pause':'play')}</button>
+          <button class="abtn rep${(P.playing?P.repLeft>1:state.ui.rep10)?' on':''}" data-act="rep10" title="${tf('Repeat {n} times — long-press to change',{n:repLabel()})}" aria-label="${t('Repeat')}"${(rev.length||P.playing)?'':' disabled'}>${ic('repeat')}<span class="rp">×${repLabel()}</span></button>
+        </div>
+        ${(data&&keys.length)?`<div class="abyahs">${tf('Ayahs shown: {a}/{b}',{a:rev.length,b:keys.length})}</div>`:''}
       </div>
-      <button class="abtn lab" data-act="revealAll"${allShown?' disabled':''}>${t('Show all')}</button>
-      <button class="abtn lab" data-act="hideAll"${rev.length?'':' disabled'}>${t('Hide all')}</button>
-      <button class="abtn lab pri" data-act="revealNext"${allShown?' disabled':''}>${t('Show next')}</button>`;
+      <div class="abrow">
+        <button class="abtn lab" data-act="revealAll"${allShown?' disabled':''}>${t('Show all ayahs')}</button>
+        <button class="abtn lab" data-act="hideAll"${rev.length?'':' disabled'}>${t('Hide all ayahs')}</button>
+        <button class="abtn lab pri" data-act="revealNext"${allShown?' disabled':''}>${t('Show next ayah')}</button>
+      </div></div>`;
   }
   if(state.ui.tab==='revision'){
     if(!state.student.memorized.length)return '';
@@ -1179,7 +1191,7 @@ function viewMemorize(){
   const rev=revealedKeys(p);
   const allShown=rev.length>=keys.length;
   const nb=q=>{if(q<1||q>604)return '';const d=pageData(q);if(!d)return '';return `<div class="pagewrap side-${q%2?'r':'l'}">${renderMushaf(d,q,revealedKeys(q),state.ui.veil,mset)}</div>`};
-  return `${state.ui.tipHide===false?'':`<div class="tip"><span>${t('Ayahs are hidden so you can recite from memory — tap Show next to reveal the next one, or tap a hidden ayah.')}</span><button data-act="tipHide" aria-label="${t('Hide')}">✕</button></div>`}
+  return `${state.ui.tipHide===false?'':`<div class="tip"><span>${t('Ayahs are hidden so you can recite from memory — tap Show next ayah to reveal the next one, or tap a hidden ayah.')}</span><button data-act="tipHide" aria-label="${t('Hide')}">✕</button></div>`}
   <div class="swwrap" id="swwrap">
     <div class="pagewrap side-${p%2?'r':'l'}" id="swCur">${renderMushaf(data,p,rev,state.ui.veil,mset)}</div>
     <div class="swside next" id="swNext">${nb(p+1)}</div>

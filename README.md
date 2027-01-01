@@ -39,10 +39,11 @@ works; progress just stays in the browser (localStorage).
   quarter of the page (or flick) and the turn completes, otherwise it snaps back. Below the page
   sit the arrows (‹ = next page, › = previous — the mushaf reads right to left) with the
   surah/page/juz chip; tapping the chip opens the surah picker with the page numbers. The fixed
-  action bar holds a compact play button (▶ / ❚❚), the repeat button (↻ ×N — long-press to set
-  the count, or ∞) and three worded buttons: **Show all**, **Hide all**, **Show next**. Tap an
-  ayah — or its ayah number — to hide or show it; on first use a yellow tip explains the controls
-  and disappears after the first tap. A page you have never opened shows only its first ayah —
+  action bar has two rows: the top row holds a compact play button (▶ / ❚❚) with the repeat button
+  (↻ ×N — long-press to set the count, or ∞) on the left and the **Ayahs shown: 1/7** counter on
+  the right; the bottom row holds three buttons that name what they act on — **Show all ayahs**,
+  **Hide all ayahs**, **Show next ayah**. Tap an ayah — or its ayah number — to hide or show it;
+  on first use a yellow tip explains the controls and disappears after the first tap. A page you have never opened shows only its first ayah —
   the rest waits hidden (Blur or Blank, Menu → Settings). Listen plays the shown ayahs.
   **Show all / Hide all** stays in effect as you change page.
 - **Revision** — at the top, **Today's revision** only: the From/To pickers and the suggestion
