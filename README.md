@@ -32,46 +32,48 @@ works; progress just stays in the browser (localStorage).
 
 ## What's inside (mini version)
 
-- **Memorize** — the real Madinah page (15 lines, per-page mushaf font) fills the screen.
-  A **fixed action bar** sits above the bottom tabs: a joined `▶ Listen | ↻ ×N` group
-  (long-press ↻ to set how many times it repeats — or ∞), then three icon buttons: hide all
-  (crossed eye), show next (green chevron), show all (eye). Tap an ayah — or its ayah number — to hide
-  or show it; a first-use yellow tip explains it and disappears after the first tap.
-  Below the page: the page arrows (‹ = next page, › = previous — the mushaf reads right to
-  left) with the surah/page/juz chip. A page you have never opened shows only its first ayah —
+- **Memorize** — the real Madinah page (15 lines, per-page mushaf font) fills the screen. A thin
+  accent line on the spine edge — left for an odd page, right for an even page — shows whether the
+  page sits on the right or on the left in the printed book. **Swipe the page** to turn it: drag
+  it to the right and the next page slides in from the left under your finger; release past a
+  quarter of the page (or flick) and the turn completes, otherwise it snaps back. Below the page
+  sit the arrows (‹ = next page, › = previous — the mushaf reads right to left) with the
+  surah/page/juz chip; tapping the chip opens the surah picker with the page numbers. The fixed
+  action bar holds a compact play button (▶ / ❚❚), the repeat button (↻ ×N — long-press to set
+  the count, or ∞) and three worded buttons: **Show all**, **Hide all**, **Show next**. Tap an
+  ayah — or its ayah number — to hide or show it; on first use a yellow tip explains the controls
+  and disappears after the first tap. A page you have never opened shows only its first ayah —
   the rest waits hidden (Blur or Blank, Menu → Settings). Listen plays the shown ayahs.
-  Tapping the chip opens the surah picker: tap a surah to unfold its **page numbers** and tap
-  the page — or simply **swipe left/right** on the page to flip pages. **Show all / Hide all**
-  stays in effect as you change page (a fresh page otherwise shows only its first ayah).
-- **Revision** — the date (editable — log a past day), then **Today's revision**: the app
-  cuts your memorized pages into daily parts (5 a day by default, Menu → Pages a day) and
-  shows **Part i of n** with a small strip and the line "Your N memorized pages are split
-  into T parts — one part a day." The From/To fields read **Page 562 / Al-Mulk** and open the
-  page picker. Each page of the part is a tick chip (**Page 565 / Page 566 / …**): tick them
-  one by one as you revise them — when the last page is ticked the day is logged and the
-  wheel moves to the next part. The bottom bar offers **Tick page N** for the next unticked
-  page. When the teacher set a range for next time, the card shows that range ("set by
-  teacher") instead. Tap any logged entry to edit
-  (range, date) or delete it. **Focus** lists only the teacher's mistakes inside today's
-  range (empty text otherwise); marks from other pages go to an **Other mistakes** card
-  after the last-7-days list.
+  **Show all / Hide all** stays in effect as you change page.
+- **Revision** — at the top, **Today's revision** only: the From/To pickers and the suggestion
+  chips. The app proposes what to revise: **Next** is the range that follows your last logged
+  revision (finish 10–15 and it proposes 16–20, wrapping back to page 1 at the end), and
+  **Recent** is the spread of pages you memorized in the last three weeks. Tap a chip to take
+  that range, or set From/To yourself with the page picker. Each page of the range is a tick chip
+  (**Page 16 / Page 17 / …**): tick them one by one as you revise them — when the last page is
+  ticked the day is logged (the bottom bar offers **Tick page N** for the next unticked page).
+  Once today's revision is logged the card shows the logged entry; tap it to edit or delete it.
+  **Common mistakes** lists every word the teacher underlined, grouping successive words of the
+  same verse into one phrase; tap a row to open its page in the mushaf. **History** sits at the
+  bottom and lists every past day — each entry is editable (tap it) and the **＋** of any day,
+  even an empty one, adds a revision for that day.
 - **Teacher** — **New page evaluation** = the page open in the student's Memorize tab, shown
   as the mushaf: tap a word to flag it temporarily while listening (amber, not saved), then
-  pick Good / Average / Needs work **under the page**. **Revision evaluation** is the same
-  range as the student's Revision tab (editable there too, same picker), page by page with
-  ‹ › arrows inside it: tap a word to underline a mistake (red, saved — the student sees it
-  in Memorize and in the Focus list), then grade Good / Average / Weak. Under **Memorization
-  quality** sits the **Repetition** counter (0–30, `−`/`+1`, `✕` to clear) for the page being
-  evaluated — no validation needed. **Next revision**
-  sets the range the student will get for next time. **History** lists the past sessions at
-  the bottom (#no, date, page + grade, revision + grade, next range).
+  pick Good / Average / Needs work **under the page**. Under **Memorization quality** sits the
+  **Repetition** counter (0–30, `−`/`+1`, `✕` to clear) for the page being evaluated — no
+  validation needed. **Revision evaluation** covers the range the student recited: From/To
+  pickers, the page with ‹ › arrows and a centre **Page X · Page i of n** button that opens the
+  page picker; tap a word to underline a mistake (red, saved — the student sees it in Memorize
+  and in Common mistakes), then grade Good / Average / Weak. **Next revision** records the range
+  for next session. **History** lists the past sessions at the bottom; tap a session to see its
+  details and edit it (date, page, grades, ranges) or delete it.
 - **Menu** (last tab) — **Revision pages** first (the pages you revise — *murajaa*). It
   opens the page selector: a **By surah / By Juz** switch, then a folded list — each row has
   a **tick box** (select the whole surah or juz) and a chevron; tap the row to unfold it and
   see its **page numbers as tiles** to pick single pages. **Whole Quran** selects all, and
   selections merge into one or several ranges (`21 pages selected · 2 ranges`). Then **Pages
-  a day** (any number 1–60), then Progress, Settings (theme, accent colour, mushaf print, reciter,
-  hidden ayahs, language), About, credits.
+  a day** (any number 1–60), **Revision schedule** (custom parts), Progress, Settings (theme,
+  accent colour, mushaf print, reciter, recitation speed, hidden ayahs, language), About, credits.
 - **First run** — a welcome sheet explains how it works (hide the ayahs → recite from memory →
   reveal & check), then asks **Which pages have you memorized?** (opens the page selector; nothing
   is pre-selected) and **Pages to revise per day** (defaults to 5, editable), then Start.

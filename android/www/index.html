@@ -340,6 +340,39 @@ html[data-theme="dark"][data-accent="amber"]{--green:#E4B762;--green-soft:#2D251
 html[data-theme="dark"] .cta.danger{border-color:var(--line)}
 html[data-theme="dark"] .tab.on{color:var(--green)}
 html[data-theme="dark"] .sheet .card{background:#24211A;border-color:#332E25}
+
+/* ---------- page side mark (physical book: odd = right page, even = left page) ---------- */
+.pagewrap{position:relative}
+.pagewrap.side-r::before,.pagewrap.side-l::after{content:"";position:absolute;top:18px;bottom:18px;width:3px;border-radius:99px;background:linear-gradient(180deg,transparent,var(--green) 22%,var(--green) 78%,transparent);opacity:.55;pointer-events:none}
+.pagewrap.side-r::before{left:3px}
+.pagewrap.side-l::after{right:3px}
+/* ---------- swipe stage (interactive page turn) ---------- */
+.swwrap{position:relative;overflow:hidden;margin-bottom:10px;touch-action:pan-y;border-radius:18px}
+.swwrap .pagewrap{margin-bottom:0}
+.swside{position:absolute;top:0;left:0;width:100%;visibility:hidden;will-change:transform}
+.swside.next{transform:translate3d(-100%,0,0)}
+.swside.prev{transform:translate3d(100%,0,0)}
+.swside.on{visibility:visible}
+/* ---------- memorize action bar: narrow listen group + worded reveal buttons ---------- */
+.abgrp.narrow{flex:0 0 auto}
+.abgrp.narrow .abtn{flex:none;display:flex;align-items:center;justify-content:center;gap:3px;padding:8px 10px}
+.abgrp.narrow .abtn.pri{padding:8px 11px}
+.abgrp.narrow .abtn .ic{width:20px;height:20px}
+.abgrp.narrow .abtn.rep .ic{width:22px;height:22px;stroke-width:2}
+.abgrp.narrow .abtn .rp{font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.abtn.lab{font-size:11.5px;padding:9px 3px}
+/* ---------- revision suggestions + history ---------- */
+.sugg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.sglbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.sgchip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1.5px solid var(--green-line);background:var(--ctrl);color:var(--green);font-size:12px;font-weight:700}
+.sgchip span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--muted)}
+.sgchip b{font-variant-numeric:tabular-nums}
+.sgchip.on{background:var(--green);border-color:var(--green);color:var(--on)}
+.sgchip.on span{color:var(--on);opacity:.85}
+.histlist{max-height:420px;overflow-y:auto;margin-top:2px}
+.navbtn[disabled]{opacity:.3}
+.day-add{width:30px;height:30px;border-radius:99px;border:1.5px solid var(--line);background:var(--ctrl);color:var(--green);font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
+.hrow[data-act]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -358,7 +391,7 @@ html[data-theme="dark"] .sheet .card{background:#24211A;border-color:#332E25}
    Audio: everyayah.com per-ayah MP3 (default reciter: Yasser Ad-Dussary)
    ============================================================ */
 const KEY='ayatpage_v1';
-const APPVER='0.2.11';
+const APPVER='0.3.0';
 function deviceKey(){
   try{
     const u=new URLSearchParams(location.search).get('s');
@@ -665,7 +698,26 @@ const TR={
  "verse {a}":{fr:"verset {a}",ar:"الآية {a}"},
  "Recitation speed":{fr:"Vitesse de récitation",ar:"سرعة التلاوة"},
  "Hadr":{fr:"Hadr",ar:"حدر"},
- "Hadr — faster recitation for revision.":{fr:"Hadr — récitation plus rapide pour la révision.",ar:"الحدر — تلاوة أسرع للمراجعة."}
+ "Hadr — faster recitation for revision.":{fr:"Hadr — récitation plus rapide pour la révision.",ar:"الحدر — تلاوة أسرع للمراجعة."},
+ "Listen":{"fr": "Écouter", "ar": "استمع"},
+ "Tap a revision to edit it.":{"fr": "Touchez une révision pour la modifier.", "ar": "اضغط على مراجعة لتعديلها."},
+ "Stop":{"fr": "Arrêter", "ar": "إيقاف"},
+ "Common mistakes":{"fr": "Erreurs fréquentes", "ar": "الأخطاء الشائعة"},
+ "Recent":{"fr": "Récent", "ar": "حديثة"},
+ "Add":{"fr": "Ajouter", "ar": "إضافة"},
+ "Add a revision":{"fr": "Ajouter une révision", "ar": "إضافة مراجعة"},
+ "Which day is this revision for?":{"fr": "Pour quel jour est cette révision ?", "ar": "لأي يوم هذه المراجعة؟"},
+ "No revision":{"fr": "Aucune révision", "ar": "لا مراجعة"},
+ "Page":{"fr": "Page", "ar": "صفحة"},
+ "Page {i} of {n}":{"fr": "Page {i} sur {n}", "ar": "صفحة {i} من {n}"},
+ "The pages the student recited from memory in this session.":{"fr": "Les pages que l'élève a récitées de mémoire lors de cette séance.", "ar": "الصفحات التي تلاها الطالب من حفظه في هذه الجلسة."},
+ "Tap a word in the page below to underline a mistake.":{"fr": "Touchez un mot dans la page ci-dessous pour souligner une erreur.", "ar": "اضغط على كلمة في الصفحة أدناه لتسطير خطأ."},
+ "Tap a session to see its details and edit it.":{"fr": "Touchez une séance pour voir ses détails et la modifier.", "ar": "اضغط على جلسة لعرض تفاصيلها وتعديلها."},
+ "Session #{n}":{"fr": "Séance #{n}", "ar": "الجلسة #{n}"},
+ "Session updated ✓":{"fr": "Séance modifiée ✓", "ar": "تم تعديل الجلسة ✓"},
+ "Session deleted":{"fr": "Séance supprimée", "ar": "تم حذف الجلسة"},
+ "Delete this session":{"fr": "Supprimer cette séance", "ar": "حذف هذه الجلسة"},
+ "Ayahs are hidden so you can recite from memory — tap Show next to reveal the next one, or tap a hidden ayah.":{"fr": "Les versets sont masqués pour la récitation de mémoire — touchez « Suivant » pour révéler le suivant, ou touchez un verset masqué.", "ar": "الآيات مخفية لتتلو من حفظك — اضغط «التالية» لكشف التالية، أو اضغط آية مخفية."}
 };
 function t(s){const r=TR[s];return r&&r[LANG]!==undefined?r[LANG]:s}
 function tf(s,v){let r=t(s);if(v)for(const k in v)r=r.split('{'+k+'}').join(v[k]);return r}
@@ -947,25 +999,26 @@ audio.addEventListener('timeupdate',()=>{
 function syncAudio(){
   document.querySelectorAll('.mpage .w[data-v]').forEach(el=>el.classList.toggle('playing',P.playing&&el.dataset.v===P.cur));
   document.querySelectorAll('.mpage .vn[data-v]').forEach(el=>el.classList.toggle('playing',P.playing&&el.dataset.v===P.cur));
-  const b=document.getElementById('listenBtn');if(b)b.textContent=P.playing?t('❚❚ Stop'):t('▶ Listen');
+  const b=document.getElementById('listenBtn');
+  if(b){b.innerHTML=P.playing?ic('pause'):ic('play');const lb=P.playing?t('Stop'):t('Listen');b.setAttribute('aria-label',lb);b.title=lb}
   const r10=document.querySelector('[data-act="rep10"]');if(r10)r10.classList.toggle('on',P.playing?P.repLeft>1:!!state.ui.rep10);
 }
 
 /* ---------- render ---------- */
-let flashL=null;
+let flashL=null,sw=null;
 function barHtml(){
   if(state.ui.tab==='memorize'){
     const data=pageData(state.ui.page);
     const keys=data?verseKeys(data):[];
     const rev=revealedKeys(state.ui.page);
     const allShown=data?rev.length>=keys.length:true;
-    return `<div class="abgrp">
-        <button id="listenBtn" class="abtn pri" data-act="listen"${(rev.length||P.playing)?'':' disabled'}>${P.playing?t('❚❚ Stop'):t('▶ Listen')}</button>
-        <button class="abtn rep${(P.playing?P.repLeft>1:state.ui.rep10)?' on':''}" data-act="rep10" title="${tf('Repeat {n} times — long-press to change',{n:repLabel()})}" aria-label="${t('Repeat')}"${(rev.length||P.playing)?'':' disabled'}>↻ ×${repLabel()}</button>
+    return `<div class="abgrp narrow">
+        <button id="listenBtn" class="abtn pri" data-act="listen" title="${P.playing?t('Stop'):t('Listen')}" aria-label="${P.playing?t('Stop'):t('Listen')}"${(rev.length||P.playing)?'':' disabled'}>${ic(P.playing?'pause':'play')}</button>
+        <button class="abtn rep${(P.playing?P.repLeft>1:state.ui.rep10)?' on':''}" data-act="rep10" title="${tf('Repeat {n} times — long-press to change',{n:repLabel()})}" aria-label="${t('Repeat')}"${(rev.length||P.playing)?'':' disabled'}>${ic('repeat')}<span class="rp">×${repLabel()}</span></button>
       </div>
-      <button class="abtn ico" data-act="hideAll" title="${t('Hide all')}" aria-label="${t('Hide all')}"${rev.length?'':' disabled'}>${ic('eyeoff')}</button>
-      <button class="abtn ico pri" data-act="revealNext" title="${t('Show next')}" aria-label="${t('Show next')}"${allShown?' disabled':''}>${ic('chev')}</button>
-      <button class="abtn ico" data-act="revealAll" title="${t('Show all')}" aria-label="${t('Show all')}"${allShown?' disabled':''}>${ic('eye')}</button>`;
+      <button class="abtn lab" data-act="revealAll"${allShown?' disabled':''}>${t('Show all')}</button>
+      <button class="abtn lab" data-act="hideAll"${rev.length?'':' disabled'}>${t('Hide all')}</button>
+      <button class="abtn lab pri" data-act="revealNext"${allShown?' disabled':''}>${t('Show next')}</button>`;
   }
   if(state.ui.tab==='revision'){
     if(!state.student.memorized.length)return '';
@@ -979,12 +1032,13 @@ function barHtml(){
   return '';
 }
 function render(){
+  if(sw&&sw.active){sw.defer=true;return}
   const bar=barHtml();
   document.getElementById('app').innerHTML=`<div class="frame"><main>${view()}</main>
     <div class="dock">${bar?`<div class="actionbar">${bar}</div>`:''}<nav class="tabs"><div class="tabs-in">${nav()}</div></nav></div></div>`;
   syncAudio();
   const need=[];
-  if(state.ui.tab==='memorize')need.push(state.ui.page);
+  if(state.ui.tab==='memorize'){need.push(state.ui.page);if(state.ui.page>1)need.push(state.ui.page-1);if(state.ui.page<604)need.push(state.ui.page+1)}
   if(state.ui.tab==='teacher'){need.push(state.ui.page);need.push(teacherRevPage())}
   for(const p of need){
     if(pageData(p))ensureFont(p);
@@ -1000,11 +1054,10 @@ function render(){
 }
 /* ---------- Android app hooks (no-ops in the browser) ---------- */
 function widgetSnapshot(){
-  const w=wheelInfo(),dr=revDraft();
-  const custom=!!(state.ui.revDraft&&(state.ui.revDraft.from||state.ui.revDraft.to)&&(dr.from!==w.from||dr.to!==w.to));
+  const dr=revDraft();
   const pg=state.ui.page;
   const doneToday=reviewsOn(sod(new Date())).length>0;
-  const sub=custom?(state.ui.revDraft&&state.ui.revDraft.src==='teacher'?t('set by teacher'):t('edited')):tf('Part {i} of {n}',{i:w.i+1,n:w.total});
+  const sub=(state.ui.revDraft&&(state.ui.revDraft.from||state.ui.revDraft.to))?t('edited'):t('Suggested');
   const hasMem=state.student.memorized.length>0;
   let revPages=[],revTicked=[],revLine1='',revLine2='',revSub='';
   if(hasMem){
@@ -1013,11 +1066,8 @@ function widgetSnapshot(){
       for(let p=last.from;p<=last.to;p++)revPages.push(p);
       revTicked=revPages.slice();
       revLine1=tf('Page {p}',{p:last.from})+' '+arw()+' '+last.to;
-      let s2='';
-      const j=w.parts.findIndex(p=>p[0]===last.from&&p[1]===last.to);
-      if(j>=0)s2=tf('Part {i} of {n}',{i:j+1,n:w.total});
-      revSub=s2;
-      revLine2=(s2||t('Revision done'))+' ✓';
+      revSub='';
+      revLine2=t('Revision done')+' ✓';
     } else {
       const tk=revTickState();
       revPages=tk.pages;revTicked=tk.ticked;
@@ -1075,7 +1125,10 @@ const ICONS={
   chev:'<path d="M9 6l6 6-6 6"/>',
   chart:'<path d="M4 20V12M10 20V6M16 20v-8M2 20h20"/>',
   check:'<path d="M5 4h11a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M9 9h6M9 13h4"/>',
-  more:'<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>'
+  more:'<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+  play:'<path d="M8 5.2l11 6.8-11 6.8z" fill="currentColor" stroke="none"/>',
+  pause:'<rect x="7" y="5.4" width="3.4" height="13.2" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.6" y="5.4" width="3.4" height="13.2" rx="1.2" fill="currentColor" stroke="none"/>',
+  repeat:'<path d="M17 2.5l3.5 3.5L17 9.5"/><path d="M3.5 11.5V10a4 4 0 0 1 4-4h13"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 12.5V14a4 4 0 0 1-4 4h-13"/>'
 };
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
 const nav=()=>TABS.map(([k,l,i])=>`<div class="tab ${state.ui.tab===k?'on':''}" data-act="tab" data-v="${k}">${ic(i)}<span>${t(l)}</span></div>`).join('')+`<div class="tab" data-act="menu">${ic('more')}<span>${t('Menu')}</span></div>`;
@@ -1125,11 +1178,15 @@ function viewMemorize(){
   const keys=verseKeys(data);
   const rev=revealedKeys(p);
   const allShown=rev.length>=keys.length;
-  return `${state.ui.tipHide===false?'':`<div class="tip"><span>${t('Ayahs are hidden so you can recite from memory — tap the green › button to reveal the next one, or tap a hidden ayah.')}</span><button data-act="tipHide" aria-label="${t('Hide')}">✕</button></div>`}
-  <div class="pagewrap">${renderMushaf(data,p,rev,state.ui.veil,mset)}</div>
+  const nb=q=>{if(q<1||q>604)return '';const d=pageData(q);if(!d)return '';return `<div class="pagewrap side-${q%2?'r':'l'}">${renderMushaf(d,q,revealedKeys(q),state.ui.veil,mset)}</div>`};
+  return `${state.ui.tipHide===false?'':`<div class="tip"><span>${t('Ayahs are hidden so you can recite from memory — tap Show next to reveal the next one, or tap a hidden ayah.')}</span><button data-act="tipHide" aria-label="${t('Hide')}">✕</button></div>`}
+  <div class="swwrap" id="swwrap">
+    <div class="pagewrap side-${p%2?'r':'l'}" id="swCur">${renderMushaf(data,p,rev,state.ui.veil,mset)}</div>
+    <div class="swside next" id="swNext">${nb(p+1)}</div>
+    <div class="swside prev" id="swPrev">${nb(p-1)}</div>
+  </div>
   ${nm?`<div class="hintline" style="color:var(--danger);margin-bottom:0">${tf(nm>1?'{n} underlined words — mistakes marked by your teacher':'{n} underlined word — mistakes marked by your teacher',{n:nm})}</div>`:''}
-  ${pnavHtml()}
-  <div class="hintline" style="margin-top:6px">${t('Tap an ayah to hide or show it · Listen plays the shown ayahs')}</div>`;
+  ${pnavHtml()}`;
 }
 
 /* ================= REVISION ================= */
@@ -1153,10 +1210,42 @@ function wheelInfo(){
   const i=((state.ui.wheelI|0)%total+total)%total;
   return {pages,parts,size:planSize(),total,i,from:parts[i][0],to:parts[i][1]};
 }
+function revSuggests(){
+  const out=[];
+  const pages=wheelPages();if(!pages.length)return out;
+  const size=planSize();
+  const cp=Array.isArray(state.plan&&state.plan.parts)&&state.plan.parts.length?state.plan.parts:null;
+  let rot=null;
+  if(cp){
+    const w=wheelInfo();rot={from:w.from,to:w.to,kind:'next'};
+  }else{
+    const revs=state.reviews.slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+    const last=revs[revs.length-1];
+    let i=0;
+    if(last){const j=pages.findIndex(q=>q>last.to);i=j<0?0:j}
+    const ch=pages.slice(i,i+size);
+    if(ch.length)rot={from:ch[0],to:ch[ch.length-1],kind:'next'};
+  }
+  if(rot)out.push(rot);
+  if(state.sessions&&state.sessions.length){
+    const cut=ymd(addDays(sod(new Date()),-21));
+    const ps=new Set();
+    for(const x of state.sessions){if(x.validated&&x.date&&x.date>=cut)ps.add(x.page)}
+    if(ps.size){
+      const a=Math.min(...ps),b=Math.max(...ps);
+      if(!rot||a!==rot.from||b!==rot.to)out.push({from:a,to:b,kind:'recent'});
+    }
+  }
+  return out;
+}
 function revDraft(){
-  const w=wheelInfo();
   const d=state.ui.revDraft||{};
-  return {from:d.from||w.from,to:d.to||w.to,reps:d.reps||1,date:d.date||ymd(new Date()),src:d.src||null};
+  const today=ymd(new Date());
+  if(d.from||d.to){const a=d.from||d.to,b=d.to||d.from;return {from:Math.min(a,b),to:Math.max(a,b),reps:1,date:today,src:d.src||'user'}}
+  const sg=revSuggests()[0];
+  if(sg)return {from:sg.from,to:sg.to,reps:1,date:today,src:null,suggested:true};
+  const pages=wheelPages(),f=pages.length?pages[0]:1;
+  return {from:f,to:f,reps:1,date:today,src:null,suggested:true};
 }
 /* per-page ticks: each page of the day's range is ticked once revised; all ticked -> day logged */
 function revTickState(){
@@ -1185,47 +1274,33 @@ function viewRevision(){
       <button class="cta" style="margin-top:0" data-act="openSelector" data-mode="memo">${t('Revision pages')}</button>
     </div>`;
   }
-  const dr=revDraft();
-  const w=wheelInfo();
-  const custom=!!(state.ui.revDraft&&(state.ui.revDraft.from||state.ui.revDraft.to)&&(dr.from!==w.from||dr.to!==w.to));
-  const customParts=Array.isArray(state.plan&&state.plan.parts)&&state.plan.parts.length>0;
-  const D=fromYmd(dr.date);
-  const today=reviewsOn(D);
-  const lastS=state.sessions[state.sessions.length-1];
-  const days=[...Array(7)].map((_,i)=>{const d=addDays(T0,-(6-i));return {d,list:reviewsOn(d)}});
-  const rows=days.map(({d,list})=>{
-    const isToday=ymd(d)===ymd(T0);
-    return `<div class="day-row ${isToday?'today':''}">
-      <div class="day-lbl"><b>${esc(wdShort(d))}</b><span>${d.getDate()}</span></div>
-      <div style="flex:1">
-        ${list.length?list.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${tf('Page {p}',{p:r.from})} ${arw()} ${tf('Page {p}',{p:r.to})}</b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join(''):'<span class="empty-lbl">—</span>'}
-      </div>
-    </div>`;
-  }).join('');
-  return `<div class="card">
-      <div class="daterow">
-        <div class="h2" style="margin:0">${dateLong(D)}</div>
-        <input type="date" id="rdate" class="datein" value="${dr.date}" max="${ymd(T0)}" aria-label="${t('Date')}">
-      </div>
-      <div class="wrow"><span class="h2" style="margin:0">${custom?t('Revision'):t("Today's revision")}</span><span class="muted" style="font-size:11.5px">${custom?(state.ui.revDraft&&state.ui.revDraft.src==='teacher'?t('set by teacher'):t('edited')):tf('Part {i} of {n}',{i:w.i+1,n:w.total})}</span></div>
-      ${custom?'':`${w.total>1?`<div class="wseg">${Array.from({length:w.total},(_,k)=>`<i class="${k<w.i?'done':k===w.i?'cur':''}"></i>`).join('')}</div>`:''}
-      <div class="muted" style="font-size:11.5px;margin:-2px 0 8px">${customParts?tf('Custom schedule — {t} parts, one a day.',{t:w.total}):(w.total>1?tf('Your {n} memorized pages are split into {t} parts — one part a day.',{n:w.pages.length,t:w.total}):tf('Your {n} memorized pages — one part a day.',{n:w.pages.length}))} · <button class="linkbtn" style="display:inline;margin:0" data-act="editParts">${t('Edit parts')}</button></div>`}
-      <div class="logform">
-        <div class="lf"><label>${t('From')}</label><button class="pickfld" data-act="pickFor" data-t="rfrom"><b>${tf('Page {p}',{p:dr.from})}</b><span>${esc(surahByPage(dr.from)[LANG==='ar'?2:1])}</span></button></div>
-        <div class="arr">${LANG==='ar'?'←':'→'}</div>
-        <div class="lf"><label>${t('To')}</label><button class="pickfld" data-act="pickFor" data-t="rto"><b>${tf('Page {p}',{p:dr.to})}</b><span>${esc(surahByPage(dr.to)[LANG==='ar'?2:1])}</span></button></div>
-      </div>
-      ${(()=>{if(today.length)return '';const st=revTickState();if(!st.pages.length)return '';
-        return `<div class="tickrow">${st.pages.map(p=>`<button class="tchip${st.ticked.includes(p)?' on':''}" data-act="tickPage" data-p="${p}">${st.ticked.includes(p)?'✓ ':''}${tf('Page {p}',{p})}</button>`).join('')}</div>
-        <div class="hintline" style="margin:-2px 0 4px">${t('Tick each page once you have revised it — the day is logged when every page is ticked.')}</div>`})()}
-      ${today.length?`<div class="todaylist">${today.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${tf('Page {p}',{p:r.from})} ${arw()} ${tf('Page {p}',{p:r.to})}</b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join('')}</div>`:''}
+  const today=reviewsOn(T0);
+  const todayRows=today.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${tf('Page {p}',{p:r.from})} ${arw()} ${tf('Page {p}',{p:r.to})}</b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join('');
+  if(today.length){
+    return `<div class="card">
+      <div class="h2">${t("Today's revision")}</div>
+      <div class="todaylist" style="border-top:0;margin:8px 0 2px">${todayRows}</div>
+      <div class="hintline" style="margin:2px 0 0">${t('Tap a revision to edit it.')}</div>
     </div>
     ${marksCard()}
-    <div class="card">
-      <div class="h2">${t('Last 7 days')}</div>
-      ${rows}
+    ${histCard()}`;
+  }
+  const dr=revDraft();
+  const st=revTickState();
+  const sg=revSuggests();
+  return `<div class="card">
+      <div class="h2">${t("Today's revision")}</div>
+      <div class="logform" style="margin-top:8px">
+        <div class="lf"><label>${t('From')}</label><button class="pickfld" data-act="pickFor" data-t="rfrom"><b>${tf('Page {p}',{p:dr.from})}</b><span>${esc(surahByPage(dr.from)[LANG==='ar'?2:1])}</span></button></div>
+        <div class="arr">${arw()}</div>
+        <div class="lf"><label>${t('To')}</label><button class="pickfld" data-act="pickFor" data-t="rto"><b>${tf('Page {p}',{p:dr.to})}</b><span>${esc(surahByPage(dr.to)[LANG==='ar'?2:1])}</span></button></div>
+      </div>
+      ${sg.length?`<div class="sugg"><span class="sglbl">${t('Suggested')}</span>${sg.map(x=>`<button class="sgchip${(x.from===dr.from&&x.to===dr.to)?' on':''}" data-act="useSuggest" data-f="${x.from}" data-t2="${x.to}"><span>${x.kind==='recent'?t('Recent'):t('Next')}</span><b>${x.from===x.to?x.from:x.from+'–'+x.to}</b></button>`).join('')}</div>`:''}
+      ${st.pages.length?`<div class="tickrow">${st.pages.map(p=>`<button class="tchip${st.ticked.includes(p)?' on':''}" data-act="tickPage" data-p="${p}">${st.ticked.includes(p)?'✓ ':''}${tf('Page {p}',{p})}</button>`).join('')}</div>
+        <div class="hintline" style="margin:-2px 0 4px">${t('Tick each page once you have revised it — the day is logged when every page is ticked.')}</div>`:''}
     </div>
-    ${otherMarksCard()}`;
+    ${marksCard()}
+    ${histCard()}`;
 }
 
 /* ================= PROGRESS ================= */
@@ -1276,8 +1351,8 @@ function viewTeacher(){
     ? `${t('Already memorized — open the new page in the Memorize tab.')}${lastMem(s)<604?` <button class="linkbtn" style="display:inline;margin:0" data-act="useNewPage">${tf('Go to new page · {p}',{p:lastMem(s)+1})}</button>`:''}`
     : t('Tap a word to flag it while listening — the flags are temporary');
   const nt=tform.newGrade==='needs'?t('The page stays unvalidated — the student retries it.'):tform.newGrade?t('Good or Average validates the page and moves it to memorized.'):t('Pick a grade after listening.');
-  const hist=state.sessions.slice(-8).reverse().map(x=>`<div class="hrow${x.date===ymd(T0)?' today':''}">
-      <div class="hdate">${dateShort(fromYmd(x.date))} · #${x.no}</div>
+  const hist=state.sessions.slice(-8).reverse().map(x=>`<div class="hrow${x.date===ymd(T0)?' today':''}" data-act="openSession" data-id="${x.id}">
+      <div class="hdate">${dateShort(fromYmd(x.date))} · #${x.no}<span class="ed" style="float:right;font-style:normal;color:#b9c0bb">✎</span></div>
       <div class="hmain">${tf('Page {p}',{p:x.page})} · ${x.validated?t('validated ✓'):t('needs more work')} · ${gLabel(x.grade)}</div>
       <div class="hsub muted">${tf('Revision {a} → {b} · {g}',{a:x.revFrom,b:x.revTo,g:gLabel(x.revGrade)})}${x.nextFrom?` · ${tf('Next: {a} → {b}',{a:x.nextFrom,b:x.nextTo})}`:''}</div>
     </div>`).join('');
@@ -1285,7 +1360,7 @@ function viewTeacher(){
       <div class="h2">${t('New page evaluation')}</div>
       <div class="np-row"><b>${tf('Page {p}',{p:np})}</b><span>${esc(pageSurahLabel(np))} · ${tf('Juz {j}',{j:juzOf(np)})}</span></div>
       <div class="muted" style="margin:-8px 0 10px;font-size:12px">${npNote}</div>
-      ${d?`<div class="pagewrap">${renderMushaf(d,np,verseKeys(d),state.ui.veil,marksSet(),'tmpmark',tmpMarks)}</div>
+      ${d?`<div class="pagewrap side-${np%2?'r':'l'}">${renderMushaf(d,np,verseKeys(d),state.ui.veil,marksSet(),'tmpmark',tmpMarks)}</div>
         ${tmpMarks.size?`<div class="hintline" style="color:var(--gold);margin-top:-4px">${tf(tmpMarks.size>1?'{n} temporary flags — tell the student at the end of the page; not saved':'{n} temporary flag — tell the student at the end of the page; not saved',{n:tmpMarks.size})}</div>`:''}`
         :`<div class="muted">${FERR[np]?tf('Could not load page {p}',{p:np}):t('Loading page…')}</div>`}
       <div class="lbl">${t('Memorization quality')}</div>
@@ -1308,17 +1383,18 @@ function viewTeacher(){
     </div>
     <div class="card">
       <div class="h2">${t('Revision evaluation')}</div>
+      <div class="muted" style="font-size:11.5px;margin:-4px 0 8px">${t('The pages the student recited from memory in this session.')}</div>
       <div class="logform" style="margin-bottom:10px">
-        <div class="lf"><button class="pickfld" data-act="pickFor" data-t="rfrom"><b>${tf('Page {p}',{p:rf})}</b><span>${esc(surahName(rf))}</span></button></div>
+        <div class="lf"><label>${t('From')}</label><button class="pickfld" data-act="pickFor" data-t="rfrom"><b>${tf('Page {p}',{p:rf})}</b><span>${esc(surahName(rf))}</span></button></div>
         <div class="arr">${arw()}</div>
-        <div class="lf"><button class="pickfld" data-act="pickFor" data-t="rto"><b>${tf('Page {p}',{p:rt})}</b><span>${esc(surahName(rt))}</span></button></div>
+        <div class="lf"><label>${t('To')}</label><button class="pickfld" data-act="pickFor" data-t="rto"><b>${tf('Page {p}',{p:rt})}</b><span>${esc(surahName(rt))}</span></button></div>
       </div>
-      <div class="muted" style="margin:-4px 0 8px;font-size:12px">${t('tap a word to underline a mistake')}</div>
-      ${rd?`<div class="pagewrap">${renderMushaf(rd,rp,verseKeys(rd),state.ui.veil,marksSet(),'markword')}</div>`
+      <div class="hintline" style="margin:0 2px 8px;text-align:start">${t('Tap a word in the page below to underline a mistake.')}</div>
+      ${rd?`<div class="pagewrap side-${rp%2?'r':'l'}">${renderMushaf(rd,rp,verseKeys(rd),state.ui.veil,marksSet(),'markword')}</div>`
         :`<div class="muted">${FERR[rp]?tf('Could not load page {p}',{p:rp}):tf('Loading page {p}…',{p:rp})}</div>`}
-      <div class="pnav">
+      <div class="pnav" style="margin-top:8px">
         <button class="navbtn" data-act="rpage" data-d="1"${rp>=rt?' disabled':''}>‹</button>
-        <div class="pnum" dir="auto"><b>${tf('Page {p}',{p:rp})}</b><span>${rd?esc(pageLabel(rd))+' · ':''}${tf('Juz {j}',{j:juzOf(rp)})}</span></div>
+        <button class="pnum" data-act="pickFor" data-t="rpage"><b>${tf('Page {p}',{p:rp})}</b><span>${rd?esc(pageLabel(rd))+' · ':''}${tf('Page {i} of {n}',{i:rp-rf+1,n:rt-rf+1})}</span></button>
         <button class="navbtn" data-act="rpage" data-d="-1"${rp<=rf?' disabled':''}>›</button>
       </div>
       <div class="lbl">${t('Revision recitation')}</div>
@@ -1339,7 +1415,61 @@ function viewTeacher(){
     ${state.sessions.length?`<div class="card">
       <div class="h2">${t('History')}</div>
       ${hist}
+      <div class="muted" style="font-size:11.5px;margin-top:8px">${t('Tap a session to see its details and edit it.')}</div>
     </div>`:''}`;
+}
+/* ---------- teacher: session detail / edit sheet ---------- */
+let sessGrades={grade:null,revGrade:null};
+function openSessionSheet(id){
+  const x=state.sessions.find(s=>s.id===id);if(!x)return;
+  sessGrades={grade:x.grade||null,revGrade:x.revGrade||null};
+  const el=document.getElementById('sheet');
+  el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>${tf('Session #{n}',{n:x.no})}</h3>
+    <div class="muted" style="margin:0 0 8px">${dateShort(fromYmd(x.date))} · ${x.validated?t('validated ✓'):t('needs more work')}</div>
+    <div class="lf" style="margin-bottom:8px"><label>${t('Date')}</label><input id="seDate" class="datein" type="date" value="${x.date}" max="${ymd(new Date())}"></div>
+    <div class="logform" style="margin-bottom:4px">
+      <div class="lf"><label>${t('Page')}</label><input id="sePage" type="number" inputmode="numeric" min="1" max="604" value="${x.page}"></div>
+    </div>
+    <div class="lbl">${t('Memorization quality')}</div>
+    <div class="seg3">${['good','average','needs'].map(g=>`<button class="${x.grade===g?'on':''}" data-act="sessGrade" data-k="grade" data-v="${g}">${t(GRADES[g])}</button>`).join('')}</div>
+    <div class="lbl">${t('Revision recitation')}</div>
+    <div class="logform" style="margin-bottom:4px">
+      <div class="lf"><label>${t('From')}</label><input id="seRF" type="number" inputmode="numeric" min="1" max="604" value="${x.revFrom}"></div>
+      <div class="arr">${arw()}</div>
+      <div class="lf"><label>${t('To')}</label><input id="seRT" type="number" inputmode="numeric" min="1" max="604" value="${x.revTo}"></div>
+    </div>
+    <div class="seg3">${['good','average','weak'].map(g=>`<button class="${x.revGrade===g?'on':''}" data-act="sessGrade" data-k="revGrade" data-v="${g}">${t(GRADES[g])}</button>`).join('')}</div>
+    <div class="lbl">${t('Next revision')}</div>
+    <div class="logform" style="margin-bottom:4px">
+      <div class="lf"><label>${t('From')}</label><input id="seNF" type="number" inputmode="numeric" min="1" max="604" value="${x.nextFrom||''}"></div>
+      <div class="arr">${arw()}</div>
+      <div class="lf"><label>${t('To')}</label><input id="seNT" type="number" inputmode="numeric" min="1" max="604" value="${x.nextTo||''}"></div>
+    </div>
+    <button class="cta" data-act="saveSessionEdit" data-id="${x.id}">${t('Save changes')}</button>
+    <button class="cta danger" data-act="delSession" data-id="${x.id}">${t('Delete this session')}</button>
+    <button class="cta soft" data-act="closeSheet">${t('Cancel')}</button>
+  </div>`;
+  el.classList.add('open');
+}
+function saveSessionEdit(id){
+  const x=state.sessions.find(s=>s.id===id);if(!x)return;
+  const val=i=>{const el=document.getElementById(i);return el?parseInt(el.value,10):NaN};
+  const pg=val('sePage'),rf=val('seRF'),rt=val('seRT'),nf=val('seNF'),nt=val('seNT');
+  if(!(pg>=1&&pg<=604)||!(rf>=1&&rt<=604&&rf<=rt)){toast(t('Invalid pages'));return}
+  x.page=pg;x.revFrom=rf;x.revTo=rt;
+  if(sessGrades.grade){x.grade=sessGrades.grade;x.validated=x.grade!=='needs'}
+  if(sessGrades.revGrade)x.revGrade=sessGrades.revGrade;
+  if(nf>=1&&nt>=1&&nf<=604&&nt<=604){x.nextFrom=Math.min(nf,nt);x.nextTo=Math.max(nf,nt)}else{x.nextFrom=null;x.nextTo=null}
+  const de=document.getElementById('seDate');
+  if(de&&de.value)x.date=de.value;
+  save();closeSheet();render();toast(t('Session updated ✓'));
+}
+function delSession(id){
+  state.sessions=state.sessions.filter(x=>x.id!==id);
+  save();closeSheet();render();toast(t('Session deleted'));
 }
 function surahByPage(p){let row=SURAHS[0];for(const r of SURAHS){if(r[4]<=p)row=r;else break}return row}
 function surahName(p){const r=surahByPage(p);return r[LANG==='ar'?2:1]}
@@ -1369,12 +1499,12 @@ function pickApplyUI(){
 function openPicker(target){
   pickFor=(target&&target!=='ui')?target:null;
   const dr=revDraft(),nx=state.ui.nextRange||{};
-  const cur=pickFor==='rfrom'?dr.from:pickFor==='rto'?dr.to:pickFor==='nfrom'?(nx.from||dr.from):pickFor==='nto'?(nx.to||dr.to):state.ui.page;
+  const cur=pickFor==='rfrom'?dr.from:pickFor==='rto'?dr.to:pickFor==='nfrom'?(nx.from||dr.from):pickFor==='nto'?(nx.to||dr.to):pickFor==='rpage'?teacherRevPage():state.ui.page;
   const el=document.getElementById('sheet');
   el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
   <div class="sheet">
     <div class="grab"></div>
-    <h3>${pickFor?t((pickFor==='rfrom'||pickFor==='nfrom')?'From — choose page':'To — choose page'):t('Go to')}</h3>
+    <h3>${(pickFor==='rfrom'||pickFor==='nfrom')?t('From — choose page'):(pickFor==='rto'||pickFor==='nto')?t('To — choose page'):t('Go to')}</h3>
     <div class="gorow">
       <input class="inp" id="pgval" type="number" inputmode="numeric" min="1" max="604" value="${cur}">
       <button class="pill" data-act="goPage">${pickFor?t('Use page'):t('Open page')}</button>
@@ -1398,12 +1528,17 @@ function openPicker(target){
   else{pickUI.scroll=0;pickUI.open=-1;pickUI.q='';}
 }
 function closeSheet(){pickFor=null;selState=null;const el=document.getElementById('sheet');el.classList.remove('open');el.innerHTML=''}
+function setTeacherPage(val){
+  const p=Math.max(1,Math.min(604,parseInt(val,10)||1));
+  state.ui.revPage=p;save();closeSheet();render();
+}
 function setRevPage(which,val){
   const p=Math.max(1,Math.min(604,parseInt(val,10)||1));
   const d=revDraft();
-  if(which==='rfrom')d.from=p;else d.to=p;
-  d.src='user';
-  state.ui.revDraft=d;save();
+  let f=d.from,tt=d.to;
+  if(which==='rfrom')f=p;else tt=p;
+  if(f>tt){const x=f;f=tt;tt=x}
+  state.ui.revDraft={from:f,to:tt,src:'user'};save();
   if(which==='rfrom'){const sl=document.getElementById('slist'),sq=document.getElementById('ssearch');if(sl)pickUI.scroll=sl.scrollTop;if(sq)pickUI.q=sq.value;pickUI.keep=true;}
   closeSheet();render();
   if(which==='rfrom')openPicker('rto');
@@ -1454,37 +1589,66 @@ function toggleMark(l,page){
   state.marks.push({l,v:l.split(':').slice(0,2).join(':'),p,w:toks.join(' '),at:Date.now()});
   save();render();
 }
-function markRowHtml(m){
-  const sn=SURAHS[+m.v.split(':')[0]-1];
-  return `<div class="mark-row" data-act="openMark" data-l="${esc(m.l)}">
-    <span class="mw">${esc(m.w||'')}</span>
-    <span class="mr"><b>${esc(sn?(LANG==='ar'?sn[2]:sn[1]):'Surah '+m.v.split(':')[0])} ${esc(m.v)}</b><span>${tf('Page {p}',{p:m.p})}</span></span>
-    <button class="mx" data-act="unmark" data-l="${esc(m.l)}" aria-label="${t('Remove')}">✕</button>
+function wordIdx(l){const a=String(l).split(':');return a.length>2?parseInt(a[2],10):0}
+function marksCmp(a,b){return (a.p-b.p)||a.v.localeCompare(b.v,undefined,{numeric:true})||wordIdx(a.l)-wordIdx(b.l)}
+/* successive underlined words of the same verse are shown as ONE string */
+function markGroups(list){
+  const byV={},keys=[];
+  for(const m of list){const k=m.p+'|'+m.v;if(!byV[k]){byV[k]=[];keys.push(k)}byV[k].push(m)}
+  keys.sort((x,y)=>{const[x1,v1]=x.split('|'),[x2,v2]=y.split('|');return (+x1)-(+x2)||v1.localeCompare(v2,undefined,{numeric:true})});
+  const out=[];
+  for(const k of keys){
+    const arr=byV[k].slice().sort((a,b)=>wordIdx(a.l)-wordIdx(b.l));
+    let cur=null;
+    for(const m of arr){
+      const wi=wordIdx(m.l);
+      if(cur&&wi===cur.end+1){cur.end=wi;cur.items.push(m);cur.w+=' '+(m.w||'');cur.ls.push(m.l)}
+      else{cur={v:m.v,p:m.p,start:wi,end:wi,items:[m],w:m.w||'',ls:[m.l]};out.push(cur)}
+    }
+  }
+  return out;
+}
+function markGroupHtml(g){
+  const sn=SURAHS[+g.v.split(':')[0]-1];
+  const nm=sn?(LANG==='ar'?sn[2]:sn[1]):'Surah '+g.v.split(':')[0];
+  return `<div class="mark-row" data-act="openMark" data-l="${esc(g.ls[0])}">
+    <span class="mw">${esc(g.w)}</span>
+    <span class="mr"><b>${esc(nm)} ${esc(g.v)}</b><span>${tf('Page {p}',{p:g.p})}</span></span>
+    <button class="mx" data-act="unmarkGroup" data-ls="${esc(g.ls.join(','))}" aria-label="${t('Remove')}">✕</button>
   </div>`;
 }
-function marksRange(){const dr=revDraft();return [Math.min(dr.from,dr.to),Math.max(dr.from,dr.to)]}
-function marksCmp(a,b){return (a.p-b.p)||a.v.localeCompare(b.v,undefined,{numeric:true})||(a.l<b.l?-1:a.l>b.l?1:0)}
 function marksCard(){
   if(!state.marks.length)return '';
-  const [a,b]=marksRange();
-  const inR=state.marks.filter(m=>m.p>=a&&m.p<=b).sort(marksCmp);
-  if(!inR.length)return `<div class="card"><div class="h2">${t('Focus — mistakes from your teacher')}</div><div class="muted" style="font-size:12px">${t('No teacher mistakes in today’s revision pages.')}</div></div>`;
+  const gs=markGroups(state.marks.slice().sort(marksCmp));
   return `<div class="card">
-    <div class="h2">${t('Focus — mistakes from your teacher')}</div>
-    ${inR.map(markRowHtml).join('')}
+    <div class="h2">${t('Common mistakes')}</div>
+    ${gs.map(markGroupHtml).join('')}
     <div class="muted" style="font-size:11.5px;margin-top:8px">${t('Tap a word to open its page in the mushaf.')}</div>
   </div>`;
 }
-function otherMarksCard(){
-  if(!state.marks.length)return '';
-  const [a,b]=marksRange();
-  const out=state.marks.filter(m=>m.p<a||m.p>b).sort(marksCmp);
-  if(!out.length)return '';
-  return `<div class="card">
-    <div class="h2">${t('Other mistakes')}</div>
-    <div class="muted" style="font-size:11.5px;margin:-2px 0 6px">${t('From other pages — not in today’s revision.')}</div>
-    ${out.map(markRowHtml).join('')}
-  </div>`;
+function histDays(){
+  const T0=sod(new Date());
+  let min=null;
+  for(const r of state.reviews)if(!min||r.ymd<min)min=r.ymd;
+  for(const s of state.sessions)if(s.date&&(!min||s.date<min))min=s.date;
+  if(!min)min=ymd(T0);
+  const out=[];let d=fromYmd(min),guard=0;const tod=ymd(T0);
+  while(d<=T0&&guard<800){const ds=ymd(d);if(ds<tod)out.push(ds);d=addDays(d,1);guard++}
+  return out.reverse();
+}
+function histCard(){
+  const days=histDays();
+  if(!days.length)return '';
+  const tod=ymd(new Date());
+  const rows=days.map(ds=>{
+    const d=fromYmd(ds),list=reviewsOn(d),isToday=ds===tod;
+    return `<div class="day-row${isToday?' today':''}">
+      <div class="day-lbl"><b>${esc(wdShort(d))}</b><span>${d.getDate()}</span></div>
+      <div style="flex:1">${list.length?list.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${tf('Page {p}',{p:r.from})} ${arw()} ${tf('Page {p}',{p:r.to})}</b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join(''):`<span class="empty-lbl">${t('No revision')}</span>`}</div>
+      <button class="day-add" data-act="addRev" data-d="${ds}" aria-label="${t('Add')}" title="${t('Add')}">＋</button>
+    </div>`;
+  }).join('');
+  return `<div class="card"><div class="h2">${t('History')}</div><div class="histlist">${rows}</div></div>`;
 }
 function openMark(l){
   const m=state.marks.find(x=>x.l===l);if(!m)return;
@@ -1508,9 +1672,9 @@ function logRevision(quiet){
   if(!(from>=1&&to<=604&&from<=to)){toast(t('Invalid pages'));return}
   const day=fromYmd(d.date),now=new Date();
   state.reviews.push({id:'r'+Date.now(),ymd:d.date,from,to,reps:1,at:new Date(day.getFullYear(),day.getMonth(),day.getDate(),now.getHours(),now.getMinutes()).toISOString()});
-  const w=wheelInfo();
-  if(from===w.from&&to===w.to){state.ui.wheelI=(w.i+1)%w.total;state.ui.revDraft=null}
-  else state.ui.revDraft={...d,date:ymd(new Date())};
+  const cp=Array.isArray(state.plan&&state.plan.parts)&&state.plan.parts.length;
+  if(cp){const w=wheelInfo();if(from===w.from&&to===w.to)state.ui.wheelI=(w.i+1)%w.total}
+  state.ui.revDraft=null;
   save();render();if(!quiet)toast(t('Review logged ✓'));
 }
 function toggleTmpMark(l){if(tmpMarks.has(l))tmpMarks.delete(l);else tmpMarks.add(l);render()}
@@ -1527,6 +1691,7 @@ function openMenu(){
     <div class="muted" style="font-size:11px;margin:-6px 0 4px">${t('The pages you revise (murajaa) — not the new page you are learning.')}</div>
     <div class="mrow"><span>${t('Pages a day')}</span>
       <input id="wsize" class="sel" style="max-width:22%;text-align:center" type="number" inputmode="numeric" min="1" max="60" value="${(state.plan&&state.plan.size)||5}"></div>
+    <div class="mrow" data-act="editParts" style="cursor:pointer"><span>${t('Revision schedule')}</span><b>→</b></div>
     <div class="mrow" data-act="openProgress" style="cursor:pointer">
       <span style="display:flex;align-items:center;gap:9px">${ic('chart')} ${t('Progress')}</span><b>${m} / 604</b>
     </div>
@@ -1659,37 +1824,45 @@ function openRepSheet(){
   el.classList.add('open');
   setTimeout(()=>{const i=document.getElementById('repn');if(i){i.focus();try{i.select()}catch(e){}}},70);
 }
-function openRevSheet(id){
-  const r=state.reviews.find(x=>x.id===id);if(!r)return;
+function openRevSheet(id,dateStr){
+  const ex=id?state.reviews.find(x=>x.id===id):null;
+  const dr=revDraft();
+  const r=ex||{ymd:dateStr||ymd(new Date()),from:dr.from,to:dr.to};
   const el=document.getElementById('sheet');
   el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
   <div class="sheet">
     <div class="grab"></div>
-    <h3>${t('Edit revision')}</h3>
-    <div class="muted" style="margin:0 0 8px">${dateShort(fromYmd(r.ymd))} · ${hhmm(r.at)}</div>
+    <h3>${ex?t('Edit revision'):t('Add a revision')}</h3>
+    <div class="muted" style="margin:0 0 8px">${ex?dateShort(fromYmd(r.ymd))+' · '+hhmm(ex.at):t('Which day is this revision for?')}</div>
     <div class="lf" style="margin-bottom:12px"><label>${t('Date')}</label><input id="erdate" class="datein" type="date" value="${r.ymd}" max="${ymd(new Date())}"></div>
     <div class="logform">
       <div class="lf"><label>${t('From')}</label><input id="erfrom" type="number" inputmode="numeric" min="1" max="604" value="${r.from}"></div>
       <div class="arr">${LANG==='ar'?'←':'→'}</div>
       <div class="lf"><label>${t('To')}</label><input id="erto" type="number" inputmode="numeric" min="1" max="604" value="${r.to}"></div>
     </div>
-    <button class="cta" data-act="saveRevEdit" data-id="${r.id}">${t('Save changes')}</button>
-    <button class="cta danger" data-act="delRev" data-id="${r.id}">${t('Delete this revision')}</button>
+    <button class="cta" data-act="saveRevEdit" data-id="${ex?ex.id:''}">${ex?t('Save changes'):t('Add')}</button>
+    ${ex?`<button class="cta danger" data-act="delRev" data-id="${ex.id}">${t('Delete this revision')}</button>`:''}
+    <button class="cta soft" data-act="closeSheet">${t('Cancel')}</button>
   </div>`;
   el.classList.add('open');
 }
 function saveRevEdit(id){
-  const r=state.reviews.find(x=>x.id===id);if(!r)return;
   const from=parseInt(document.getElementById('erfrom').value,10);
   const to=parseInt(document.getElementById('erto').value,10);
   if(!(from>=1&&to<=604&&from<=to)){toast(t('Invalid pages'));return}
   const dsel=document.getElementById('erdate');
-  if(dsel&&dsel.value){
-    const day=fromYmd(dsel.value),prev=new Date(r.at);
-    r.ymd=dsel.value;
+  const now=new Date();
+  const ds=(dsel&&dsel.value)||ymd(now);
+  let r=id?state.reviews.find(x=>x.id===id):null;
+  if(r){
+    const day=fromYmd(ds),prev=new Date(r.at);
+    r.ymd=ds;
     r.at=new Date(day.getFullYear(),day.getMonth(),day.getDate(),prev.getHours(),prev.getMinutes()).toISOString();
+    r.from=from;r.to=to;
+  }else{
+    const day=fromYmd(ds);
+    state.reviews.push({id:'r'+Date.now(),ymd:ds,from,to,reps:1,at:new Date(day.getFullYear(),day.getMonth(),day.getDate(),now.getHours(),now.getMinutes()).toISOString()});
   }
-  r.from=from;r.to=to;
   save();closeSheet();render();toast(t('Revision updated ✓'));
 }
 function delRev(id){
@@ -1717,7 +1890,7 @@ function saveSession(){
   if(validated)addMemorized(s,np);
   tform={newGrade:null,revGrade:null};
   tmpMarks.clear();
-  state.ui.revDraft=nf?{from:nf,to:ntq,reps:1,date:ymd(new Date()),src:'teacher'}:null;state.ui.revPage=null;state.ui.nextRange=null;
+  state.ui.revPage=null;state.ui.nextRange=null;
   state.ui.page=Math.min(604,lastMem(s)+1);
   save();render();toast(validated?tf('Session saved · page {p} validated ✓',{p:np}):t('Session saved · page needs more work'));
 }
@@ -1726,7 +1899,6 @@ function saveSession(){
 document.addEventListener('change',e=>{
   if(e.target&&e.target.id==='mreciter'){state.ui.reciter=e.target.value;save();if(P.playing)stopAudio();render();openMenu()}
   if(e.target&&e.target.id==='mrate'){state.ui.rate=parseFloat(e.target.value)||1;save();audio.playbackRate=state.ui.rate}
-  if(e.target&&e.target.id==='rdate'){const d=revDraft();d.date=e.target.value||ymd(new Date());state.ui.revDraft=d;save();render()}
   if(e.target&&e.target.id==='wsize'){state.plan.size=Math.max(1,Math.min(60,parseInt(e.target.value,10)||5));state.ui.wheelI=0;state.ui.revDraft=null;state.plan.parts=null;save();render();openMenu()}
 });
 document.addEventListener('input',e=>{
@@ -1774,7 +1946,7 @@ document.addEventListener('click',e=>{
   else if(a==='page'){state.ui.focus=null;goPage(state.ui.page+parseInt(el.dataset.d,10))}
   else if(a==='pickPage'){openPicker()}
   else if(a==='goPage'){const pv=v||document.getElementById('pgval').value;
-    if(pickFor){if(pickFor==='nfrom'||pickFor==='nto')setNextPage(pickFor,pv);else setRevPage(pickFor,pv)}
+    if(pickFor){if(pickFor==='nfrom'||pickFor==='nto')setNextPage(pickFor,pv);else if(pickFor==='rpage')setTeacherPage(pv);else setRevPage(pickFor,pv)}
     else{state.ui.focus=null;goPage(pv)}}
   else if(a==='pickFor'){openPicker(el.dataset.t)}
   else if(a==='pickNext'){openPicker(el.dataset.t)}
@@ -1806,8 +1978,15 @@ document.addEventListener('click',e=>{
     else{obRanges=rs2;renderOnboard()}}
   else if(a==='pickSurah'){const box=el.parentElement.querySelector('.spages');const was=!box.hasAttribute('hidden');document.querySelectorAll('#slist .spages').forEach(s=>s.setAttribute('hidden',''));document.querySelectorAll('#slist .srow').forEach(r=>r.classList.remove('open'));if(!was){box.removeAttribute('hidden');el.classList.add('open');pickUI.open=[...document.querySelectorAll('#slist .sitem')].indexOf(el.closest('.sitem'))}else pickUI.open=-1}
   else if(a==='openRev'){openRevSheet(el.dataset.id)}
+  else if(a==='addRev'){openRevSheet(null,el.dataset.d)}
+  else if(a==='useSuggest'){state.ui.revDraft={from:+el.dataset.f,to:+el.dataset.t2,src:'user'};save();render()}
   else if(a==='saveRevEdit'){saveRevEdit(el.dataset.id)}
   else if(a==='delRev'){delRev(el.dataset.id)}
+  else if(a==='openSession'){openSessionSheet(el.dataset.id)}
+  else if(a==='sessGrade'){const k=el.dataset.k;sessGrades[k]=el.dataset.v;[...el.parentElement.children].forEach(b=>b.classList.toggle('on',b===el))}
+  else if(a==='saveSessionEdit'){saveSessionEdit(el.dataset.id)}
+  else if(a==='delSession'){delSession(el.dataset.id)}
+  else if(a==='unmarkGroup'){const ls=(el.dataset.ls||'').split(',').filter(Boolean);state.marks=state.marks.filter(m=>!ls.includes(m.l));save();render();toast(t('Underline removed'))}
   else if(a==='openMark'){openMark(el.dataset.l)}
   else if(a==='unmark'){state.marks=state.marks.filter(m=>m.l!==el.dataset.l);save();render();toast(t('Underline removed'))}
   else if(a==='retryPage'){const p=state.ui.page;delete FERR[p];ensurePage(p)}
@@ -2027,27 +2206,69 @@ function renderOnboard(){
   el.classList.add('open');
 }
 
-/* ---------- swipe left/right on Memorize: change page ---------- */
-let swX=null,swY=null,swT=0,swSkipClick=false;
+/* ---------- swipe: interactive page turn (drag right = next page comes from the left) ---------- */
+let swSkipClick=false;
+function swParts(){return [document.getElementById('swCur'),document.getElementById('swNext'),document.getElementById('swPrev')]}
+function swReset(){swParts().forEach(el=>{if(!el)return;el.style.transition='';el.style.transform='';el.classList.remove('on')})}
 document.addEventListener('touchstart',e=>{
-  swX=null;
+  if(sw){sw=null;swReset()}
   if(state.ui.tab!=='memorize'||e.touches.length!==1)return;
-  const tg=e.target;
-  if(tg&&tg.closest&&tg.closest('input,textarea,select,#sheet,.dock'))return;
-  swX=e.touches[0].clientX;swY=e.touches[0].clientY;swT=Date.now();
+  const st=document.getElementById('swwrap');
+  if(!st||!st.contains(e.target))return;
+  if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+  const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('open'))return;
+  const t0=e.touches[0];
+  sw={id:t0.identifier,x0:t0.clientX,y0:t0.clientY,w:st.clientWidth,dir:0,active:false,t0:Date.now(),defer:false};
 },{passive:true});
-document.addEventListener('touchend',e=>{
-  if(swX===null)return;
-  const dx=e.changedTouches[0].clientX-swX, dy=e.changedTouches[0].clientY-swY; swX=null;
-  if(Date.now()-swT>700)return;
-  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
-  const sh=document.getElementById('sheet');
-  if(sh&&sh.classList.contains('open'))return;
+document.addEventListener('touchmove',e=>{
+  if(!sw)return;
+  let t0=null;for(const x of e.touches)if(x.identifier===sw.id)t0=x;
+  if(!t0)return;
+  const dx=t0.clientX-sw.x0,dy=t0.clientY-sw.y0;
+  if(!sw.active){
+    if(Math.abs(dx)<10)return;
+    if(Math.abs(dy)>Math.abs(dx)){sw=null;return}
+    sw.active=true;sw.dir=dx>0?1:-1;
+    const side=document.getElementById(sw.dir>0?'swNext':'swPrev');
+    if(!side||!side.firstElementChild){sw.dir=0;return}
+    side.classList.add('on');
+  }
+  if(!sw.dir)return;
+  const cur=document.getElementById('swCur'),side=document.getElementById(sw.dir>0?'swNext':'swPrev');
+  if(!cur||!side)return;
+  cur.style.transition='';side.style.transition='';
+  cur.style.transform=`translate3d(${dx}px,0,0)`;
+  side.style.transform=`translate3d(${dx-sw.dir*sw.w}px,0,0)`;
+},{passive:true});
+function swEnd(e){
+  if(!sw)return;
+  let t0=null;for(const x of e.changedTouches)if(x.identifier===sw.id)t0=x;
+  if(!t0)return;
+  const s=sw;sw=null;
+  if(!s.active)return;           /* a plain tap -> normal click (reveal / ayah) */
   swSkipClick=true;setTimeout(()=>{swSkipClick=false},350);
-  state.ui.focus=null;
-  goPage(state.ui.page+(dx<0?1:-1));
-},{passive:true});
-document.addEventListener('touchcancel',()=>{swX=null},{passive:true});
+  if(!s.dir){swReset();if(s.defer)render();return}
+  const cur=document.getElementById('swCur'),side=document.getElementById(s.dir>0?'swNext':'swPrev');
+  if(!cur||!side){if(s.defer)render();return}
+  const dx=t0.clientX-s.x0,dt=Math.max(1,Date.now()-s.t0),v=Math.abs(dx)/dt;
+  const pass=Math.abs(dx)>s.w*0.27||(Math.abs(dx)>s.w*0.12&&v>0.6);
+  if(pass){
+    const tr='transform .22s cubic-bezier(.2,.7,.2,1)';
+    cur.style.transition=tr;side.style.transition=tr;
+    cur.style.transform=`translate3d(${s.dir*s.w}px,0,0)`;
+    side.style.transform='translate3d(0,0,0)';
+    state.ui.focus=null;
+    setTimeout(()=>{goPage(state.ui.page+s.dir)},225);
+  }else{
+    const tr='transform .18s ease-out';
+    cur.style.transition=tr;side.style.transition=tr;
+    cur.style.transform='translate3d(0,0,0)';
+    side.style.transform=`translate3d(${-s.dir*s.w}px,0,0)`;
+    setTimeout(()=>{if(!sw){swReset();if(s.defer)render()}},210);
+  }
+}
+document.addEventListener('touchend',swEnd,{passive:true});
+document.addEventListener('touchcancel',()=>{if(sw){sw=null;swReset()}},{passive:true});
 document.addEventListener('click',e=>{if(swSkipClick){e.stopPropagation();e.preventDefault();swSkipClick=false}},true);
 
 /* ---------- boot ---------- */
