@@ -395,7 +395,7 @@ html[data-theme="dark"] .sheet .card{background:#24211A;border-color:#332E25}
    Audio: everyayah.com per-ayah MP3 (default reciter: Yasser Ad-Dussary)
    ============================================================ */
 const KEY='ayatpage_v1';
-const APPVER='0.3.1';
+const APPVER='0.3.2';
 function deviceKey(){
   try{
     const u=new URLSearchParams(location.search).get('s');
@@ -705,6 +705,10 @@ const TR={
  "Hadr — faster recitation for revision.":{fr:"Hadr — récitation plus rapide pour la révision.",ar:"الحدر — تلاوة أسرع للمراجعة."},
  "Listen":{"fr": "Écouter", "ar": "استمع"},
  "Tap a revision to edit it.":{"fr": "Touchez une révision pour la modifier.", "ar": "اضغط على مراجعة لتعديلها."},
+ "Pages":{"fr": "Pages", "ar": "الصفحات"},
+ "{n} pages":{"fr": "{n} pages", "ar": "{n} صفحة"},
+ "All memorized":{"fr": "Tous les mémorisés", "ar": "كل المحفوظ"},
+ "Choose pages from the ones you have memorized.":{"fr": "Choisissez parmi les pages que vous avez mémorisées.", "ar": "اختر من الصفحات التي حفظتها."},
  "Ayahs on this page":{"fr": "Versets de cette page", "ar": "آيات هذه الصفحة"},
  "{a} of {b} shown":{"fr": "{a} sur {b} affichés", "ar": "{a} من {b} ظاهرة"},
  "Stop":{"fr": "Arrêter", "ar": "إيقاف"},
@@ -783,6 +787,7 @@ if(state.savedAt===undefined)state.savedAt=0;
 if(!Array.isArray(state.marks))state.marks=[];
 if(!Array.isArray(state.sessions))state.sessions=[];
 if(!Array.isArray(state.reviews))state.reviews=[];
+if(state.ui.revDraft&&!Array.isArray(state.ui.revDraft.pages))state.ui.revDraft=null;
 if(!state.student||typeof state.student!=='object')state.student={name:'',memorized:[],portion:null};
 if(!Array.isArray(state.student.memorized))state.student.memorized=[];
 if(!('portion' in state.student))state.student.portion=null;
@@ -1069,21 +1074,21 @@ function widgetSnapshot(){
   const dr=revDraft();
   const pg=state.ui.page;
   const doneToday=reviewsOn(sod(new Date())).length>0;
-  const sub=(state.ui.revDraft&&(state.ui.revDraft.from||state.ui.revDraft.to))?t('edited'):t('Suggested');
+  const sub=(state.ui.revDraft&&state.ui.revDraft.pages&&state.ui.revDraft.pages.length)?t('edited'):t('Suggested');
   const hasMem=state.student.memorized.length>0;
   let revPages=[],revTicked=[],revLine1='',revLine2='',revSub='';
   if(hasMem){
     if(doneToday){
       const list=reviewsOn(sod(new Date())),last=list[list.length-1];
-      for(let p=last.from;p<=last.to;p++)revPages.push(p);
-      revTicked=revPages.slice();
-      revLine1=tf('Page {p}',{p:last.from})+' '+arw()+' '+last.to;
+      const lp=revPagesOf(last);
+      revPages=lp.slice();revTicked=lp.slice();
+      revLine1=revPagesLabel(lp);
       revSub='';
       revLine2=t('Revision done')+' ✓';
     } else {
       const tk=revTickState();
       revPages=tk.pages;revTicked=tk.ticked;
-      revLine1=tf('Page {p}',{p:dr.from})+' '+arw()+' '+dr.to;
+      revLine1=revPagesLabel(dr.pages);
       revSub=sub;
       revLine2=sub+' · '+tk.ticked.length+'/'+Math.max(1,tk.pages.length);
     }
@@ -1222,47 +1227,36 @@ function wheelInfo(){
   const i=((state.ui.wheelI|0)%total+total)%total;
   return {pages,parts,size:planSize(),total,i,from:parts[i][0],to:parts[i][1]};
 }
-function revSuggests(){
-  const out=[];
-  const pages=wheelPages();if(!pages.length)return out;
+function revPagesOf(r){ if(r&&Array.isArray(r.pages)&&r.pages.length)return r.pages.slice().sort((a,b)=>a-b); const out=[]; if(r&&r.from)for(let p=r.from;p<=r.to;p++)out.push(p); return out; }
+function revPagesLabel(pages){ return rangesFromPages(new Set(pages||[])).map(([a,b])=>a===b?`${a}`:`${a}–${b}`).join(', '); }
+/* prefill for an empty draft: the pages that follow the last logged revision (wraps to the first page) */
+function revSuggestPages(){
+  const pages=wheelPages();if(!pages.length)return [];
   const size=planSize();
   const cp=Array.isArray(state.plan&&state.plan.parts)&&state.plan.parts.length?state.plan.parts:null;
-  let rot=null;
-  if(cp){
-    const w=wheelInfo();rot={from:w.from,to:w.to,kind:'next'};
-  }else{
-    const revs=state.reviews.slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));
-    const last=revs[revs.length-1];
-    let i=0;
-    if(last){const j=pages.findIndex(q=>q>last.to);i=j<0?0:j}
-    const ch=pages.slice(i,i+size);
-    if(ch.length)rot={from:ch[0],to:ch[ch.length-1],kind:'next'};
-  }
-  if(rot)out.push(rot);
-  if(state.sessions&&state.sessions.length){
-    const cut=ymd(addDays(sod(new Date()),-21));
-    const ps=new Set();
-    for(const x of state.sessions){if(x.validated&&x.date&&x.date>=cut)ps.add(x.page)}
-    if(ps.size){
-      const a=Math.min(...ps),b=Math.max(...ps);
-      if(!rot||a!==rot.from||b!==rot.to)out.push({from:a,to:b,kind:'recent'});
-    }
-  }
-  return out;
+  if(cp){const w=wheelInfo();const out=[];for(let p=w.from;p<=w.to;p++)out.push(p);return out}
+  const revs=state.reviews.slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+  const last=revs[revs.length-1];
+  let i=0;
+  if(last){const lm=Math.max(...revPagesOf(last));const j=pages.findIndex(q=>q>lm);i=j<0?0:j}
+  return pages.slice(i,i+size);
 }
 function revDraft(){
   const d=state.ui.revDraft||{};
   const today=ymd(new Date());
-  if(d.from||d.to){const a=d.from||d.to,b=d.to||d.from;return {from:Math.min(a,b),to:Math.max(a,b),reps:1,date:today,src:d.src||'user'}}
-  const sg=revSuggests()[0];
-  if(sg)return {from:sg.from,to:sg.to,reps:1,date:today,src:null,suggested:true};
-  const pages=wheelPages(),f=pages.length?pages[0]:1;
-  return {from:f,to:f,reps:1,date:today,src:null,suggested:true};
+  const mem=pagesFromRanges(state.student.memorized);
+  if(Array.isArray(d.pages)&&d.pages.length){
+    const ps=d.pages.filter(p=>mem.has(p)).sort((a,b)=>a-b);
+    if(ps.length)return {pages:ps,date:today};
+  }
+  const tr=reviewsOn(sod(new Date()));
+  if(tr.length){const ps=revPagesOf(tr[tr.length-1]);if(ps.length)return {pages:ps,date:today};}
+  return {pages:revSuggestPages(),date:today};
 }
-/* per-page ticks: each page of the day's range is ticked once revised; all ticked -> day logged */
+/* per-page ticks: each chosen page is ticked once revised; all ticked -> the day is logged */
 function revTickState(){
   const dr=revDraft();
-  const pages=[];for(let p=dr.from;p<=dr.to;p++)pages.push(p);
+  const pages=dr.pages.slice();
   let ticked=[];const rt=state.ui.revTicks;
   if(rt&&rt.ymd===dr.date)ticked=(rt.pages||[]).filter(p=>pages.includes(p));
   return {dr,pages,ticked};
@@ -1287,7 +1281,7 @@ function viewRevision(){
     </div>`;
   }
   const today=reviewsOn(T0);
-  const todayRows=today.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${tf('Page {p}',{p:r.from})} ${arw()} ${tf('Page {p}',{p:r.to})}</b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join('');
+  const todayRows=today.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${esc(revPagesLabel(revPagesOf(r)))}</b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join('');
   if(today.length){
     return `<div class="card">
       <div class="h2">${t("Today's revision")}</div>
@@ -1299,17 +1293,14 @@ function viewRevision(){
   }
   const dr=revDraft();
   const st=revTickState();
-  const sg=revSuggests();
   return `<div class="card">
       <div class="h2">${t("Today's revision")}</div>
       <div class="logform" style="margin-top:8px">
-        <div class="lf"><label>${t('From')}</label><button class="pickfld" data-act="pickFor" data-t="rfrom"><b>${tf('Page {p}',{p:dr.from})}</b><span>${esc(surahByPage(dr.from)[LANG==='ar'?2:1])}</span></button></div>
-        <div class="arr">${arw()}</div>
-        <div class="lf"><label>${t('To')}</label><button class="pickfld" data-act="pickFor" data-t="rto"><b>${tf('Page {p}',{p:dr.to})}</b><span>${esc(surahByPage(dr.to)[LANG==='ar'?2:1])}</span></button></div>
+        <div class="lf"><label>${t('Pages')}</label><button class="pickfld" data-act="revPick"><b>${tf('{n} pages',{n:dr.pages.length})}</b><span>${esc(revPagesLabel(dr.pages)||'—')}</span></button></div>
       </div>
-      ${sg.length?`<div class="sugg"><span class="sglbl">${t('Suggested')}</span>${sg.map(x=>`<button class="sgchip${(x.from===dr.from&&x.to===dr.to)?' on':''}" data-act="useSuggest" data-f="${x.from}" data-t2="${x.to}"><span>${x.kind==='recent'?t('Recent'):t('Next')}</span><b>${x.from===x.to?x.from:x.from+'–'+x.to}</b></button>`).join('')}</div>`:''}
-      ${st.pages.length?`<div class="tickrow">${st.pages.map(p=>`<button class="tchip${st.ticked.includes(p)?' on':''}" data-act="tickPage" data-p="${p}">${st.ticked.includes(p)?'✓ ':''}${tf('Page {p}',{p})}</button>`).join('')}</div>
-        <div class="hintline" style="margin:-2px 0 4px">${t('Tick each page once you have revised it — the day is logged when every page is ticked.')}</div>`:''}
+      ${dr.pages.length?`<div class="tickrow">${dr.pages.map(p=>`<button class="tchip${st.ticked.includes(p)?' on':''}" data-act="tickPage" data-p="${p}">${st.ticked.includes(p)?'✓ ':''}${tf('Page {p}',{p})}</button>`).join('')}</div>
+        <div class="hintline" style="margin:-2px 0 4px">${t('Tick each page once you have revised it — the day is logged when every page is ticked.')}</div>`
+      :`<div class="hintline" style="margin:4px 2px">${t('Choose pages from the ones you have memorized.')}</div>`}
     </div>
     ${marksCard()}
     ${histCard()}`;
@@ -1349,15 +1340,31 @@ let tform={newGrade:null,revGrade:null};
 let tmpMarks=new Set();
 const gLabel=g=>g?t(GRADES[g]):t('not graded');
 function teacherRevPage(){
-  const dr=revDraft(),a=Math.min(dr.from,dr.to),b=Math.max(dr.from,dr.to);
-  return Math.min(b,Math.max(a,state.ui.revPage||a));
+  const L=revDraft().pages;
+  if(!L.length)return state.ui.page||1;
+  const cur=state.ui.revPage;
+  return L.includes(cur)?cur:L[0];
+}
+function openRevPagePick(){
+  const L=revDraft().pages;if(!L.length)return;
+  const cur=teacherRevPage();
+  const el=document.getElementById('sheet');
+  el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>${t('Revision pages')}</h3>
+    <div class="muted" style="margin:0 0 8px">${tf('{n} pages',{n:L.length})}</div>
+    <div class="pgrid" style="max-height:46vh;overflow:auto;padding:2px 0 6px">${L.map(p=>`<button class="ptile${p===cur?' on':''}" data-act="revPickPage" data-v="${p}">${p}</button>`).join('')}</div>
+    <button class="cta soft" data-act="closeSheet">${t('Cancel')}</button>
+  </div>`;
+  el.classList.add('open');
 }
 function viewTeacher(){
   const s=state.student,T0=sod(new Date());
   const np=state.ui.page;
   const d=pageData(np);
-  const drr=revDraft(),rf=Math.min(drr.from,drr.to),rt=Math.max(drr.from,drr.to);
-  const rp=teacherRevPage(),rd=pageData(rp);
+  const drr=revDraft(),rl=drr.pages;
+  const rp=teacherRevPage(),rd=pageData(rp),rpi=Math.max(0,rl.indexOf(rp));
   const nx=state.ui.nextRange||{};
   const npNote=isMemorized(s,np)
     ? `${t('Already memorized — open the new page in the Memorize tab.')}${lastMem(s)<604?` <button class="linkbtn" style="display:inline;margin:0" data-act="useNewPage">${tf('Go to new page · {p}',{p:lastMem(s)+1})}</button>`:''}`
@@ -1396,18 +1403,14 @@ function viewTeacher(){
     <div class="card">
       <div class="h2">${t('Revision evaluation')}</div>
       <div class="muted" style="font-size:11.5px;margin:-4px 0 8px">${t('The pages the student recited from memory in this session.')}</div>
-      <div class="logform" style="margin-bottom:10px">
-        <div class="lf"><label>${t('From')}</label><button class="pickfld" data-act="pickFor" data-t="rfrom"><b>${tf('Page {p}',{p:rf})}</b><span>${esc(surahName(rf))}</span></button></div>
-        <div class="arr">${arw()}</div>
-        <div class="lf"><label>${t('To')}</label><button class="pickfld" data-act="pickFor" data-t="rto"><b>${tf('Page {p}',{p:rt})}</b><span>${esc(surahName(rt))}</span></button></div>
-      </div>
+      <div class="np-row" style="margin-bottom:10px"><b>${esc(revPagesLabel(rl)||'—')}</b><span>${tf('{n} pages',{n:rl.length})}</span></div>
       <div class="hintline" style="margin:0 2px 8px;text-align:start">${t('Tap a word in the page below to underline a mistake.')}</div>
       ${rd?`<div class="pagewrap side-${rp%2?'r':'l'}">${renderMushaf(rd,rp,verseKeys(rd),state.ui.veil,marksSet(),'markword')}</div>`
         :`<div class="muted">${FERR[rp]?tf('Could not load page {p}',{p:rp}):tf('Loading page {p}…',{p:rp})}</div>`}
       <div class="pnav" style="margin-top:8px">
-        <button class="navbtn" data-act="rpage" data-d="1"${rp>=rt?' disabled':''}>‹</button>
-        <button class="pnum" data-act="pickFor" data-t="rpage"><b>${tf('Page {p}',{p:rp})}</b><span>${rd?esc(pageLabel(rd))+' · ':''}${tf('Page {i} of {n}',{i:rp-rf+1,n:rt-rf+1})}</span></button>
-        <button class="navbtn" data-act="rpage" data-d="-1"${rp<=rf?' disabled':''}>›</button>
+        <button class="navbtn" data-act="rpage" data-d="1"${rpi>=rl.length-1?' disabled':''}>‹</button>
+        <button class="pnum" data-act="revPagePick"><b>${tf('Page {p}',{p:rp})}</b><span>${rd?esc(pageLabel(rd))+' · ':''}${tf('Page {i} of {n}',{i:rpi+1,n:Math.max(1,rl.length)})}</span></button>
+        <button class="navbtn" data-act="rpage" data-d="-1"${rpi<=0?' disabled':''}>›</button>
       </div>
       <div class="lbl">${t('Revision recitation')}</div>
       <div class="seg3">
@@ -1511,12 +1514,12 @@ function pickApplyUI(){
 function openPicker(target){
   pickFor=(target&&target!=='ui')?target:null;
   const dr=revDraft(),nx=state.ui.nextRange||{};
-  const cur=pickFor==='rfrom'?dr.from:pickFor==='rto'?dr.to:pickFor==='nfrom'?(nx.from||dr.from):pickFor==='nto'?(nx.to||dr.to):pickFor==='rpage'?teacherRevPage():state.ui.page;
+  const cur=pickFor==='nfrom'?(nx.from||state.ui.page):pickFor==='nto'?(nx.to||state.ui.page):pickFor==='rpage'?teacherRevPage():state.ui.page;
   const el=document.getElementById('sheet');
   el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
   <div class="sheet">
     <div class="grab"></div>
-    <h3>${(pickFor==='rfrom'||pickFor==='nfrom')?t('From — choose page'):(pickFor==='rto'||pickFor==='nto')?t('To — choose page'):t('Go to')}</h3>
+    <h3>${pickFor==='nfrom'?t('From — choose page'):pickFor==='nto'?t('To — choose page'):t('Go to')}</h3>
     <div class="gorow">
       <input class="inp" id="pgval" type="number" inputmode="numeric" min="1" max="604" value="${cur}">
       <button class="pill" data-act="goPage">${pickFor?t('Use page'):t('Open page')}</button>
@@ -1539,21 +1542,10 @@ function openPicker(target){
   if(pickUI.keep){pickUI.keep=false;pickApplyUI()}
   else{pickUI.scroll=0;pickUI.open=-1;pickUI.q='';}
 }
-function closeSheet(){pickFor=null;selState=null;const el=document.getElementById('sheet');el.classList.remove('open');el.innerHTML=''}
+function closeSheet(){pickFor=null;selState=null;revEdit=null;revPickReturn=null;const el=document.getElementById('sheet');el.classList.remove('open');el.innerHTML=''}
 function setTeacherPage(val){
   const p=Math.max(1,Math.min(604,parseInt(val,10)||1));
   state.ui.revPage=p;save();closeSheet();render();
-}
-function setRevPage(which,val){
-  const p=Math.max(1,Math.min(604,parseInt(val,10)||1));
-  const d=revDraft();
-  let f=d.from,tt=d.to;
-  if(which==='rfrom')f=p;else tt=p;
-  if(f>tt){const x=f;f=tt;tt=x}
-  state.ui.revDraft={from:f,to:tt,src:'user'};save();
-  if(which==='rfrom'){const sl=document.getElementById('slist'),sq=document.getElementById('ssearch');if(sl)pickUI.scroll=sl.scrollTop;if(sq)pickUI.q=sq.value;pickUI.keep=true;}
-  closeSheet();render();
-  if(which==='rfrom')openPicker('rto');
 }
 function setNextPage(which,val){
   const p=Math.max(1,Math.min(604,parseInt(val,10)||1));
@@ -1656,7 +1648,7 @@ function histCard(){
     const d=fromYmd(ds),list=reviewsOn(d),isToday=ds===tod;
     return `<div class="day-row${isToday?' today':''}">
       <div class="day-lbl"><b>${esc(wdShort(d))}</b><span>${d.getDate()}</span></div>
-      <div style="flex:1">${list.length?list.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${tf('Page {p}',{p:r.from})} ${arw()} ${tf('Page {p}',{p:r.to})}</b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join(''):`<span class="empty-lbl">${t('No revision')}</span>`}</div>
+      <div style="flex:1">${list.length?list.map(r=>`<div class="rev-entry" data-act="openRev" data-id="${r.id}"><b>${esc(revPagesLabel(revPagesOf(r)))}</b><span>${hhmm(r.at)}<i class="ed">✎</i></span></div>`).join(''):`<span class="empty-lbl">${t('No revision')}</span>`}</div>
       <button class="day-add" data-act="addRev" data-d="${ds}" aria-label="${t('Add')}" title="${t('Add')}">＋</button>
     </div>`;
   }).join('');
@@ -1680,12 +1672,12 @@ function revealNext(){
 }
 function logRevision(quiet){
   const d=revDraft();
-  const {from,to}=d;
-  if(!(from>=1&&to<=604&&from<=to)){toast(t('Invalid pages'));return}
+  const pages=d.pages.slice().sort((a,b)=>a-b);
+  if(!pages.length){toast(t('Choose pages'));return}
   const day=fromYmd(d.date),now=new Date();
-  state.reviews.push({id:'r'+Date.now(),ymd:d.date,from,to,reps:1,at:new Date(day.getFullYear(),day.getMonth(),day.getDate(),now.getHours(),now.getMinutes()).toISOString()});
+  state.reviews.push({id:'r'+Date.now(),ymd:d.date,pages,at:new Date(day.getFullYear(),day.getMonth(),day.getDate(),now.getHours(),now.getMinutes()).toISOString()});
   const cp=Array.isArray(state.plan&&state.plan.parts)&&state.plan.parts.length;
-  if(cp){const w=wheelInfo();if(from===w.from&&to===w.to)state.ui.wheelI=(w.i+1)%w.total}
+  if(cp){const w=wheelInfo();if(pages[0]===w.from&&pages[pages.length-1]===w.to)state.ui.wheelI=(w.i+1)%w.total}
   state.ui.revDraft=null;
   save();render();if(!quiet)toast(t('Review logged ✓'));
 }
@@ -1836,32 +1828,34 @@ function openRepSheet(){
   el.classList.add('open');
   setTimeout(()=>{const i=document.getElementById('repn');if(i){i.focus();try{i.select()}catch(e){}}},70);
 }
+let revEdit=null,revPickReturn=null;
 function openRevSheet(id,dateStr){
   const ex=id?state.reviews.find(x=>x.id===id):null;
-  const dr=revDraft();
-  const r=ex||{ymd:dateStr||ymd(new Date()),from:dr.from,to:dr.to};
+  if(id&&!ex)return;
+  revEdit=ex?{id:ex.id,ymd:ex.ymd,pages:revPagesOf(ex).slice()}:{id:null,ymd:dateStr||ymd(new Date()),pages:revDraft().pages.slice()};
+  drawRevSheet();
+}
+function drawRevSheet(){
+  if(!revEdit)return;
+  const ex=revEdit.id?state.reviews.find(x=>x.id===revEdit.id):null;
   const el=document.getElementById('sheet');
   el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
   <div class="sheet">
     <div class="grab"></div>
     <h3>${ex?t('Edit revision'):t('Add a revision')}</h3>
-    <div class="muted" style="margin:0 0 8px">${ex?dateShort(fromYmd(r.ymd))+' · '+hhmm(ex.at):t('Which day is this revision for?')}</div>
-    <div class="lf" style="margin-bottom:12px"><label>${t('Date')}</label><input id="erdate" class="datein" type="date" value="${r.ymd}" max="${ymd(new Date())}"></div>
-    <div class="logform">
-      <div class="lf"><label>${t('From')}</label><input id="erfrom" type="number" inputmode="numeric" min="1" max="604" value="${r.from}"></div>
-      <div class="arr">${LANG==='ar'?'←':'→'}</div>
-      <div class="lf"><label>${t('To')}</label><input id="erto" type="number" inputmode="numeric" min="1" max="604" value="${r.to}"></div>
-    </div>
-    <button class="cta" data-act="saveRevEdit" data-id="${ex?ex.id:''}">${ex?t('Save changes'):t('Add')}</button>
+    <div class="muted" style="margin:0 0 8px">${ex?dateShort(fromYmd(revEdit.ymd))+' · '+hhmm(ex.at):t('Which day is this revision for?')}</div>
+    <div class="lf" style="margin-bottom:12px"><label>${t('Date')}</label><input id="erdate" class="datein" type="date" value="${revEdit.ymd}" max="${ymd(new Date())}"></div>
+    <div class="lbl">${t('Pages')}</div>
+    <button class="pickfld" data-act="revSheetPick" style="width:100%"><b>${tf('{n} pages',{n:revEdit.pages.length})}</b><span>${esc(revPagesLabel(revEdit.pages)||'—')}</span></button>
+    <button class="cta" data-act="saveRevEdit" data-id="${ex?ex.id:''}" style="margin-top:10px">${ex?t('Save changes'):t('Add')}</button>
     ${ex?`<button class="cta danger" data-act="delRev" data-id="${ex.id}">${t('Delete this revision')}</button>`:''}
     <button class="cta soft" data-act="closeSheet">${t('Cancel')}</button>
   </div>`;
   el.classList.add('open');
 }
 function saveRevEdit(id){
-  const from=parseInt(document.getElementById('erfrom').value,10);
-  const to=parseInt(document.getElementById('erto').value,10);
-  if(!(from>=1&&to<=604&&from<=to)){toast(t('Invalid pages'));return}
+  const pgs=(revEdit&&revEdit.pages?revEdit.pages.slice():[]).sort((a,b)=>a-b);
+  if(!pgs.length){toast(t('Choose pages'));return}
   const dsel=document.getElementById('erdate');
   const now=new Date();
   const ds=(dsel&&dsel.value)||ymd(now);
@@ -1870,11 +1864,12 @@ function saveRevEdit(id){
     const day=fromYmd(ds),prev=new Date(r.at);
     r.ymd=ds;
     r.at=new Date(day.getFullYear(),day.getMonth(),day.getDate(),prev.getHours(),prev.getMinutes()).toISOString();
-    r.from=from;r.to=to;
+    r.pages=pgs;delete r.from;delete r.to;
   }else{
     const day=fromYmd(ds);
-    state.reviews.push({id:'r'+Date.now(),ymd:ds,from,to,reps:1,at:new Date(day.getFullYear(),day.getMonth(),day.getDate(),now.getHours(),now.getMinutes()).toISOString()});
+    state.reviews.push({id:'r'+Date.now(),ymd:ds,pages:pgs,at:new Date(day.getFullYear(),day.getMonth(),day.getDate(),now.getHours(),now.getMinutes()).toISOString()});
   }
+  revEdit=null;
   save();closeSheet();render();toast(t('Revision updated ✓'));
 }
 function delRev(id){
@@ -1894,7 +1889,7 @@ function saveSession(){
   if(isMemorized(s,np)){toast(tf('Page {p} is already memorized — open the new page in the Memorize tab.',{p:np}));return}
   if(!tform.newGrade){toast(t('Choose the memorization quality first'));return}
   const validated=tform.newGrade!=='needs';
-  const drs=revDraft(),rf=Math.min(drs.from,drs.to),rt=Math.max(drs.from,drs.to);
+  const drs=revDraft(),drp=drs.pages,rf=drp.length?Math.min(...drp):1,rt=drp.length?Math.max(...drp):1;
   const no=(last?last.no:0)+1;
   const nxr=state.ui.nextRange||{};let nf=null,ntq=null;
   if(nxr.from||nxr.to){nf=Math.min(nxr.from||nxr.to,nxr.to||nxr.from);ntq=Math.max(nxr.from||nxr.to,nxr.to||nxr.from)}
@@ -1950,7 +1945,9 @@ document.addEventListener('click',e=>{
   else if(a==='listen'){if(P.playing)stopAudio();else{const rev=revealedKeys(state.ui.page);if(rev.length)playList(rev,state.ui.rep10?repCount():1,state.ui.page)}}
   else if(a==='ayah'){if(state.ui.tipHide!==false)state.ui.tipHide=false;toggleReveal(el.dataset.v)}
   else if(a==='markword'){if(el.dataset.l)toggleMark(el.dataset.l,teacherRevPage())}
-  else if(a==='rpage'){state.ui.revPage=teacherRevPage()+parseInt(el.dataset.d,10);save();render()}
+  else if(a==='rpage'){const L=revDraft().pages;if(L.length){let i=L.indexOf(teacherRevPage());i=Math.max(0,Math.min(L.length-1,i+parseInt(el.dataset.d,10)));state.ui.revPage=L[i];save();render()}}
+  else if(a==='revPagePick'){openRevPagePick()}
+  else if(a==='revPickPage'){state.ui.revPage=+el.dataset.v;closeSheet();render()}
   else if(a==='revealNext'){revealNext()}
   else if(a==='revealAll'){const d=pageData(state.ui.page);if(d){state.ui.revealed[state.ui.page]=verseKeys(d);state.ui.revealMode='all';save();render()}}
   else if(a==='hideAll'){state.ui.revealed[state.ui.page]=[];state.ui.revealMode='none';if(state.ui.tipHide!==false)state.ui.tipHide=false;save();render()}
@@ -1958,7 +1955,7 @@ document.addEventListener('click',e=>{
   else if(a==='page'){state.ui.focus=null;goPage(state.ui.page+parseInt(el.dataset.d,10))}
   else if(a==='pickPage'){openPicker()}
   else if(a==='goPage'){const pv=v||document.getElementById('pgval').value;
-    if(pickFor){if(pickFor==='nfrom'||pickFor==='nto')setNextPage(pickFor,pv);else if(pickFor==='rpage')setTeacherPage(pv);else setRevPage(pickFor,pv)}
+    if(pickFor){if(pickFor==='nfrom'||pickFor==='nto')setNextPage(pickFor,pv);else if(pickFor==='rpage')setTeacherPage(pv)}
     else{state.ui.focus=null;goPage(pv)}}
   else if(a==='pickFor'){openPicker(el.dataset.t)}
   else if(a==='pickNext'){openPicker(el.dataset.t)}
@@ -1976,22 +1973,45 @@ document.addEventListener('click',e=>{
   else if(a==='selMode'){selState.tab=v;selState.open=new Set();selState.resetScroll=true;selQ='';renderSelector()}
   else if(a==='selFold'){const k=el.dataset.k;if(selState.open.has(k))selState.open.delete(k);else selState.open.add(k);renderSelector()}
   else if(a==='selClose'){if(selState&&selState.ctx==='onboard'){selState=null;renderOnboard()}else closeSheet()}
-  else if(a==='selAll'){if(selUnion().size>=604){selState.sur=new Set();selState.pgs=new Set()}else{const al=new Set();for(let q=1;q<=604;q++)al.add(q);const c=canonSel(al);selState.sur=c.sur;selState.pgs=c.pgs}renderSelector()}
-  else if(a==='selSurah'){const i=+el.dataset.i,r=SURAH_PAGES[i];let pc=0;for(let q=r[0];q<=r[1];q++)if(selState.pgs.has(q))pc++;const on=selState.sur.has(i)||pc===r[1]-r[0]+1;
-    if(on){selState.sur.delete(i);for(const j of [...selState.sur]){const rj=SURAH_PAGES[j];if(rj&&rj[0]===r[0]&&rj[1]===r[1])selState.sur.delete(j)}}
-    else selState.sur.add(i);
-    for(let q=r[0];q<=r[1];q++)selState.pgs.delete(q);
-    renderSelector()}
-  else if(a==='selJuz'){const i=+el.dataset.i,jr=juzRange(i);let all=true;for(let q=jr[0];q<=jr[1];q++)if(!selUnion().has(q)){all=false;break}if(all){for(let q=jr[0];q<=jr[1];q++)if(selUnion().has(q))selRemovePage(q)}else{for(let q=jr[0];q<=jr[1];q++)selState.pgs.add(q)}renderSelector()}
+  else if(a==='selAll'){
+    if(selState.allowed){const U0=selUnion();const on=[...selState.allowed].every(q=>U0.has(q));selState.sur=new Set();selState.pgs=on?new Set():new Set(selState.allowed);renderSelector()}
+    else if(selUnion().size>=604){selState.sur=new Set();selState.pgs=new Set()}
+    else{const al=new Set();for(let q=1;q<=604;q++)al.add(q);const c=canonSel(al);selState.sur=c.sur;selState.pgs=c.pgs}
+    if(!selState.allowed)renderSelector()}
+  else if(a==='selSurah'){const i=+el.dataset.i,r=SURAH_PAGES[i];
+    if(selState.allowed){const aps=[...selState.allowed].filter(q=>q>=r[0]&&q<=r[1]);const U0=selUnion();const on=aps.length&&aps.every(q=>U0.has(q));
+      if(on){for(const q of aps)selRemovePage(q)}else{for(const q of aps)selState.pgs.add(q)}
+      renderSelector()}
+    else{let pc=0;for(let q=r[0];q<=r[1];q++)if(selState.pgs.has(q))pc++;const on=selState.sur.has(i)||pc===r[1]-r[0]+1;
+      if(on){selState.sur.delete(i);for(const j of [...selState.sur]){const rj=SURAH_PAGES[j];if(rj&&rj[0]===r[0]&&rj[1]===r[1])selState.sur.delete(j)}}
+      else selState.sur.add(i);
+      for(let q=r[0];q<=r[1];q++)selState.pgs.delete(q);
+      renderSelector()}}
+  else if(a==='selJuz'){const i=+el.dataset.i,jr=juzRange(i);
+    if(selState.allowed){const aps=[...selState.allowed].filter(q=>q>=jr[0]&&q<=jr[1]);const U0=selUnion();const all=aps.length&&aps.every(q=>U0.has(q));
+      if(all){for(const q of aps)selRemovePage(q)}else{for(const q of aps)selState.pgs.add(q)}
+      renderSelector()}
+    else{let all=true;for(let q=jr[0];q<=jr[1];q++)if(!selUnion().has(q)){all=false;break}
+      if(all){for(let q=jr[0];q<=jr[1];q++)if(selUnion().has(q))selRemovePage(q)}else{for(let q=jr[0];q<=jr[1];q++)selState.pgs.add(q)}
+      renderSelector()}}
   else if(a==='selPage'){const q=+el.dataset.v;if(selUnion().has(q))selRemovePage(q);else selState.pgs.add(q);renderSelector()}
-  else if(a==='selDone'){const rs2=rangesFromPages(selUnion());if(!rs2.length){toast(t('Choose pages'));return}
-    const mode=selState.ctx,ticks=[...selState.sur];selState=null;
+  else if(a==='selDone'){
+    const U0=selUnion();
+    if(!U0.size){toast(t('Choose pages'));return}
+    if(selState.ctx==='rev'){
+      const pgs=[...U0].sort((a,b)=>a-b);
+      const ret=revPickReturn;revPickReturn=null;selState=null;
+      if(ret==='sheet'&&revEdit){revEdit.pages=pgs;drawRevSheet();return}
+      state.ui.revDraft={pages:pgs};save();closeSheet();render();return;
+    }
+    const rs2=rangesFromPages(U0);const mode=selState.ctx,ticks=[...selState.sur];selState=null;
     if(mode==='memo'){state.ui.memoTicks=ticks;state.student.memorized=rs2;state.plan.parts=null;state.ui.wheelI=0;state.ui.revDraft=null;state.ui.page=Math.min(604,lastMem(state.student)+1);save();closeSheet();render()}
     else{obRanges=rs2;renderOnboard()}}
   else if(a==='pickSurah'){const box=el.parentElement.querySelector('.spages');const was=!box.hasAttribute('hidden');document.querySelectorAll('#slist .spages').forEach(s=>s.setAttribute('hidden',''));document.querySelectorAll('#slist .srow').forEach(r=>r.classList.remove('open'));if(!was){box.removeAttribute('hidden');el.classList.add('open');pickUI.open=[...document.querySelectorAll('#slist .sitem')].indexOf(el.closest('.sitem'))}else pickUI.open=-1}
   else if(a==='openRev'){openRevSheet(el.dataset.id)}
   else if(a==='addRev'){openRevSheet(null,el.dataset.d)}
-  else if(a==='useSuggest'){state.ui.revDraft={from:+el.dataset.f,to:+el.dataset.t2,src:'user'};save();render()}
+  else if(a==='revPick'){openSelector('rev')}
+  else if(a==='revSheetPick'){if(revEdit){revPickReturn='sheet';openSelector('rev')}}
   else if(a==='saveRevEdit'){saveRevEdit(el.dataset.id)}
   else if(a==='delRev'){delRev(el.dataset.id)}
   else if(a==='openSession'){openSessionSheet(el.dataset.id)}
@@ -2066,6 +2086,13 @@ function selRemovePage(p){
   for(const q of before){if(q===p)continue;let cov=false;for(const i of st.sur){const r=SURAH_PAGES[i];if(r&&q>=r[0]&&q<=r[1]){cov=true;break}}if(!cov)st.pgs.add(q)}
 }
 function openSelector(mode){
+  if(mode==='rev'){
+    const allowed=pagesFromRanges(state.student.memorized);
+    const seed=(revPickReturn==='sheet'&&revEdit)?revEdit.pages:revDraft().pages;
+    const pgs=new Set();for(const p of seed)if(allowed.has(p))pgs.add(p);
+    selState={ctx:'rev',tab:'surah',sur:new Set(),pgs,open:new Set(),scroll:0,allowed};
+    selQ='';renderSelector();return;
+  }
   const cur=mode==='memo'?state.student.memorized:(obRanges&&obRanges.length?obRanges:state.student.memorized);
   const ps=pagesFromRanges(cur);
   let c=null;
@@ -2094,15 +2121,18 @@ function renderSelector(){
   if(selState.resetScroll)selState.scroll=0;
   selState.resetScroll=false;
   const st=selState,U=selUnion(st),n=U.size,rs=rangesFromPages(U);
+  const allOn=st.allowed?[...st.allowed].every(q=>U.has(q)):n===604;
   let list='';
   if(st.tab!=='juz'){
     list=SURAHS.map(([num,tr,ar,ac,sp],i)=>{
       const pp=SURAH_PAGES[i]||[sp,sp],ps=pp[0],pe=pp[1];
-      let pcnt=0;for(let q=ps;q<=pe;q++)if(st.pgs.has(q))pcnt++;
-      const ticked=st.sur.has(i)||pcnt===pe-ps+1;
+      const ap=[];for(let q=ps;q<=pe;q++)if(!st.allowed||st.allowed.has(q))ap.push(q);
+      if(!ap.length)return '';
+      let pcnt=0;for(const q of ap)if(U.has(q))pcnt++;
+      const ticked=st.allowed?(pcnt===ap.length):(st.sur.has(i)||pcnt===pe-ps+1);
       const dash=!ticked&&pcnt>0;
       const nm=LANG==='ar'?ar:tr,open=st.open.has('s'+i);
-      let tiles='';if(open)for(let q=ps;q<=pe;q++)tiles+=`<button class="ptile${U.has(q)?' on':''}" data-act="selPage" data-v="${q}">${q}</button>`;
+      let tiles='';if(open)for(const q of ap)tiles+=`<button class="ptile${U.has(q)?' on':''}" data-act="selPage" data-v="${q}">${q}</button>`;
       return `<div class="sitem" data-a="${ps}" data-b="${pe}" data-name="${num} ${esc(tr.toLowerCase())} ${esc(ar)} ${ps} ${pe} juz${juzOf(ps)}">
         <div class="srow" data-act="selFold" data-k="s${i}">
           <button class="schk2${ticked?' on':dash?' part':''}" data-act="selSurah" data-i="${i}">${ticked?'✓':dash?'–':''}</button>
@@ -2116,10 +2146,12 @@ function renderSelector(){
   }else{
     list=JUZ_STARTS.map((s,i)=>{
       const jr=juzRange(i),a=jr[0],b=jr[1];
-      let cnt=0,pcn=0;for(let q=a;q<=b;q++){if(U.has(q))cnt++;if(st.pgs.has(q))pcn++}
-      const all=cnt===b-a+1,dash=!all&&pcn>0;
+      const ap=[];for(let q=a;q<=b;q++)if(!st.allowed||st.allowed.has(q))ap.push(q);
+      if(!ap.length)return '';
+      let cnt=0;for(const q of ap)if(U.has(q))cnt++;
+      const all=cnt===ap.length,dash=!all&&cnt>0;
       const open=st.open.has('j'+i);
-      let tiles='';if(open)for(let q=a;q<=b;q++)tiles+=`<button class="ptile${U.has(q)?' on':''}" data-act="selPage" data-v="${q}">${q}</button>`;
+      let tiles='';if(open)for(const q of ap)tiles+=`<button class="ptile${U.has(q)?' on':''}" data-act="selPage" data-v="${q}">${q}</button>`;
       return `<div class="sitem" data-a="${a}" data-b="${b}" data-name="juz ${i+1} الجزء ${i+1} ${a} ${b}">
         <div class="srow" data-act="selFold" data-k="j${i}">
           <button class="schk2${all?' on':dash?' part':''}" data-act="selJuz" data-i="${i}">${all?'✓':dash?'–':''}</button>
@@ -2135,12 +2167,12 @@ function renderSelector(){
   el.innerHTML=`<div class="sheet-bg" data-act="selClose"></div>
   <div class="sheet">
     <div class="grab"></div>
-    <h3>${t('Revision pages')}</h3>
+    <h3>${st.ctx==='rev'?t('Choose pages'):t('Revision pages')}</h3>
     <div class="muted" style="font-size:12px;margin:0 0 8px">${st.tab==='juz'?t('Tap a Juz to open its pages · tick the box for the whole Juz · tap pages one by one'):t('Tap a surah to open its pages · tick the box for the whole surah · tap pages one by one')}</div>
     <div class="selbar">
       <b style="font-size:13px;font-variant-numeric:tabular-nums">${tf('{n} pages selected',{n})}${rs.length>1?' · '+tf('{r} ranges',{r:rs.length}):''}</b>
       <span style="flex:1"></span>
-      <button class="pill ghost${n===604?' on':''}" data-act="selAll">${n===604?t('Clear'):t('Whole Quran')}</button>
+      <button class="pill ghost${allOn?' on':''}" data-act="selAll">${allOn?t('Clear'):(st.allowed?t('All memorized'):t('Whole Quran'))}</button>
     </div>
     <div class="seg" style="align-self:flex-start;margin-bottom:6px"><button class="${st.tab!=='juz'?'on':''}" data-act="selMode" data-v="surah">${t('By surah')}</button><button class="${st.tab==='juz'?'on':''}" data-act="selMode" data-v="juz">${t('By Juz')}</button></div>
     <div class="searchbox" style="margin-top:4px"><input id="selsearch" placeholder="${st.tab==='juz'?t('Search juz — number, page…'):t('Search surah — name, number, page…')}" autocomplete="off"></div>

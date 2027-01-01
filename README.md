@@ -46,18 +46,18 @@ works; progress just stays in the browser (localStorage).
   on first use a yellow tip explains the controls and disappears after the first tap. A page you have never opened shows only its first ayah —
   the rest waits hidden (Blur or Blank, Menu → Settings). Listen plays the shown ayahs.
   **Show all / Hide all** stays in effect as you change page.
-- **Revision** — at the top, **Today's revision** only: the From/To pickers and the suggestion
-  chips. The app proposes what to revise: **Next** is the range that follows your last logged
-  revision (finish 10–15 and it proposes 16–20, wrapping back to page 1 at the end), and
-  **Recent** is the spread of pages you memorized in the last three weeks. Tap a chip to take
-  that range, or set From/To yourself with the page picker. Each page of the range is a tick chip
-  (**Page 16 / Page 17 / …**): tick them one by one as you revise them — when the last page is
-  ticked the day is logged (the bottom bar offers **Tick page N** for the next unticked page).
-  Once today's revision is logged the card shows the logged entry; tap it to edit or delete it.
-  **Common mistakes** lists every word the teacher underlined, grouping successive words of the
-  same verse into one phrase; tap a row to open its page in the mushaf. **History** sits at the
-  bottom and lists every past day — each entry is editable (tap it) and the **＋** of any day,
-  even an empty one, adds a revision for that day.
+- **Revision** — at the top, **Today's revision**: the **Pages** field shows the pages chosen for
+  today (5 pages · 16–20 — prefilled from what follows your last revision) and a tick chip per
+  page. Tap the field to open the page picker — it only offers the pages you have memorized, in
+  the same surah/Juz list as the selector — and pick exactly the pages you want to revise today,
+  anywhere in the Quran (several ranges are fine: e.g. 1–5 and 300–302). Tick the pages one by
+  one as you revise them — when the last page is ticked the day is logged (the bottom bar offers
+  **Tick page N** for the next unticked page). Once today's revision is logged the card shows the
+  logged entry; tap it to edit the pages or the date, or delete it. **Common mistakes** lists
+  every word the teacher underlined, grouping successive words of the same verse into one phrase;
+  tap a row to open its page in the mushaf. **History** sits at the bottom and lists every past
+  day — each entry is editable (tap it) and the **＋** of any day, even an empty one, adds a
+  revision for that day.
 - **Teacher** — **New page evaluation** = the page open in the student's Memorize tab, shown
   as the mushaf: tap a word to flag it temporarily while listening (amber, not saved), then
   pick Good / Average / Needs work **under the page**. Under **Memorization quality** sits the
