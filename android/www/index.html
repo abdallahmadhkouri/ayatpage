@@ -385,6 +385,16 @@ html[data-theme="dark"] .sheet .card{background:#24211A;border-color:#332E25}
 .navbtn[disabled]{opacity:.3}
 .day-add{width:30px;height:30px;border-radius:99px;border:1.5px solid var(--line);background:var(--ctrl);color:var(--green);font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
 .hrow[data-act]{cursor:pointer}
+
+/* ---------- page peek sheet (long-press a page number) ---------- */
+.sheet.peek{overflow-y:auto}
+.peek-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 2px 8px}
+.peek-h b{font-size:20px;font-weight:750;letter-spacing:-.2px}
+.peek-h span{font-size:11.5px;color:var(--muted)}
+.sheet .peek-pw{width:min(100%,250px);margin:0 auto 10px;padding:4px}
+.peek-load{width:min(100%,250px);aspect-ratio:372/586;margin:0 auto 10px;border:1.5px dashed var(--line);border-radius:18px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px;text-align:center;padding:12px}
+.peek-act{display:flex;gap:8px;margin-top:2px}
+.peek-act .cta{flex:1;margin-top:0;padding:12px}
 </style>
 </head>
 <body>
@@ -403,7 +413,7 @@ html[data-theme="dark"] .sheet .card{background:#24211A;border-color:#332E25}
    Audio: everyayah.com per-ayah MP3 (default reciter: Yasser Ad-Dussary)
    ============================================================ */
 const KEY='ayatpage_v1';
-const APPVER='0.3.3';
+const APPVER='0.3.4';
 function deviceKey(){
   try{
     const u=new URLSearchParams(location.search).get('s');
@@ -714,6 +724,10 @@ const TR={
  "Hadr — faster recitation for revision.":{fr:"Hadr — récitation plus rapide pour la révision.",ar:"الحدر — تلاوة أسرع للمراجعة."},
  "Listen":{"fr": "Écouter", "ar": "استمع"},
  "Tap a revision to edit it.":{"fr": "Touchez une révision pour la modifier.", "ar": "اضغط على مراجعة لتعديلها."},
+ "Open this page":{"fr": "Ouvrir cette page", "ar": "افتح هذه الصفحة"},
+ "Long-press a page chip to preview the page.":{"fr": "Appui long sur une page pour l'aperçu.", "ar": "اضغط مطولًا على صفحة لمعاينتها."},
+ "Close":{"fr": "Fermer", "ar": "إغلاق"},
+ "Ayahs {r}":{"fr": "Versets {r}", "ar": "الآيات {r}"},
  "Pages":{"fr": "Pages", "ar": "الصفحات"},
  "{n} pages":{"fr": "{n} pages", "ar": "{n} صفحة"},
  "All memorized":{"fr": "Tous les mémorisés", "ar": "كل المحفوظ"},
@@ -874,7 +888,7 @@ async function ensurePage(p){
     if(!r.ok)throw new Error('HTTP '+r.status);
     FETCHED[p]=normalizePage(await r.json());
   }catch(e){FERR[p]=String((e&&e.message)||e)}
-  delete FETCHING[p];render();
+  delete FETCHING[p];render();if(peekPage===p)drawPeek();
 }
 function ensureFont(p,tries){
   if(p<1||p>604)return;
@@ -884,6 +898,7 @@ function ensureFont(p,tries){
     const ff=new FontFace('qpc_'+EDITION+'_'+p,`url(${FONT_BASE}/p${pad3(p)}.woff2)`);
     ff.load().then(f=>{
       document.fonts.add(f);fonts[p]='ok';render();
+      if(peekPage===p)drawPeek();
       ensureFont(p+1);ensureFont(p-1);   // preload neighbours so page flips are instant
     }).catch(()=>{
       fonts[p]='err';
@@ -1175,7 +1190,7 @@ function pnavHtml(){
   const label=data?pageLabel(data):'';
   return `<div class="pnav">
       <button class="navbtn" data-act="page" data-d="1" aria-label="next">‹</button>
-      <button class="pnum" dir="auto" data-act="pickPage"><b>${tf('Page {p}',{p})}</b><span>${label?esc(label)+' · ':''}${tf('Juz {j}',{j:juzOf(p)})}</span><i class="phd" dir="rtl">${esc(pageHead(p))}</i></button>
+      <button class="pnum" dir="auto" data-act="pickPage" data-lp="peek" data-p="${p}"><b>${tf('Page {p}',{p})}</b><span>${label?esc(label)+' · ':''}${tf('Juz {j}',{j:juzOf(p)})}</span><i class="phd" dir="rtl">${esc(pageHead(p))}</i></button>
       <button class="navbtn" data-act="page" data-d="-1" aria-label="previous">›</button>
     </div>`;
 }
@@ -1308,8 +1323,9 @@ function viewRevision(){
       <div class="logform" style="margin-top:8px">
         <div class="lf"><label>${t('Pages')}</label><button class="pickfld" data-act="revPick"><b>${tf('{n} pages',{n:dr.pages.length})}</b><span>${esc(revPagesLabel(dr.pages)||'—')}</span></button></div>
       </div>
-      ${dr.pages.length?`<div class="tickrow">${dr.pages.map(p=>`<button class="pchip${st.ticked.includes(p)?' on':''}" data-act="tickPage" data-p="${p}"><span class="pc-n">${st.ticked.includes(p)?'✓ ':''}${p}</span><span class="pc-h" dir="rtl">${esc(pageHead(p))}</span></button>`).join('')}</div>
-        <div class="hintline" style="margin:-2px 0 4px">${t('Tick each page once you have revised it — the day is logged when every page is ticked.')}</div>`
+      ${dr.pages.length?`<div class="tickrow">${dr.pages.map(p=>`<button class="pchip${st.ticked.includes(p)?' on':''}" data-act="tickPage" data-lp="peek" data-p="${p}"><span class="pc-n">${st.ticked.includes(p)?'✓ ':''}${p}</span><span class="pc-h" dir="rtl">${esc(pageHead(p))}</span></button>`).join('')}</div>
+        <div class="hintline" style="margin:-2px 0 4px">${t('Tick each page once you have revised it — the day is logged when every page is ticked.')}</div>
+        <div class="hintline" style="margin:-2px 0 4px;opacity:.75">${t('Long-press a page chip to preview the page.')}</div>`
       :`<div class="hintline" style="margin:4px 2px">${t('Choose pages from the ones you have memorized.')}</div>`}
     </div>
     ${marksCard()}
@@ -1419,7 +1435,7 @@ function viewTeacher(){
         :`<div class="muted">${FERR[rp]?tf('Could not load page {p}',{p:rp}):tf('Loading page {p}…',{p:rp})}</div>`}
       <div class="pnav" style="margin-top:8px">
         <button class="navbtn" data-act="rpage" data-d="1"${rpi>=rl.length-1?' disabled':''}>‹</button>
-        <button class="pnum" data-act="revPagePick"><b>${tf('Page {p}',{p:rp})}</b><span>${rd?esc(pageLabel(rd))+' · ':''}${tf('Page {i} of {n}',{i:rpi+1,n:Math.max(1,rl.length)})}</span><i class="phd" dir="rtl">${esc(pageHead(rp))}</i></button>
+        <button class="pnum" data-act="revPagePick" data-lp="peek" data-p="${rp}"><b>${tf('Page {p}',{p:rp})}</b><span>${rd?esc(pageLabel(rd))+' · ':''}${tf('Page {i} of {n}',{i:rpi+1,n:Math.max(1,rl.length)})}</span><i class="phd" dir="rtl">${esc(pageHead(rp))}</i></button>
         <button class="navbtn" data-act="rpage" data-d="-1"${rpi<=0?' disabled':''}>›</button>
       </div>
       <div class="lbl">${t('Revision recitation')}</div>
@@ -1522,6 +1538,33 @@ function pickApplyUI(){
   if(si&&pickUI.q){si.value=pickUI.q;si.dispatchEvent(new Event('input',{bubbles:true}))}
   sl.scrollTop=pickUI.scroll||0;
 }
+let peekPage=null;
+function pageAyahRange(p){
+  const fa=PAGE_FIRST_AYAH[p-1];if(!fa)return '';
+  const [s,a]=fa.split(':').map(Number);
+  if(p>=604)return `${a}–${SURAHS[s-1][3]}`;
+  const nx=PAGE_FIRST_AYAH[p].split(':').map(Number);
+  if(nx[0]===s){const e=nx[1]-1;return e>a?`${a}–${e}`:`${a}`}
+  return `${a}–${SURAHS[s-1][3]}`;
+}
+function openPeek(p){p=Math.max(1,Math.min(604,p|0));if(!p)return;peekPage=p;drawPeek();if(!pageData(p))ensurePage(p);else ensureFont(p)}
+function drawPeek(){
+  const p=peekPage;if(!p)return;
+  const d=pageData(p);
+  const fa=PAGE_FIRST_AYAH[p-1]||'';const s=+String(fa).split(':')[0]||0;
+  const nm=s?SURAHS[s-1][LANG==='ar'?2:1]:'';
+  const sub=[nm,tf('Juz {j}',{j:juzOf(p)}),pageAyahRange(p)?tf('Ayahs {r}',{r:pageAyahRange(p)}):''].filter(Boolean).join(' · ');
+  const el=document.getElementById('sheet');
+  if(d)ensureFont(p);
+  el.innerHTML=`<div class="sheet-bg" data-act="closeSheet"></div>
+  <div class="sheet peek">
+    <div class="grab"></div>
+    <div class="peek-h"><b>${tf('Page {p}',{p})}</b><span>${esc(sub)}</span></div>
+    ${d?`<div class="pagewrap peek-pw">${renderMushaf(d,p,verseKeys(d),'none',null,'peeknoop')}</div>`:`<div class="peek-load">${FERR[p]?tf('Could not load page {p}',{p}):tf('Loading page {p}…',{p})}</div>`}
+    <div class="peek-act"><button class="cta" data-act="peekOpen" data-p="${p}">${t('Open this page')}</button><button class="cta soft" data-act="closeSheet">${t('Close')}</button></div>
+  </div>`;
+  el.classList.add('open');
+}
 function openPicker(target){
   pickFor=(target&&target!=='ui')?target:null;
   const dr=revDraft(),nx=state.ui.nextRange||{};
@@ -1553,7 +1596,7 @@ function openPicker(target){
   if(pickUI.keep){pickUI.keep=false;pickApplyUI()}
   else{pickUI.scroll=0;pickUI.open=-1;pickUI.q='';}
 }
-function closeSheet(){pickFor=null;selState=null;revEdit=null;revPickReturn=null;const el=document.getElementById('sheet');el.classList.remove('open');el.innerHTML=''}
+function closeSheet(){pickFor=null;selState=null;revEdit=null;revPickReturn=null;peekPage=null;const el=document.getElementById('sheet');el.classList.remove('open');el.innerHTML=''}
 function setTeacherPage(val){
   const p=Math.max(1,Math.min(604,parseInt(val,10)||1));
   state.ui.revPage=p;save();closeSheet();render();
@@ -1933,18 +1976,22 @@ document.addEventListener('input',e=>{
     });
   }
 });
-let lpTimer=null,lpFired=false,lpX=0,lpY=0;
+let lpTimer=null,lpFired=false,lpClear=null,lpX=0,lpY=0;
 document.addEventListener('pointerdown',e=>{
-  const el=e.target&&e.target.closest?e.target.closest('[data-act="rep10"]'):null;
+  const el=e.target&&e.target.closest?e.target.closest('[data-act="rep10"],[data-lp="peek"]'):null;
   if(!el)return;
-  lpFired=false;clearTimeout(lpTimer);lpX=e.clientX;lpY=e.clientY;
-  lpTimer=setTimeout(()=>{lpTimer=null;lpFired=true;setTimeout(()=>{lpFired=false},800);try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}openRepSheet()},480);
+  lpFired=false;clearTimeout(lpTimer);clearTimeout(lpClear);lpX=e.clientX;lpY=e.clientY;
+  lpTimer=setTimeout(()=>{
+    lpTimer=null;lpFired=true;clearTimeout(lpClear);lpClear=setTimeout(()=>{lpFired=false},6000);
+    try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}
+    if(el.dataset.act==='rep10')openRepSheet();else{const pk=+(el.dataset.p||el.dataset.v||0);if(pk)openPeek(pk)}
+  },480);
 },{passive:true});
-const lpEnd=()=>{if(lpTimer){clearTimeout(lpTimer);lpTimer=null}};
+const lpEnd=()=>{if(lpTimer){clearTimeout(lpTimer);lpTimer=null}if(lpFired){clearTimeout(lpClear);lpClear=setTimeout(()=>{lpFired=false},450)}};
 document.addEventListener('pointerup',lpEnd,{passive:true});
 document.addEventListener('pointercancel',lpEnd,{passive:true});
 document.addEventListener('pointermove',e=>{if(lpTimer&&(Math.abs(e.clientX-lpX)>10||Math.abs(e.clientY-lpY)>10))lpEnd()},{passive:true});
-document.addEventListener('contextmenu',e=>{if(e.target&&e.target.closest&&e.target.closest('[data-act="rep10"]'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target&&e.target.closest&&(e.target.closest('[data-act="rep10"]')||e.target.closest('[data-lp="peek"]')))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='repn'){e.preventDefault();const b=document.querySelector('#sheet [data-act="mrepSet"]');if(b)b.click()}});
 document.addEventListener('click',e=>{
   if(lpFired){lpFired=false;e.preventDefault();e.stopPropagation();return}
@@ -2022,6 +2069,7 @@ document.addEventListener('click',e=>{
   else if(a==='openRev'){openRevSheet(el.dataset.id)}
   else if(a==='addRev'){openRevSheet(null,el.dataset.d)}
   else if(a==='revPick'){openSelector('rev')}
+  else if(a==='peekOpen'){const pk=+el.dataset.p;if(pk){state.ui.tab='memorize';goPage(pk)}}
   else if(a==='revSheetPick'){if(revEdit){revPickReturn='sheet';openSelector('rev')}}
   else if(a==='saveRevEdit'){saveRevEdit(el.dataset.id)}
   else if(a==='delRev'){delRev(el.dataset.id)}

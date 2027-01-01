@@ -50,7 +50,9 @@ works; progress just stays in the browser (localStorage).
   today (5 pages · 16–20 — prefilled from what follows your last revision) and a tick chip per
   page — each chip shows the page number and the page's first two words (e.g. 16 · إِنَّ لِلْمُتَّقِينَ)
   so you recognize the page without knowing its number. The page pill under the mushaf also
-  shows the first words of the page. Tap the field to open the page picker — it only offers the pages you have memorized, in
+  shows the first words of the page. **Long-press** a page chip (or the page pill) to peek at the
+  page itself — a miniature of the real mushaf page opens with its surah, juz and ayah range,
+  and an **Open this page** button. Tap the field to open the page picker — it only offers the pages you have memorized, in
   the same surah/Juz list as the selector — and pick exactly the pages you want to revise today,
   anywhere in the Quran (several ranges are fine: e.g. 1–5 and 300–302). Tick the pages one by
   one as you revise them — when the last page is ticked the day is logged (the bottom bar offers
